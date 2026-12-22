@@ -1,30 +1,28 @@
 import { buffCoverage } from '@teamdex/core';
 import { brownDust2 as pack } from '@teamdex/game-brown-dust-2';
-import type { Dispatch } from 'react';
+import { useTeamdex } from '../context.ts';
 import { Link } from '../router.tsx';
-import type { Save, SavedTeam } from '../save.ts';
+import type { SavedTeam } from '../save.ts';
 import type { Action } from '../state.ts';
 import { toTeam, turnOne } from '../team-rules.ts';
-import { spOf, type Unit } from '../units.ts';
+import { spOf } from '../units.ts';
 import { Portrait } from './Picture.tsx';
 
 interface Props {
   readonly team: SavedTeam;
-  readonly owned: Save['owned'];
-  readonly units: ReadonlyMap<string, Unit>;
-  readonly dispatch: Dispatch<Action>;
 }
 
-function TurnOne({ team, owned, units, dispatch }: Props) {
+function TurnOne({ team }: Props) {
+  const { save, byId: units, dispatch } = useTeamdex();
   if (team.slots.length === 0) return null;
   const { start, spent, short, unknown, holdBack } = turnOne(pack, units, team, (id) => {
     const unit = units.get(id);
-    return unit ? spOf(unit, owned) : null;
+    return unit ? spOf(unit, save) : null;
   });
   const verdict = short > 0 ? `, ${short} short` : unknown.length === 0 ? ', fits' : '';
   return (
     <section aria-live="polite">
-      <h2>Turn 1</h2>
+      <h3>Turn 1</h3>
       <p className={short > 0 ? 'verdict bad' : 'verdict'}>
         {spent} of {start} SP{verdict}
       </p>
@@ -43,11 +41,12 @@ function TurnOne({ team, owned, units, dispatch }: Props) {
   );
 }
 
-function Order({ team, owned, units, dispatch }: Props) {
+function Order({ team }: Props) {
+  const { save, byId: units, dispatch } = useTeamdex();
   const acting = team.slots.filter((s) => !team.held.includes(s.unitId));
   return (
     <section>
-      <h2>Action order</h2>
+      <h3>Action order</h3>
       {team.slots.length === 0 && <p className="muted">Nobody on the team yet.</p>}
       <ol className="order">
         {team.slots.map((slot, i) => {
@@ -73,7 +72,7 @@ function Order({ team, owned, units, dispatch }: Props) {
                 <Link to={`/characters/${unit.slug}?costume=${unit.id}`}>{unit.character}</Link>
                 <small>{waits ? 'Waits until turn 3' : unit.costume}</small>
               </span>
-              <span className="cost">{spOf(unit, owned) ?? '?'} SP</span>
+              <span className="cost">{spOf(unit, save) ?? '?'} SP</span>
               <span className="tools">
                 {tools.map(([text, label, disabled, action]) => (
                   <button
@@ -99,15 +98,16 @@ function Order({ team, owned, units, dispatch }: Props) {
   );
 }
 
-function Buffs({ team, units }: Props) {
-  const given = new Map([...units.values()].map((u) => [u.id, u.kit?.buffs ?? []]));
-  const known = team.slots.filter((s) => units.get(s.unitId)?.kit);
+function Buffs({ team }: Props) {
+  const { byId: units } = useTeamdex();
+  const given = new Map([...units.values()].map((u) => [u.id, u.skill?.gives ?? []]));
+  const known = team.slots.filter((s) => units.get(s.unitId)?.skill);
   if (known.length === 0) return null;
   const { covered, gaps } = buffCoverage(pack, toTeam(team.slots, team.modeId), given);
   const unchecked = team.slots.length - known.length;
   return (
     <section>
-      <h2>Buffs</h2>
+      <h3>Buffs</h3>
       <table>
         <tbody>
           {covered.map((buff) => (
@@ -121,7 +121,8 @@ function Buffs({ team, units }: Props) {
       {gaps.length > 0 && <p className="muted">Missing: {gaps.map((g) => g.name).join(', ')}.</p>}
       {unchecked > 0 && (
         <p className="muted">
-          {unchecked} not counted, because {unchecked === 1 ? 'its skill is' : 'their skills are'} not in teamdex yet.
+          {unchecked} not counted, because {unchecked === 1 ? 'its skill is' : 'their skills are'} not listed anywhere
+          yet.
         </p>
       )}
     </section>

@@ -9,11 +9,13 @@ export async function loadStart(): Promise<Start> {
 
 /** `leaving` lets the request finish while the page closes. */
 export async function sendSave(save: Save, leaving = false): Promise<boolean> {
+  const body = JSON.stringify(save);
   const answer = await fetch('/api/save', {
     method: 'PUT',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(save),
-    keepalive: leaving,
+    body,
+    // Browsers refuse to keep more than 64 KB going for a page that is gone.
+    keepalive: leaving && body.length < 60_000,
   });
   return answer.ok;
 }

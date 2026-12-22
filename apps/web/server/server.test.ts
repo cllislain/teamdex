@@ -70,9 +70,12 @@ describe('the local server', () => {
     expect(await ask('/assets/app-1.js')).toMatchObject({ status: 200, body: 'run()' });
   });
 
-  it.each(['/characters', '/characters/tyr', '/costumes', '/gear', '/teams'])('opens the page at %s', async (path) => {
-    expect((await ask(path)).body).toBe('<title>teamdex</title>');
-  });
+  it.each(['/characters', '/characters/tyr', '/costumes', '/gear', '/teams', '/files/1b-2c'])(
+    'opens the page at %s',
+    async (path) => {
+      expect((await ask(path)).body).toBe('<title>teamdex</title>');
+    },
+  );
 
   it('serves portraits, and finds new ones on the next page load', async () => {
     const start = startSchema.parse(JSON.parse((await ask('/api/start')).body));
@@ -109,7 +112,7 @@ describe('the local server', () => {
 
   it('saves, reads back, and keeps the version before', async () => {
     const first = emptySave();
-    const second = { ...first, theme: 'dark' as const };
+    const second = { ...first, theme: 'light' as const };
     expect((await put(JSON.stringify(first))).status).toBe(204);
     expect((await put(JSON.stringify(second))).status).toBe(204);
     expect(startSchema.parse(JSON.parse((await ask('/api/start')).body)).save).toEqual(second);
@@ -128,7 +131,7 @@ describe('the local server', () => {
     const good = JSON.stringify(emptySave());
     expect((await put(good, { origin: 'https://evil.example' })).status).toBe(403);
     expect((await put(good, { 'content-type': 'text/plain' })).status).toBe(415);
-    expect((await put(`"${'x'.repeat(600_000)}"`)).status).toBe(413);
+    expect((await put(`"${'x'.repeat(9_000_000)}"`)).status).toBe(413);
     expect((await put('{')).status).toBe(400);
     expect((await put('{"version":1}')).status).toBe(400);
     expect(startSchema.parse(JSON.parse((await ask('/api/start')).body)).save).toBeNull();
@@ -159,14 +162,14 @@ describe('an older save file', () => {
     };
     await writeFile(saveFile, JSON.stringify(old));
     const { save } = startSchema.parse(JSON.parse((await ask('/api/start')).body));
-    expect(save).toEqual({
-      ...emptySave(),
+    expect(save).toMatchObject({
+      version: 3,
       theme: 'dark',
       // Tyr's level is the one her hand-checked numbers were for.
       owned: { 'tyr-starlight-guardian': 1, 'rou-stray-cat': 0 },
-      teams: [{ ...team, modeId: 'standard' }],
-      currentId: 'a',
+      tasks: emptySave().tasks,
     });
+    expect(save?.teams[0]).toEqual({ ...team, modeId: 'standard' });
     expect(JSON.parse(await readFile(saveFile, 'utf8'))).toEqual(old);
     await put(JSON.stringify(save));
     expect(JSON.parse(await readFile(`${saveFile}.bak`, 'utf8'))).toEqual(old);

@@ -1,42 +1,40 @@
-import { Link, useAddress } from '../router.tsx';
-import type { Save } from '../save.ts';
+import { useTeamdex } from '../context.ts';
+import { Icon } from '../desk/icons.tsx';
+import { Link, useQuery } from '../router.tsx';
 import { AttributeFilters, Choice, ClearFilters, passes, SearchBox } from '../ui/Filters.tsx';
 import { ElementIcon, Portrait, Stars } from '../ui/Picture.tsx';
 import { matches, type Character } from '../units.ts';
 
-interface Props {
-  readonly characters: readonly Character[];
-  readonly owned: Save['owned'];
-}
-
-export function Characters({ characters, owned }: Props) {
-  const { query } = useAddress();
+export function Characters() {
+  const { characters, save } = useTeamdex();
+  const { owned, favourites } = save;
+  const { query } = useQuery();
   const have = query.get('have');
   const count = (c: Character) => c.costumes.filter((u) => u.id in owned).length;
   const shown = characters.filter(
     (c) =>
       passes(query, c) &&
-      (have === null || count(c) > 0 === (have === 'yes')) &&
+      (have === null || (have === 'star' ? favourites.includes(c.slug) : count(c) > 0 === (have === 'yes'))) &&
       matches(query.get('q') ?? '', `${c.name} ${c.costumes.map((u) => u.costume).join(' ')}`),
   );
   return (
-    <main>
-      <h1>Characters</h1>
+    <div className="app">
       <div className="filters">
-        <SearchBox query={query} label="Name or costume" />
-        <AttributeFilters query={query} />
+        <SearchBox label="Name or costume" />
+        <AttributeFilters />
         <Choice
           name="have"
           label="Owned"
-          query={query}
+
           options={[
             ['yes', 'Owned'],
             ['no', 'Not owned'],
+            ['star', 'Favourites'],
           ]}
         />
       </div>
       <p className="count">
-        {shown.length} {shown.length === 1 ? 'character' : 'characters'} <ClearFilters query={query} />
+        {shown.length} {shown.length === 1 ? 'character' : 'characters'} <ClearFilters />
       </p>
       <ul className="grid">
         {shown.map((c) => {
@@ -44,9 +42,10 @@ export function Characters({ characters, owned }: Props) {
           return (
             <li key={c.slug}>
               <Link to={`/characters/${c.slug}`} className="tile">
-                <span className="art">
+                <span className="art" data-element={c.attributes?.element}>
                   {c.costumes[0] && <Portrait unit={c.costumes[0]} lazy />}
                   {c.attributes && <ElementIcon element={c.attributes.element} />}
+                  {favourites.includes(c.slug) && <Icon sign="star" className="is-favourite" />}
                 </span>
                 <span className="tile-name">{c.name}</span>
                 <span className="tile-info">
@@ -64,6 +63,6 @@ export function Characters({ characters, owned }: Props) {
         })}
       </ul>
       {shown.length === 0 && <p>Nobody matches these filters.</p>}
-    </main>
+    </div>
   );
 }

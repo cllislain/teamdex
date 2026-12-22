@@ -1,7 +1,6 @@
 import { GEAR_GRADES, GEAR_SLOTS, GEAR_STATS, MAX_GEAR_LEVEL, REFINE_RANKS } from '@teamdex/game-brown-dust-2';
-import type { Dispatch } from 'react';
-import type { GearPiece, Save } from '../save.ts';
-import type { Action } from '../state.ts';
+import { useTeamdex } from '../context.ts';
+import type { GearPiece } from '../save.ts';
 import type { Character } from '../units.ts';
 
 const EMPTY: GearPiece = { grade: 'UR', level: MAX_GEAR_LEVEL, main: null, subs: [null, null, null] };
@@ -97,15 +96,10 @@ function PieceFields({ slot, piece, onChange }: PieceProps) {
   );
 }
 
-interface Props {
-  readonly character: Character;
-  readonly gear: Save['gear'];
-  readonly dispatch: Dispatch<Action>;
-}
-
 /** What the owner's character wears, slot by slot. */
-export function GearEditor({ character, gear, dispatch }: Props) {
-  const pieces = gear[character.slug] ?? [];
+export function GearEditor({ character }: { character: Character }) {
+  const { save, dispatch } = useTeamdex();
+  const pieces = save.gear[character.slug] ?? [];
   const damage = character.attributes?.damage ?? 'physical';
   return (
     <div className="scroll-x">

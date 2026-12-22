@@ -1,0 +1,230 @@
+import { skillSources } from '@teamdex/game-brown-dust-2';
+import { useState } from 'react';
+import { useTeamdex } from '../context.ts';
+import { play, setVolume } from '../desk/sound.ts';
+import { ACCENTS, anySaveSchema, type Desk } from '../save.ts';
+import { fitSave } from '../units.ts';
+
+interface PickProps<T extends string> {
+  readonly label: string;
+  readonly value: T;
+  readonly options: readonly (readonly [T, string])[];
+  readonly onPick: (value: T) => void;
+}
+function Pick<T extends string>({ label, value, options, onPick }: PickProps<T>) {
+  return (
+    <div className="setting">
+      <span>{label}</span>
+      <div className="choice" role="group" aria-label={label}>
+        {options.map(([id, name]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={id === value}
+            onClick={() => {
+              onPick(id);
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+const NAMES: Readonly<Record<(typeof ACCENTS)[number], string>> = {
+  auto: 'Follow the team',
+  fire: 'Fire',
+  water: 'Water',
+  wind: 'Wind',
+  light: 'Light',
+  dark: 'Dark',
+  steel: 'Steel',
+};
+
+export function Settings() {
+  const { save, units, dispatch } = useTeamdex();
+  const { desk } = save;
+  const [problem, setProblem] = useState<string | null>(null);
+  const set = (part: Partial<Desk>) => {
+    dispatch({ type: 'desk', part });
+  };
+  const yesNo = [
+    ['yes', 'On'],
+    ['no', 'Off'],
+  ] as const;
+
+  const download = () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(save, null, 2)], { type: 'application/json' }));
+    link.download = `teamdex-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+  const upload = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const read = anySaveSchema.parse(JSON.parse(await file.text()));
+      dispatch({ type: 'load', save: fitSave(read, units).save });
+      setProblem(null);
+    } catch {
+      setProblem(`${file.name} is not a teamdex backup. Nothing was changed.`);
+    }
+  };
+
+  return (
+    <div className="app settings">
+      <h3>Look</h3>
+      <Pick
+        label="Build"
+        value={save.theme ?? 'system'}
+        options={[
+          ['dark', 'Black'],
+          ['light', 'White'],
+          ['system', 'Same as Windows'],
+        ]}
+        onPick={(v) => {
+          dispatch({ type: 'set', part: { theme: v === 'system' ? null : v } });
+        }}
+      />
+      <div className="setting">
+        <span>Lights</span>
+        <div className="swatches" role="group" aria-label="Lights">
+          {ACCENTS.map((a) => (
+            <button
+              key={a}
+              type="button"
+              className="swatch"
+              data-colour={a}
+              aria-pressed={desk.accent === a}
+              onClick={() => {
+                set({ accent: a });
+              }}
+            >
+              {NAMES[a]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <Pick
+        label="3D desktop"
+        value={desk.scene}
+        options={[
+          ['full', 'Moving'],
+          ['calm', 'Still'],
+          ['off', 'Off'],
+        ]}
+        onPick={(scene) => {
+          set({ scene });
+        }}
+      />
+      <Pick
+        label="Start-up screen"
+        value={desk.startup ? 'yes' : 'no'}
+        options={yesNo}
+        onPick={(v) => {
+          set({ startup: v === 'yes' });
+        }}
+      />
+      <h3>Sound and clock</h3>
+      <label className="setting">
+        <span>Volume</span>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          step={5}
+          value={desk.volume}
+          onChange={(e) => {
+            const volume = Number(e.target.value);
+            set({ volume });
+            setVolume(volume);
+          }}
+          onPointerUp={() => {
+            play('good');
+          }}
+        />
+      </label>
+      <Pick
+        label="Clock"
+        value={desk.clock24 ? 'yes' : 'no'}
+        options={[
+          ['no', '1:30 PM'],
+          ['yes', '13:30'],
+        ]}
+        onPick={(v) => {
+          set({ clock24: v === 'yes' });
+        }}
+      />
+      <label className="setting">
+        <span>
+          New game day at
+          <small>In your own time. Change it if the game resets at another hour.</small>
+        </span>
+        <select
+          value={desk.resetHour}
+          onChange={(e) => {
+            set({ resetHour: Number(e.target.value) });
+          }}
+        >
+          {Array.from({ length: 24 }, (_, hour) => (
+            <option key={hour} value={hour}>
+              {new Date(Date.UTC(2026, 0, 1, hour)).toLocaleTimeString(undefined, {
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: !desk.clock24,
+              })}
+            </option>
+          ))}
+        </select>
+      </label>
+      <h3>Backup</h3>
+      <p>Everything is in one file, teamdex-save.json, beside the teamdex folder.</p>
+      <div className="row">
+        <button type="button" onClick={download}>
+          Save a copy
+        </button>
+        <label className="button">
+          Load a copy
+          <input
+            type="file"
+            accept="application/json,.json"
+            className="unseen"
+            onChange={(e) => {
+              void upload(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
+        </label>
+      </div>
+      <p className="muted">Loading a copy replaces everything that is here now.</p>
+      {problem !== null && (
+        <p className="bad" role="alert">
+          {problem}
+        </p>
+      )}
+      <h3>About</h3>
+      <p>
+        teamdex is an unofficial fan project for one player. Brown Dust 2 and its art belong to NEOWIZ and GAMFS N. The
+        costume list comes from the{' '}
+        <a href="https://browndust2.miraheze.org/" target="_blank" rel="noreferrer">
+          Brown Dust 2 Wiki
+        </a>{' '}
+        (CC BY-SA 4.0), SP and cooldowns from{' '}
+        <a href="https://www.gamekee.com/zsca2/" target="_blank" rel="noreferrer">
+          GameKee
+        </a>
+        , skills and teams from{' '}
+        {skillSources.map((s, i) => (
+          <span key={s.url}>
+            {i > 0 && ' and '}
+            <a href={s.url} target="_blank" rel="noreferrer">
+              {s.title.split(/[,(]/)[0]?.trim()}
+            </a>
+          </span>
+        ))}
+        .
+      </p>
+    </div>
+  );
+}

@@ -1,14 +1,10 @@
 import { GEAR_SLOTS, REFINE_RANKS, SUBS_PER_PIECE } from '@teamdex/game-brown-dust-2';
-import { Link, useAddress } from '../router.tsx';
-import type { GearPiece, Save } from '../save.ts';
+import { useTeamdex } from '../context.ts';
+import { Link, useQuery } from '../router.tsx';
+import type { GearPiece } from '../save.ts';
 import { AttributeFilters, ClearFilters, passes, SearchBox } from '../ui/Filters.tsx';
 import { Picture, Portrait } from '../ui/Picture.tsx';
-import { matches, type Character } from '../units.ts';
-
-interface Props {
-  readonly characters: readonly Character[];
-  readonly gear: Save['gear'];
-}
+import { matches } from '../units.ts';
 
 function Piece({ piece }: { piece: GearPiece | null | undefined }) {
   if (!piece) return <span className="muted">None</span>;
@@ -22,7 +18,9 @@ function Piece({ piece }: { piece: GearPiece | null | undefined }) {
   );
 }
 
-function MyGear({ characters, gear }: Props) {
+function MyGear() {
+  const { characters, save } = useTeamdex();
+  const { gear } = save;
   const dressed = characters.filter((c) => c.slug in gear);
   if (dressed.length === 0) {
     return <p className="muted">Nothing yet. Open a character and fill in what they wear.</p>;
@@ -62,31 +60,31 @@ function MyGear({ characters, gear }: Props) {
   );
 }
 
-export function Gear({ characters, gear }: Props) {
-  const { query } = useAddress();
+export function Gear() {
+  const { characters } = useTeamdex();
+  const { query } = useQuery();
   const shown = characters.filter((c) => passes(query, c) && matches(query.get('q') ?? '', c.name));
   return (
-    <main>
-      <h1>Gear</h1>
+    <div className="app">
       <section aria-labelledby="mine">
-        <h2 id="mine">My gear</h2>
-        <MyGear characters={characters} gear={gear} />
+        <h3 id="mine">My gear</h3>
+        <MyGear />
       </section>
 
       <section aria-labelledby="exclusive">
-        <h2 id="exclusive">Exclusive gear</h2>
+        <h3 id="exclusive">Exclusive gear</h3>
         <div className="filters">
-          <SearchBox query={query} label="Character" />
-          <AttributeFilters query={query} />
+          <SearchBox label="Character" />
+          <AttributeFilters />
         </div>
         <p className="count">
-          {shown.length} {shown.length === 1 ? 'character' : 'characters'} <ClearFilters query={query} />
+          {shown.length} {shown.length === 1 ? 'character' : 'characters'} <ClearFilters />
         </p>
         <ul className="grid">
           {shown.map((c) => (
             <li key={c.slug}>
               <Link to={`/characters/${c.slug}`} className="tile">
-                <span className="art">
+                <span className="art gear-art">
                   {c.gearPicture === null ? (
                     <span className="picture none">No picture yet</span>
                   ) : (
@@ -101,7 +99,7 @@ export function Gear({ characters, gear }: Props) {
       </section>
 
       <section aria-labelledby="slots">
-        <h2 id="slots">Slots and usual main stats</h2>
+        <h3 id="slots">Slots and usual main stats</h3>
         <div className="scroll-x">
           <table className="narrow">
             <thead>
@@ -127,6 +125,6 @@ export function Gear({ characters, gear }: Props) {
           worst to best.
         </p>
       </section>
-    </main>
+    </div>
   );
 }

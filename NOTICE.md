@@ -6,3 +6,4 @@ teamdex is an unofficial fan project. It is not affiliated with, endorsed by or 
   never stores game art.
 - **Game data in `data/`** comes from community wikis and keeps the source wiki's license. See `data/LICENSE.md`.
 - **Code** is MIT-licensed. See `LICENSE`.
+- **Libraries in the app:** React, zod and three.js (MIT), and the font Chakra Petch (SIL Open Font License 1.1).

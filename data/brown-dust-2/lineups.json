@@ -1,0 +1,1309 @@
+{
+  "source": {
+    "title": "BD2 Guide (browndust2meta.com), PvE team comps",
+    "url": "https://browndust2meta.com/teams/",
+    "checked": "2026-12-23"
+  },
+  "lineups": [
+    {
+      "id": "1",
+      "name": "Helena, Eclipse & Loen Magic Team",
+      "kind": "magic",
+      "opening": 12,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 1, "burst": 0 },
+        { "character": "Zenith", "costume": "Robin Hood", "level": 3, "burst": 0 },
+        { "character": "Eclipse", "costume": "Beach Vacation", "level": 1, "burst": 0 },
+        { "character": "Loen", "costume": "Last Hope", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "2",
+      "name": "B-Rank Idol Helena & Beach Vacation Eclipse PvE Team",
+      "kind": "magic",
+      "opening": 10,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Samay", "costume": "Kind Student", "level": 5, "burst": 0 },
+        { "character": "Levia", "costume": "Track and Field Captain", "level": 1, "burst": 0 },
+        { "character": "Eclipse", "costume": "Beach Vacation", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "3",
+      "name": "Granadair, Celia & Michaela Magic PvE Team",
+      "kind": "magic",
+      "opening": 15,
+      "members": [
+        { "character": "Granadair", "costume": "Shrine Maiden of Purification", "level": 0, "burst": 0 },
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Diana", "costume": "Adventurer of the Unknown", "level": 0, "burst": 0 },
+        { "character": "Celia", "costume": "Masquerade Bunny", "level": 0, "burst": 0 },
+        { "character": "Michaela", "costume": "Acting Archbishop", "level": 0, "burst": 0 }
+      ]
+    },
+    {
+      "id": "4",
+      "name": "Helena, Loen & Venaka Magic PvE Team",
+      "kind": "magic",
+      "opening": 15,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Teresse", "costume": "Beachside Angel", "level": 0, "burst": 0 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Venaka", "costume": "DJ", "level": 1, "burst": 0 },
+        { "character": "Loen", "costume": "Celebrity Bunny", "level": 1, "burst": 0 }
+      ]
+    },
+    {
+      "id": "5",
+      "name": "Rou, Blade & Sylvia Physical PvE Team",
+      "kind": "physical",
+      "opening": 14,
+      "members": [
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 3, "burst": 0 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Teresse", "costume": "Beachside Angel", "level": 1, "burst": 0 },
+        { "character": "Blade", "costume": "Young Lady", "level": 1, "burst": 0 },
+        { "character": "Sylvia", "costume": "Bikini Agent", "level": 1, "burst": 0 }
+      ]
+    },
+    {
+      "id": "6",
+      "name": "Rou, Kry & Tyr Physical PvE Team",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 3, "burst": 0 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Teresse", "costume": "Beachside Angel", "level": 1, "burst": 0 },
+        { "character": "Kry", "costume": "Liberated Marauder", "level": 5, "burst": 0 },
+        { "character": "Tyr", "costume": "Starlight Guardian", "level": 0, "burst": 0 }
+      ]
+    },
+    {
+      "id": "7",
+      "name": "New Hire Nebris Buff Team",
+      "kind": "physical",
+      "opening": 12,
+      "members": [
+        { "character": "Liberta", "costume": "Dark Saintess", "level": 0, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 0, "burst": 0 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 3, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 0, "burst": 0 },
+        { "character": "Nebris", "costume": "New Hire", "level": 1, "burst": 0 }
+      ]
+    },
+    {
+      "id": "8",
+      "name": "Shattered Dream Palette Magic Team",
+      "kind": "magic",
+      "opening": 14,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Venaka", "costume": "DJ", "level": 1, "burst": 0 },
+        { "character": "Levia", "costume": "Track and Field Captain", "level": 1, "burst": 0 },
+        { "character": "Palette", "costume": "Shattered Dream", "level": 0, "burst": 0 }
+      ]
+    },
+    {
+      "id": "9",
+      "name": "Miracle Violet Palette Seven-Debuff Team",
+      "kind": "magic",
+      "opening": 15,
+      "members": [
+        { "character": "Lucrezia", "costume": "Seductive Wings", "level": 0, "burst": 0 },
+        { "character": "Elise", "costume": "Lovely Lady", "level": 3, "burst": 0 },
+        { "character": "Celia", "costume": "Descendant of the Great Witch", "level": 3, "burst": 0 },
+        { "character": "Zenith", "costume": "Robin Hood", "level": 0, "burst": 0 },
+        { "character": "Palette", "costume": "Miracle Violet", "level": 1, "burst": 0 }
+      ]
+    },
+    {
+      "id": "10",
+      "name": "Maid Name R Liatris Physical Team",
+      "kind": "physical",
+      "opening": 14,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 0, "burst": 0 },
+        { "character": "Kry", "costume": "Liberated Marauder", "level": 5, "burst": 0 },
+        { "character": "Rubia", "costume": "Thorn of the Desert", "level": 3, "burst": 0 },
+        { "character": "Liatris", "costume": "Maid Name R", "level": 0, "burst": 0 }
+      ]
+    },
+    {
+      "id": "11",
+      "name": "Alec Fixed Damage PvE Team",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 0, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 0, "burst": 0 },
+        { "character": "Teresse", "costume": "Medical Club", "level": 0, "burst": 0 },
+        { "character": "Diana", "costume": "Adventurer of the Unknown", "level": 0, "burst": 0 },
+        { "character": "Alec", "costume": "Sword Breaker", "level": 0, "burst": 0 }
+      ]
+    },
+    {
+      "id": "12",
+      "name": "Prophetic Dream Darian Main Target Team",
+      "kind": "physical",
+      "opening": 14,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 0, "burst": 0 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 3, "burst": 0 },
+        { "character": "Teresse", "costume": "Beachside Angel", "level": 1, "burst": 0 },
+        { "character": "Kry", "costume": "Liberated Marauder", "level": 3, "burst": 0 },
+        { "character": "Darian", "costume": "Prophetic Dream", "level": 0, "burst": 0 }
+      ]
+    },
+    {
+      "id": "13",
+      "name": "Deal Snatcher Luvencia Focus Team",
+      "kind": "physical",
+      "opening": 12,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 0, "burst": 0 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 3, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 0, "burst": 0 },
+        { "character": "Zenith", "costume": "Robin Hood", "level": 0, "burst": 0 },
+        { "character": "Luvencia", "costume": "Deal Snatcher", "level": 1, "burst": 0 }
+      ]
+    },
+    {
+      "id": "14",
+      "name": "Water Park Queen Wilhelmina Chain Team",
+      "kind": "physical",
+      "opening": 13,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 0, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 0, "burst": 0 },
+        { "character": "Refithea", "costume": "Pure White Blessing", "level": 0, "burst": 0 },
+        { "character": "Zenith", "costume": "Robin Hood", "level": 0, "burst": 0 },
+        { "character": "Wilhelmina", "costume": "Water Park Queen", "level": 1, "burst": 0 }
+      ]
+    },
+    {
+      "id": "15",
+      "name": "Savage Warrior Aquila Sustain Team",
+      "kind": "physical",
+      "opening": 12,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 0, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 0, "burst": 0 },
+        { "character": "Samay", "costume": "Kind Student", "level": 0, "burst": 0 },
+        { "character": "Zenith", "costume": "Robin Hood", "level": 0, "burst": 0 },
+        { "character": "Aquila", "costume": "Savage Warrior", "level": 0, "burst": 0 }
+      ]
+    },
+    {
+      "id": "16",
+      "name": "Helena, Elpis, Levia & Mamonir PvE Team",
+      "kind": "magic",
+      "opening": 15,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Teresse", "costume": "Beachside Angel", "level": 1, "burst": 0 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 0, "burst": 0 },
+        { "character": "Levia", "costume": "Night of Jealousy", "level": 0, "burst": 0 },
+        { "character": "Mamonir", "costume": "Night of Death", "level": 0, "burst": 0 }
+      ]
+    },
+    {
+      "id": "17",
+      "name": "Liberta, Arines, Blade & Sacred Justia Physical PvE Team",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Liberta", "costume": "Dark Saintess", "level": 1, "burst": 0 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 3, "burst": 0 },
+        { "character": "Teresse", "costume": "Beachside Angel", "level": 1, "burst": 0 },
+        { "character": "Blade", "costume": "Young Lady", "level": 0, "burst": 0 },
+        { "character": "Sacred Justia", "costume": "Reclaimed Destiny", "level": 1, "burst": 0 }
+      ]
+    },
+    {
+      "id": "18",
+      "name": "Ikaruga & Kry Three-Support Physical Team",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 0, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 0, "burst": 0 },
+        { "character": "Kry", "costume": "Liberated Marauder", "level": 5, "burst": 0 },
+        { "character": "Ikaruga", "costume": "Noble Flame", "level": 1, "burst": 0 }
+      ]
+    },
+    {
+      "id": "19",
+      "name": "Ikaruga & Rubia Three-Support Fire Team",
+      "kind": "physical",
+      "opening": 12,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 0, "burst": 0 },
+        { "character": "Samay", "costume": "Kind Student", "level": 5, "burst": 0 },
+        { "character": "Rubia", "costume": "Thorn of the Desert", "level": 3, "burst": 0 },
+        { "character": "Ikaruga", "costume": "Noble Flame", "level": 0, "burst": 0 }
+      ]
+    },
+    {
+      "id": "20",
+      "name": "Innocent Bunny Tyr SP-Scaling Physical Team",
+      "kind": "physical",
+      "opening": 13,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 0, "burst": 0 },
+        { "character": "Liberta", "costume": "Dark Saintess", "level": 1, "burst": 0 },
+        { "character": "Blade", "costume": "Young Lady", "level": 1, "burst": 0 },
+        { "character": "Tyr", "costume": "Innocent Bunny", "level": 0, "burst": 0 }
+      ]
+    },
+    {
+      "id": "21",
+      "name": "Onsen Swordfighter Blade Debuff-Scaling Team",
+      "kind": "physical",
+      "opening": 13,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 0, "burst": 0 },
+        { "character": "Elise", "costume": "Lovely Lady", "level": 3, "burst": 0 },
+        { "character": "Zenith", "costume": "Robin Hood", "level": 0, "burst": 0 },
+        { "character": "Eleaneer", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Blade", "costume": "Onsen Swordfighter", "level": 0, "burst": 0 }
+      ]
+    },
+    {
+      "id": "22",
+      "name": "Hikage & Wild Dog Luvencia High-Chain Team",
+      "kind": "physical",
+      "opening": 14,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 0, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 0, "burst": 0 },
+        { "character": "Liberta", "costume": "Onsen Manager", "level": 1, "burst": 0 },
+        { "character": "Hikage", "costume": "Kind Ruthlessness", "level": 1, "burst": 0 },
+        { "character": "Luvencia", "costume": "Wild Dog", "level": 1, "burst": 0 }
+      ]
+    },
+    {
+      "id": "23",
+      "name": "Sonya Shadowed Dream Magic Damage Team",
+      "kind": "magic",
+      "opening": 10,
+      "members": [
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Zenith", "costume": "Robin Hood", "level": 3, "burst": 0 },
+        { "character": "Levia", "costume": "Track and Field Captain", "level": 3, "burst": 0 },
+        { "character": "Sonya", "costume": "Shadowed Dream", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "24",
+      "name": "Valze & Dalvi Bleed-Consumption Magic Team",
+      "kind": "magic",
+      "opening": 14,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Samay", "costume": "Kind Student", "level": 5, "burst": 0 },
+        { "character": "Valze", "costume": "Night of Betrayal", "level": 0, "burst": 0 },
+        { "character": "Dalvi", "costume": "Tricky Lover", "level": 0, "burst": 0 }
+      ]
+    },
+    {
+      "id": "25",
+      "name": "Yumi & Palette Frostbite-Extension Magic Team",
+      "kind": "magic",
+      "opening": 13,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Refithea", "costume": "The Gluttonous", "level": 1, "burst": 0 },
+        { "character": "Yumi", "costume": "Dancing Snowflake", "level": 0, "burst": 0 },
+        { "character": "Palette", "costume": "Shattered Dream", "level": 0, "burst": 0 }
+      ]
+    },
+    {
+      "id": "26",
+      "name": "Sonya Dark Vulnerability & Eclipse Team",
+      "kind": "magic",
+      "opening": 10,
+      "members": [
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Zenith", "costume": "Robin Hood", "level": 3, "burst": 0 },
+        { "character": "Sonya", "costume": "Shadowed Dream", "level": 3, "burst": 0 },
+        { "character": "Eclipse", "costume": "Dream Bride", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "27",
+      "name": "Angelica & Levia Enemy-HP Magic Team",
+      "kind": "magic",
+      "opening": 14,
+      "members": [
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 0, "burst": 0 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Teresse", "costume": "Beachside Angel", "level": 1, "burst": 0 },
+        { "character": "Levia", "costume": "Track and Field Captain", "level": 1, "burst": 0 },
+        { "character": "Angelica", "costume": "The Fallen", "level": 0, "burst": 0 }
+      ]
+    },
+    {
+      "id": "28",
+      "name": "Iron Monarch Physical Preparation",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 0, "burst": 0 },
+        { "character": "Rafina", "costume": "Game Club", "level": 0, "burst": 0 },
+        { "character": "Hikage", "costume": "Kind Ruthlessness", "level": 1, "burst": 0 },
+        { "character": "Wilhelmina", "costume": "Iron Monarch", "level": 1, "burst": 0 }
+      ]
+    },
+    {
+      "id": "29",
+      "name": "Frozen Queen Fire Encounter Support",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Diana", "costume": "Adventurer of the Unknown", "level": 0, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 0, "burst": 0 },
+        { "character": "Liberta", "costume": "Dark Saintess", "level": 0, "burst": 0 },
+        { "character": "Rafina", "costume": "Game Club", "level": 0, "burst": 0 },
+        { "character": "Wilhelmina", "costume": "Frozen Queen", "level": 1, "burst": 0 }
+      ]
+    },
+    {
+      "id": "30",
+      "name": "Summer Vacation Dalvi Magic Team",
+      "kind": "magic",
+      "opening": 15,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 0, "burst": 0 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 2, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 0, "burst": 0 },
+        { "character": "Venaka", "costume": "DJ", "level": 0, "burst": 0 },
+        { "character": "Dalvi", "costume": "Summer Vacation", "level": 1, "burst": 0 }
+      ]
+    },
+    {
+      "id": "31",
+      "name": "Bright Moon Dalvi & Palette Bleed Extension Team",
+      "kind": "magic",
+      "opening": 15,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 0, "burst": 0 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 2, "burst": 0 },
+        { "character": "Venaka", "costume": "DJ", "level": 0, "burst": 0 },
+        { "character": "Dalvi", "costume": "Bright Moon", "level": 1, "burst": 0 },
+        { "character": "Palette", "costume": "Shattered Dream", "level": 0, "burst": 0 }
+      ]
+    },
+    {
+      "id": "32",
+      "name": "Venaka DJ — Neutral PvE",
+      "kind": "magic",
+      "opening": 14,
+      "members": [
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 3, "burst": 0 },
+        { "character": "Levia", "costume": "Track and Field Captain", "level": 3, "burst": 0 },
+        { "character": "Hikage", "costume": "Kind Ruthlessness", "level": 3, "burst": 0 },
+        { "character": "Venaka", "costume": "DJ", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "33",
+      "name": "Venaka Wind Dancer — Neutral PvE",
+      "kind": "magic",
+      "opening": 14,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 3 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 3, "burst": 0 },
+        { "character": "Hikage", "costume": "Kind Ruthlessness", "level": 3, "burst": 0 },
+        { "character": "Venaka", "costume": "Wind Dancer", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "34",
+      "name": "Bittersweet Bunny Darian: progressed DoT preparation",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 0, "burst": 0 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 3, "burst": 0 },
+        { "character": "Teresse", "costume": "Beachside Angel", "level": 1, "burst": 0 },
+        { "character": "Rubia", "costume": "Thorn of the Desert", "level": 3, "burst": 0 },
+        { "character": "Darian", "costume": "Bittersweet Bunny", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "35",
+      "name": "Mamonir Night of Death / neutral",
+      "kind": "magic",
+      "opening": 12,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Levia", "costume": "Track and Field Captain", "level": 3, "burst": 0 },
+        { "character": "Refithea", "costume": "The Gluttonous", "level": 3, "burst": 0 },
+        { "character": "Mamonir", "costume": "Night of Death", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "36",
+      "name": "Miracle Marine Mamonir defensive preparation",
+      "kind": "magic",
+      "opening": 13,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Teresse", "costume": "Beachside Angel", "level": 1, "burst": 0 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 0, "burst": 0 },
+        { "character": "Mamonir", "costume": "Miracle Marine", "level": 1, "burst": 0 },
+        { "character": "Levia", "costume": "Night of Jealousy", "level": 0, "burst": 0 }
+      ]
+    },
+    {
+      "id": "37",
+      "name": "Aquila Sealed Desires ? Neutral",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 1 },
+        { "character": "Eris", "costume": "Your Very Own Cat", "level": 3, "burst": 0 },
+        { "character": "Liberta", "costume": "Dark Saintess", "level": 3, "burst": 0 },
+        { "character": "Zenith", "costume": "Robin Hood", "level": 3, "burst": 0 },
+        { "character": "Aquila", "costume": "Sealed Desires", "level": 3, "burst": 3 }
+      ]
+    },
+    {
+      "id": "38",
+      "name": "Rou White Cat - Progressed PvE",
+      "kind": "physical",
+      "opening": 9,
+      "members": [
+        { "character": "Granadair", "costume": "Shrine Maiden of Purification", "level": 3, "burst": 0 },
+        { "character": "Liberta", "costume": "Dark Saintess", "level": 3, "burst": 0 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Rou", "costume": "White Cat", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "39",
+      "name": "Rou Nature's Claw - Progressed PvE",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Eris", "costume": "Your Very Own Cat", "level": 3, "burst": 0 },
+        { "character": "Blade", "costume": "Young Lady", "level": 3, "burst": 0 },
+        { "character": "Zenith", "costume": "Poolside Guardian", "level": 3, "burst": 0 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Rou", "costume": "Nature's Claw", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "40",
+      "name": "Rou Stray Cat - Progressed PvE",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Eris", "costume": "Your Very Own Cat", "level": 3, "burst": 0 },
+        { "character": "Blade", "costume": "Young Lady", "level": 3, "burst": 0 },
+        { "character": "Liberta", "costume": "Dark Saintess", "level": 3, "burst": 0 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Rou", "costume": "Stray Cat", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "41",
+      "name": "Liberta Miracle Rose: progressed HP attack",
+      "kind": "physical",
+      "opening": 14,
+      "members": [
+        { "character": "Eris", "costume": "Your Very Own Cat", "level": 3, "burst": 0 },
+        { "character": "Blade", "costume": "Young Lady", "level": 3, "burst": 1 },
+        { "character": "Zenith", "costume": "Poolside Guardian", "level": 3, "burst": 0 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Liberta", "costume": "Miracle Rose", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "42",
+      "name": "Liberta Onsen Manager: high-chain preparation",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Liberta", "costume": "Onsen Manager", "level": 3, "burst": 3 },
+        { "character": "Celia", "costume": "Masquerade Bunny", "level": 3, "burst": 0 },
+        { "character": "Diana", "costume": "Adventurer of the Unknown", "level": 3, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 3, "burst": 0 },
+        { "character": "Hikage", "costume": "Kind Ruthlessness", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "43",
+      "name": "Apostle Blade Physical Opening",
+      "kind": "physical",
+      "opening": 12,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 0 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Teresse", "costume": "Beachside Angel", "level": 3, "burst": 0 },
+        { "character": "Kry", "costume": "Liberated Marauder", "level": 3, "burst": 0 },
+        { "character": "Blade", "costume": "Apostle", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "44",
+      "name": "Celia 1 Chain Preparation Reference",
+      "kind": "physical",
+      "opening": 12,
+      "members": [
+        { "character": "Liberta", "costume": "Dark Saintess", "level": 3, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 0 },
+        { "character": "Refithea", "costume": "The Gluttonous", "level": 3, "burst": 0 },
+        { "character": "Celia", "costume": "The Curse", "level": 3, "burst": 0 },
+        { "character": "Blade", "costume": "Young Lady", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "45",
+      "name": "Levia Track and Field Captain - Progressed PvE",
+      "kind": "magic",
+      "opening": 15,
+      "members": [
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 3 },
+        { "character": "Zenith", "costume": "Robin Hood", "level": 3, "burst": 3 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 3, "burst": 0 },
+        { "character": "Levia", "costume": "Track and Field Captain", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "46",
+      "name": "Levia Night of Jealousy - Progressed PvE",
+      "kind": "magic",
+      "opening": 15,
+      "members": [
+        { "character": "Zenith", "costume": "Robin Hood", "level": 3, "burst": 3 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Hikage", "costume": "Kind Ruthlessness", "level": 3, "burst": 0 },
+        { "character": "Levia", "costume": "Night of Jealousy", "level": 3, "burst": 2 }
+      ]
+    },
+    {
+      "id": "47",
+      "name": "Levia Overheat - Progressed PvE",
+      "kind": "magic",
+      "opening": 15,
+      "members": [
+        { "character": "Zenith", "costume": "Robin Hood", "level": 3, "burst": 3 },
+        { "character": "Priestess", "costume": "Earth Mother Believer", "level": 3, "burst": 0 },
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 3 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Levia", "costume": "Overheat", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "48",
+      "name": "Ocean Vanguard Luvencia Progressed Team",
+      "kind": "physical",
+      "opening": 13,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 3, "burst": 0 },
+        { "character": "Liberta", "costume": "Onsen Manager", "level": 3, "burst": 0 },
+        { "character": "Hikage", "costume": "Kind Ruthlessness", "level": 3, "burst": 0 },
+        { "character": "Luvencia", "costume": "Ocean Vanguard", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "49",
+      "name": "Rodev's Star Liatris Physical Team",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 0, "burst": 0 },
+        { "character": "Kry", "costume": "Liberated Marauder", "level": 5, "burst": 0 },
+        { "character": "Rubia", "costume": "Thorn of the Desert", "level": 3, "burst": 0 },
+        { "character": "Liatris", "costume": "Rodev's Star", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "50",
+      "name": "Neon Stalker Liatris Physical Team",
+      "kind": "physical",
+      "opening": 14,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 0, "burst": 0 },
+        { "character": "Kry", "costume": "Liberated Marauder", "level": 5, "burst": 0 },
+        { "character": "Rubia", "costume": "Thorn of the Desert", "level": 3, "burst": 0 },
+        { "character": "Liatris", "costume": "Neon Stalker", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "51",
+      "name": "Thorn of the Desert Rubia Observed Reference Team",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 0, "burst": 0 },
+        { "character": "Kry", "costume": "Liberated Marauder", "level": 5, "burst": 0 },
+        { "character": "Liatris", "costume": "Rodev's Star", "level": 3, "burst": 0 },
+        { "character": "Rubia", "costume": "Thorn of the Desert", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "52",
+      "name": "Michaela Beachside Justice PvE Reference",
+      "kind": "magic",
+      "opening": 12,
+      "members": [
+        { "character": "Granadair", "costume": "Shrine Maiden of Purification", "level": 3, "burst": 0 },
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Diana", "costume": "Adventurer of the Unknown", "level": 3, "burst": 0 },
+        { "character": "Celia", "costume": "Masquerade Bunny", "level": 3, "burst": 0 },
+        { "character": "Michaela", "costume": "Beachside Justice", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "53",
+      "name": "Diana Anti-dystopia and Venaka Protection PvE",
+      "kind": "magic",
+      "opening": 14,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 3, "burst": 0 },
+        { "character": "Levia", "costume": "Track and Field Captain", "level": 3, "burst": 0 },
+        { "character": "Diana", "costume": "Anti-dystopia", "level": 3, "burst": 0 },
+        { "character": "Venaka", "costume": "DJ", "level": 3, "burst": 2 }
+      ]
+    },
+    {
+      "id": "54",
+      "name": "Nekyndalia Deadeye Player Reference PvE Team",
+      "kind": "magic",
+      "opening": 13,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Venaka", "costume": "DJ", "level": 3, "burst": 0 },
+        { "character": "Levia", "costume": "Track and Field Captain", "level": 3, "burst": 0 },
+        { "character": "Nekyndalia", "costume": "Deadeye", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "55",
+      "name": "Eleaneer Piercing Magic Bow Reference PvE Team",
+      "kind": "physical",
+      "opening": 9,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 0 },
+        { "character": "Kry", "costume": "Liberated Marauder", "level": 5, "burst": 0 },
+        { "character": "Zenith", "costume": "Robin Hood", "level": 3, "burst": 0 },
+        { "character": "Eleaneer", "costume": "Piercing Magic Bow", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "56",
+      "name": "Laid-back Lifeguard Nebris Buff Team",
+      "kind": "physical",
+      "opening": 12,
+      "members": [
+        { "character": "Liberta", "costume": "Dark Saintess", "level": 0, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 0, "burst": 0 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 3, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 0, "burst": 0 },
+        { "character": "Nebris", "costume": "Laid-back Lifeguard", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "57",
+      "name": "Labyrinth Gatekeeper Nebris Buff Team",
+      "kind": "physical",
+      "opening": 12,
+      "members": [
+        { "character": "Liberta", "costume": "Dark Saintess", "level": 0, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 0, "burst": 0 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 3, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 0, "burst": 0 },
+        { "character": "Nebris", "costume": "Labyrinth Gatekeeper", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "58",
+      "name": "Glacia Alice Reference PvE Team",
+      "kind": "magic",
+      "opening": 10,
+      "members": [
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Samay", "costume": "Kind Student", "level": 5, "burst": 0 },
+        { "character": "Lisianne", "costume": "Wandering Priest", "level": 5, "burst": 0 },
+        { "character": "Glacia", "costume": "Alice", "level": 3, "burst": 0 },
+        { "character": "Scheherazade", "costume": "The Lapis Witch", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "59",
+      "name": "Glacia Disciplinary Committee Reference PvE Team",
+      "kind": "magic",
+      "opening": 9,
+      "members": [
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Samay", "costume": "Kind Student", "level": 5, "burst": 0 },
+        { "character": "Lisianne", "costume": "Wandering Priest", "level": 5, "burst": 0 },
+        { "character": "Scheherazade", "costume": "The Lapis Witch", "level": 3, "burst": 0 },
+        { "character": "Glacia", "costume": "Disciplinary Committee", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "60",
+      "name": "Granhildr Boo Ghost HP PvE Team",
+      "kind": "physical",
+      "opening": 11,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Refithea", "costume": "The Gluttonous", "level": 3, "burst": 0 },
+        { "character": "Rafina", "costume": "Game Club", "level": 3, "burst": 0 },
+        { "character": "Zenith", "costume": "Robin Hood", "level": 3, "burst": 0 },
+        { "character": "Granhildr", "costume": "Boo Ghost", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "61",
+      "name": "Olstein Fiend Scholar Magic Utility Team",
+      "kind": "magic",
+      "opening": 10,
+      "members": [
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Samay", "costume": "Kind Student", "level": 5, "burst": 0 },
+        { "character": "Lisianne", "costume": "Wandering Priest", "level": 5, "burst": 0 },
+        { "character": "Olstein", "costume": "The Fiend Scholar", "level": 3, "burst": 0 },
+        { "character": "Scheherazade", "costume": "The Lapis Witch", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "62",
+      "name": "Yuri Whitebolt Light Reference PvE Team",
+      "kind": "physical",
+      "opening": 12,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 0 },
+        { "character": "Diana", "costume": "Adventurer of the Unknown", "level": 3, "burst": 0 },
+        { "character": "Kry", "costume": "Liberated Marauder", "level": 5, "burst": 0 },
+        { "character": "Yuri", "costume": "Whitebolt", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "63",
+      "name": "Elise Lovely Lady Player Reference Team",
+      "kind": "physical",
+      "opening": 9,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 0 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Rafina", "costume": "Game Club", "level": 3, "burst": 0 },
+        { "character": "Zenith", "costume": "Robin Hood", "level": 3, "burst": 0 },
+        { "character": "Elise", "costume": "Lovely Lady", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "64",
+      "name": "Tenka Neutral Magic Team",
+      "kind": "magic",
+      "opening": 10,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Samay", "costume": "Kind Student", "level": 5, "burst": 0 },
+        { "character": "Refithea", "costume": "The Gluttonous", "level": 3, "burst": 0 },
+        { "character": "Tenka Izumo", "costume": "Ame-no-Mitori", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "65",
+      "name": "Ren Neutral Magic Team",
+      "kind": "magic",
+      "opening": 8,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Samay", "costume": "Kind Student", "level": 5, "burst": 0 },
+        { "character": "Refithea", "costume": "The Gluttonous", "level": 3, "burst": 0 },
+        { "character": "Ren Yamashiro", "costume": "Lord of the Cosmos", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "66",
+      "name": "Scheherazade Lapis Magic PvE",
+      "kind": "magic",
+      "opening": 13,
+      "members": [
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Samay", "costume": "Kind Student", "level": 5, "burst": 0 },
+        { "character": "Celia", "costume": "Descendant of the Great Witch", "level": 3, "burst": 0 },
+        { "character": "Levia", "costume": "Track and Field Captain", "level": 3, "burst": 0 },
+        { "character": "Scheherazade", "costume": "The Lapis Witch", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "67",
+      "name": "Scheherazade Pool Party Chain PvE",
+      "kind": "magic",
+      "opening": 13,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Diana", "costume": "Adventurer of the Unknown", "level": 3, "burst": 0 },
+        { "character": "Celia", "costume": "The Curse", "level": 3, "burst": 0 },
+        { "character": "Levia", "costume": "Track and Field Captain", "level": 3, "burst": 0 },
+        { "character": "Scheherazade", "costume": "Pool Party", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "68",
+      "name": "Olivier Fallen Wings PvE Opening",
+      "kind": "magic",
+      "opening": 15,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Celia", "costume": "Masquerade Bunny", "level": 3, "burst": 0 },
+        { "character": "Levia", "costume": "Track and Field Captain", "level": 3, "burst": 0 },
+        { "character": "Olivier", "costume": "Fallen Wings", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "69",
+      "name": "Olivier Faithful Wings PvE Opening",
+      "kind": "magic",
+      "opening": 12,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Diana", "costume": "Adventurer of the Unknown", "level": 3, "burst": 0 },
+        { "character": "Celia", "costume": "Masquerade Bunny", "level": 3, "burst": 0 },
+        { "character": "Levia", "costume": "Track and Field Captain", "level": 3, "burst": 0 },
+        { "character": "Olivier", "costume": "Faithful Wings", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "70",
+      "name": "Olivier Retired Legend PvE Opening",
+      "kind": "magic",
+      "opening": 14,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Diana", "costume": "Adventurer of the Unknown", "level": 3, "burst": 0 },
+        { "character": "Celia", "costume": "Masquerade Bunny", "level": 3, "burst": 0 },
+        { "character": "Levia", "costume": "Track and Field Captain", "level": 3, "burst": 0 },
+        { "character": "Olivier", "costume": "Retired Legend", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "71",
+      "name": "Rafina Steel Engine Physical Reference Team",
+      "kind": "physical",
+      "opening": 10,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 0 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Kry", "costume": "Liberated Marauder", "level": 5, "burst": 0 },
+        { "character": "Zenith", "costume": "Robin Hood", "level": 3, "burst": 0 },
+        { "character": "Rafina", "costume": "Steel Engine", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "72",
+      "name": "Anastasia Gentle Maid Physical PvE Team",
+      "kind": "physical",
+      "opening": 12,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 0 },
+        { "character": "Kry", "costume": "Liberated Marauder", "level": 5, "burst": 0 },
+        { "character": "Refithea", "costume": "The Gluttonous", "level": 3, "burst": 0 },
+        { "character": "Anastasia", "costume": "Gentle Maid", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "73",
+      "name": "Anastasia Fire Graffiti Physical PvE Team",
+      "kind": "physical",
+      "opening": 12,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 0 },
+        { "character": "Kry", "costume": "Liberated Marauder", "level": 5, "burst": 0 },
+        { "character": "Refithea", "costume": "The Gluttonous", "level": 3, "burst": 0 },
+        { "character": "Anastasia", "costume": "Fire Graffiti", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "74",
+      "name": "High Elf Archer Neutral Reference Team",
+      "kind": "physical",
+      "opening": 9,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 0 },
+        { "character": "Refithea", "costume": "Pure White Blessing", "level": 3, "burst": 0 },
+        { "character": "Zenith", "costume": "Robin Hood", "level": 3, "burst": 0 },
+        { "character": "Rafina", "costume": "Game Club", "level": 3, "burst": 0 },
+        { "character": "High Elf Archer", "costume": "Daughter of Starwind", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "75",
+      "name": "Priestess Personal Magic PvE Team",
+      "kind": "magic",
+      "opening": 6,
+      "members": [
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Samay", "costume": "Kind Student", "level": 5, "burst": 0 },
+        { "character": "Zenith", "costume": "Robin Hood", "level": 3, "burst": 0 },
+        { "character": "Priestess", "costume": "Earth Mother Believer", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "76",
+      "name": "Priestess Magic Preparation PvE Team",
+      "kind": "magic",
+      "opening": 9,
+      "members": [
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Samay", "costume": "Kind Student", "level": 5, "burst": 0 },
+        { "character": "Priestess", "costume": "Earth Mother Believer", "level": 3, "burst": 0 },
+        { "character": "Scheherazade", "costume": "The Lapis Witch", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "77",
+      "name": "Eris Esteemed Adventurer Neutral PvE Team",
+      "kind": "physical",
+      "opening": 10,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 0 },
+        { "character": "Diana", "costume": "Adventurer of the Unknown", "level": 3, "burst": 0 },
+        { "character": "Teresse", "costume": "Beachside Angel", "level": 3, "burst": 0 },
+        { "character": "Eris", "costume": "Esteemed Adventurer", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "78",
+      "name": "Eris Your Very Own Cat Neutral PvE Team",
+      "kind": "physical",
+      "opening": 11,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 0 },
+        { "character": "Diana", "costume": "Adventurer of the Unknown", "level": 3, "burst": 0 },
+        { "character": "Teresse", "costume": "Beachside Angel", "level": 3, "burst": 0 },
+        { "character": "Eris", "costume": "Your Very Own Cat", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "79",
+      "name": "Goblin Slayer Orcbolg - sustain PvE",
+      "kind": "physical",
+      "opening": 12,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 0 },
+        { "character": "Lisianne", "costume": "Wandering Priest", "level": 5, "burst": 0 },
+        { "character": "Goblin Slayer", "costume": "Orcbolg", "level": 3, "burst": 0 },
+        { "character": "Kry", "costume": "Violent Student", "level": 5, "burst": 0 },
+        { "character": "Liatris", "costume": "Rodev's Star", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "80",
+      "name": "Lecliss Physical Progression PvE Team",
+      "kind": "physical",
+      "opening": 9,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 0 },
+        { "character": "Lecliss", "costume": "Killer Doll", "level": 3, "burst": 0 },
+        { "character": "Kry", "costume": "Violent Student", "level": 5, "burst": 0 },
+        { "character": "Liatris", "costume": "Rodev's Star", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "81",
+      "name": "Ikaruga Noble Flame - neutral PvE",
+      "kind": "physical",
+      "opening": 11,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 0 },
+        { "character": "Diana", "costume": "Adventurer of the Unknown", "level": 3, "burst": 0 },
+        { "character": "Teresse", "costume": "Beachside Angel", "level": 3, "burst": 0 },
+        { "character": "Ikaruga", "costume": "Noble Flame", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "82",
+      "name": "Seir Demon's Daughter Magic Progression Team",
+      "kind": "magic",
+      "opening": 8,
+      "members": [
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Samay", "costume": "Kind Student", "level": 5, "burst": 0 },
+        { "character": "Lisianne", "costume": "Wandering Priest", "level": 5, "burst": 0 },
+        { "character": "Seir", "costume": "Demon's Daughter", "level": 3, "burst": 0 },
+        { "character": "Scheherazade", "costume": "The Lapis Witch", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "83",
+      "name": "Justia Knight of Blood - Progressed PvE",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 2 },
+        { "character": "Hikage", "costume": "Kind Ruthlessness", "level": 3, "burst": 0 },
+        { "character": "Zenith", "costume": "Poolside Guardian", "level": 3, "burst": 0 },
+        { "character": "Granadair", "costume": "Shrine Maiden of Purification", "level": 3, "burst": 0 },
+        { "character": "Justia", "costume": "Knight of Blood", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "84",
+      "name": "Justia Pool Party - Progressed PvE",
+      "kind": "physical",
+      "opening": 10,
+      "members": [
+        { "character": "Justia", "costume": "Pool Party", "level": 3, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 0 },
+        { "character": "Hikage", "costume": "Kind Ruthlessness", "level": 3, "burst": 0 },
+        { "character": "Granadair", "costume": "Shrine Maiden of Purification", "level": 3, "burst": 0 },
+        { "character": "Alec", "costume": "The Destruction", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "85",
+      "name": "Ventana Snow White - Marked PvE",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Zenith", "costume": "Robin Hood", "level": 3, "burst": 3 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 1 },
+        { "character": "Refithea", "costume": "The Gluttonous", "level": 3, "burst": 0 },
+        { "character": "Ventana", "costume": "Snow White", "level": 3, "burst": 1 }
+      ]
+    },
+    {
+      "id": "86",
+      "name": "Sword Maiden - Neutral PvE",
+      "kind": "magic",
+      "opening": 15,
+      "members": [
+        { "character": "Levia", "costume": "Track and Field Captain", "level": 3, "burst": 0 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 1 },
+        { "character": "Zenith", "costume": "Poolside Guardian", "level": 3, "burst": 0 },
+        { "character": "Sword Maiden", "costume": "Supreme God Archbishop", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "87",
+      "name": "Dominant Santa Valze - Magic and Bleed",
+      "kind": "magic",
+      "opening": 15,
+      "members": [
+        { "character": "Teresse", "costume": "Beachside Angel", "level": 3, "burst": 0 },
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 1 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Levia", "costume": "Track and Field Captain", "level": 3, "burst": 0 },
+        { "character": "Valze", "costume": "Dominant Santa", "level": 3, "burst": 2 }
+      ]
+    },
+    {
+      "id": "88",
+      "name": "Yuri & Sacred Justia Light Dispel Team",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 0 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Diana", "costume": "Adventurer of the Unknown", "level": 3, "burst": 2 },
+        { "character": "Yuri", "costume": "Whitebolt", "level": 3, "burst": 0 },
+        { "character": "Sacred Justia", "costume": "Reclaimed Destiny", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "89",
+      "name": "Venaka & Scheherazade MRES Break Dispel Team",
+      "kind": "magic",
+      "opening": 15,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 1 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Refithea", "costume": "The Gluttonous", "level": 3, "burst": 3 },
+        { "character": "Venaka", "costume": "DJ", "level": 3, "burst": 0 },
+        { "character": "Scheherazade", "costume": "The Lapis Witch", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "90",
+      "name": "Eleaneer & Luvencia Reinforced Dark Chain Team",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 3 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 3, "burst": 0 },
+        { "character": "Refithea", "costume": "Pure White Blessing", "level": 3, "burst": 0 },
+        { "character": "Eleaneer", "costume": "Piercing Magic Bow", "level": 3, "burst": 0 },
+        { "character": "Luvencia", "costume": "Wild Dog", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "91",
+      "name": "Liberta & Mamonir Own-HP Sustain Team",
+      "kind": "magic",
+      "opening": 13,
+      "members": [
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 3, "burst": 0 },
+        { "character": "Refithea", "costume": "The Gluttonous", "level": 3, "burst": 3 },
+        { "character": "Julie", "costume": "Healer", "level": 5, "burst": 0 },
+        { "character": "Liberta", "costume": "Miracle Rose", "level": 3, "burst": 0 },
+        { "character": "Mamonir", "costume": "Night of Death", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "92",
+      "name": "Elise & Angelica Mixed Defense-Break Team",
+      "kind": "magic",
+      "opening": 14,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 3, "burst": 0 },
+        { "character": "Refithea", "costume": "The Gluttonous", "level": 3, "burst": 3 },
+        { "character": "Elise", "costume": "Lovely Lady", "level": 3, "burst": 0 },
+        { "character": "Angelica", "costume": "The Fallen", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "93",
+      "name": "Rafina & Levia Vulnerability-Consumption Team",
+      "kind": "magic",
+      "opening": 13,
+      "members": [
+        { "character": "Samay", "costume": "Kind Student", "level": 5, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 3, "burst": 0 },
+        { "character": "Refithea", "costume": "The Gluttonous", "level": 3, "burst": 3 },
+        { "character": "Rafina", "costume": "Game Club", "level": 3, "burst": 0 },
+        { "character": "Levia", "costume": "Overheat", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "94",
+      "name": "Olstein & Eclipse SP-Control Magic Team",
+      "kind": "magic",
+      "opening": 15,
+      "members": [
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 2 },
+        { "character": "Elpis", "costume": "Hand of Salvation", "level": 5, "burst": 0 },
+        { "character": "Refithea", "costume": "The Gluttonous", "level": 3, "burst": 3 },
+        { "character": "Olstein", "costume": "The Fiend Scholar", "level": 3, "burst": 0 },
+        { "character": "Eclipse", "costume": "Dimension Witch", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "95",
+      "name": "Rafina & Sylvia Water DEF-Break Team",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 1 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Diana", "costume": "Adventurer of the Unknown", "level": 3, "burst": 2 },
+        { "character": "Rafina", "costume": "Code Name A", "level": 3, "burst": 0 },
+        { "character": "Sylvia", "costume": "Admiral", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "96",
+      "name": "Rafina & Elise Stat-Weakening Resonance Team",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 1 },
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Refithea", "costume": "The Gluttonous", "level": 3, "burst": 2 },
+        { "character": "Rafina", "costume": "Code Name A", "level": 3, "burst": 0 },
+        { "character": "Elise", "costume": "Naive Lady", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "97",
+      "name": "Alec & Loen Fixed-and-Magic Split Team",
+      "kind": "magic",
+      "opening": 15,
+      "members": [
+        { "character": "Lathel", "costume": "Homunculus", "level": 3, "burst": 3 },
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Samay", "costume": "Kind Student", "level": 5, "burst": 0 },
+        { "character": "Alec", "costume": "The Destruction", "level": 3, "burst": 0 },
+        { "character": "Loen", "costume": "Last Hope", "level": 3, "burst": 1 }
+      ]
+    },
+    {
+      "id": "98",
+      "name": "Loen & Sacred Justia Three-Target Area Team",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Samay", "costume": "Kind Student", "level": 5, "burst": 0 },
+        { "character": "Helena", "costume": "B-Rank Idol", "level": 3, "burst": 0 },
+        { "character": "Refithea", "costume": "The Gluttonous", "level": 3, "burst": 1 },
+        { "character": "Loen", "costume": "Celebrity Bunny", "level": 3, "burst": 0 },
+        { "character": "Sacred Justia", "costume": "Reclaimed Destiny", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "99",
+      "name": "Sylvia & Granhildr Self-Buff Extension Team",
+      "kind": "physical",
+      "opening": 15,
+      "members": [
+        { "character": "Arines", "costume": "Priest of Vitality", "level": 5, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 3, "burst": 0 },
+        { "character": "Refithea", "costume": "The Gluttonous", "level": 3, "burst": 2 },
+        { "character": "Sylvia", "costume": "Bikini Agent", "level": 3, "burst": 0 },
+        { "character": "Granhildr", "costume": "Combat Medic", "level": 3, "burst": 0 }
+      ]
+    },
+    {
+      "id": "100",
+      "name": "Luvencia & Levia Mixed Main-Target Focus Team",
+      "kind": "magic",
+      "opening": 15,
+      "members": [
+        { "character": "Samay", "costume": "Kind Student", "level": 5, "burst": 0 },
+        { "character": "Rou", "costume": "Red Riding Hood", "level": 3, "burst": 0 },
+        { "character": "Refithea", "costume": "The Gluttonous", "level": 3, "burst": 3 },
+        { "character": "Luvencia", "costume": "Deal Snatcher", "level": 3, "burst": 0 },
+        { "character": "Levia", "costume": "Night of Jealousy", "level": 3, "burst": 0 }
+      ]
+    }
+  ]
+}

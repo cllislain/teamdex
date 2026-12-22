@@ -1,6 +1,7 @@
-import { brownDust2 } from '@teamdex/game-brown-dust-2';
+import { brownDust2, lineups } from '@teamdex/game-brown-dust-2';
 import { describe, expect, it } from 'vitest';
-import { emptySave, saveSchema, type GearPiece, type Save } from './save.ts';
+import { arrange } from './formation.ts';
+import { anySaveSchema, emptySave, saveSchema, type GearPiece, type Save } from './save.ts';
 import { createReducer, currentTeam, initialState, type Action, type State } from './state.ts';
 import { turnOne } from './team-rules.ts';
 import { buildUnits, spOf } from './units.ts';
@@ -124,7 +125,7 @@ describe('turn 1', () => {
   const at = (owned: Save['owned']) => (s: State) =>
     turnOne(brownDust2, units, team(s), (id) => {
       const unit = units.get(id);
-      return unit ? spOf(unit, owned) : null;
+      return unit ? spOf(unit, { owned, potentials: [] }) : null;
     });
   const mine = { [LIBERTA]: 1, [ROU]: 1, [TERESSE]: 1, [BLADE]: 0, [TYR]: 1 };
 
@@ -138,9 +139,9 @@ describe('turn 1', () => {
   });
 
   it('names the units whose cost is not known instead of counting them as free', () => {
-    const santa = 'valze-dominant-santa';
-    const s = run([{ type: 'take-off', unitId: ROU }, placeAt(santa, 2, 2)]);
-    expect(at(mine)(s).unknown.map((u) => u.id)).toEqual([santa]);
+    const wiggle = 'wiggle-bomb-fanatic';
+    const s = run([{ type: 'take-off', unitId: ROU }, placeAt(wiggle, 2, 2)]);
+    expect(at(mine)(s).unknown.map((u) => u.id)).toEqual([wiggle]);
   });
 });
 
@@ -203,7 +204,7 @@ describe('picking up, owning, notes, gear and theme', () => {
   });
 
   it('remembers the theme', () => {
-    expect(run([{ type: 'theme', theme: 'dark' }]).save.theme).toBe('dark');
+    expect(run([{ type: 'set', part: { theme: 'light' } }]).save.theme).toBe('light');
   });
 });
 
@@ -221,5 +222,85 @@ describe('Guild Raid', () => {
     const back = run([{ type: 'mode', modeId: 'standard' }], far);
     expect(order(back)).not.toContain(DARIAN);
     expect(order(run([{ type: 'undo' }], back))).toContain(DARIAN);
+  });
+});
+
+describe('the desktop', () => {
+  it('puts a deleted team in the bin, and brings it back with its own name', () => {
+    const gone = run([{ type: 'delete-team' }]);
+    expect(gone.save.bin.map((t) => t.name)).toEqual(['Physical nuke']);
+    const back = run([{ type: 'restore-team', id: 'nuke' }], gone);
+    expect(team(back).name).toBe('Physical nuke');
+    expect(team(back).slots).toHaveLength(5);
+    expect(back.save.bin).toEqual([]);
+    expect(run([{ type: 'undo' }], gone).save.bin).toEqual([]);
+  });
+
+  it('makes teams from a line-up and copies them', () => {
+    const slots = [{ unitId: TYR, row: 1, col: 1 }];
+    const made = run([{ type: 'new-team', id: 'x', name: 'Physical nuke', slots }]);
+    expect(team(made)).toMatchObject({ id: 'x', name: 'Physical nuke 2', slots });
+    expect(team(run([{ type: 'copy-team', id: 'y' }], made))).toMatchObject({ name: 'Physical nuke 2 2', slots });
+  });
+
+  it('remembers a plan only where it differs from using the skill', () => {
+    const basic = run([{ type: 'plan', unitId: TYR, turn: 3, choice: 'basic' }]);
+    expect(basic.save.plans).toEqual({ nuke: { [`3 ${TYR}`]: 'basic' } });
+    expect(run([{ type: 'plan', unitId: TYR, turn: 3, choice: 'skill' }], basic).save.plans).toEqual({});
+  });
+
+  it('toggles favourites and potentials', () => {
+    const on = run([
+      { type: 'favourite', slug: 'valze' },
+      { type: 'potentials', unitId: TYR },
+    ]);
+    expect([on.save.favourites, on.save.potentials]).toEqual([['valze'], [TYR]]);
+    expect(run([{ type: 'favourite', slug: 'valze' }], on).save.favourites).toEqual([]);
+  });
+});
+
+describe('older saves', () => {
+  it('get the desktop, the Valze teams, and lose nothing', () => {
+    const { version: _, ...rest } = nuke;
+    const { theme, owned, notes, gear, teams, currentId } = rest;
+    const old = {
+      version: 2,
+      theme: null,
+      owned: { ...owned, [TYR]: 1 },
+      notes: { ...notes, [TYR]: 'hi' },
+      gear,
+      teams,
+      currentId,
+    };
+    expect(theme).toBe('dark');
+    const next = anySaveSchema.parse(old);
+    expect(next).toMatchObject({
+      version: 3,
+      theme: 'dark',
+      owned: { [TYR]: 1 },
+      notes: { [TYR]: 'hi' },
+      currentId: 'valze-santa',
+    });
+    expect(next.teams.map((t) => t.name)).toEqual([
+      'Physical nuke',
+      'Valze, Dominant Santa',
+      'Valze, Night of Betrayal',
+    ]);
+    const all = next.teams.flatMap((t) => t.slots.map((s) => s.unitId));
+    expect(all.filter((id) => !units.has(id))).toEqual([]);
+  });
+});
+
+describe('arrange', () => {
+  it('stands every meta team on tiles of its own, the main attacker in the middle', () => {
+    for (const { members } of lineups) {
+      const ids = members.map((m) => m.unitId);
+      const slots = arrange(ids, units);
+      expect(slots.map((s) => s.unitId)).toEqual(ids);
+      expect(new Set(slots.map((s) => `${s.row},${s.col}`)).size).toBe(5);
+    }
+    const santa = lineups.find((l) => l.name.startsWith('Dominant Santa Valze'));
+    const slots = arrange(santa?.members.map((m) => m.unitId) ?? [], units);
+    expect(slots.at(-1)).toMatchObject({ row: 1, col: 1 });
   });
 });

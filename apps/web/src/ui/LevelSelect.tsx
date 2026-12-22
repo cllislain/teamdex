@@ -1,17 +1,11 @@
 import { LEVELS } from '@teamdex/game-brown-dust-2';
-import type { Dispatch } from 'react';
-import type { Save } from '../save.ts';
-import type { Action } from '../state.ts';
+import { useTeamdex } from '../context.ts';
 import type { Unit } from '../units.ts';
 
-interface Props {
-  readonly unit: Unit;
-  readonly owned: Save['owned'];
-  readonly dispatch: Dispatch<Action>;
-}
-
 /** Whether the owner has a costume, and at which level. */
-export function LevelSelect({ unit, owned, dispatch }: Props) {
+export function LevelSelect({ unit }: { unit: Unit }) {
+  const { save, dispatch } = useTeamdex();
+  const { owned } = save;
   return (
     <select
       aria-label={`${unit.name}: my level`}

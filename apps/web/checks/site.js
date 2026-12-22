@@ -1,13 +1,15 @@
 // Uses the running app the way its owner does, in a real browser. It never touches the real save file: saves stay in here.
 //   npm run build && npm start        in one terminal
 //   npm run check:site                in another (needs Chrome; or set CHROME_PATH)
-// Add a folder to also get a picture of every page: npm run check:site -- C:\some\folder
+// Add a folder to also get a picture of every app: npm run check:site -- C:\some\folder
+// PART picks one part: desk, apps, sizes, touch or 3d.
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 
 const HOME = 'http://localhost:5178';
 const pictures = process.argv[2];
-const { CHROME_PATH, CHROME_ARGS } = process.env;
+const { CHROME_PATH, CHROME_ARGS, PART } = process.env;
+const wants = (part) => PART === undefined || PART.split(',').includes(part);
 const browser = await chromium.launch({
   ...(CHROME_PATH ? { executablePath: CHROME_PATH } : { channel: 'chrome' }),
   args: CHROME_ARGS?.split(' ') ?? [],
@@ -23,9 +25,10 @@ const ok = (name, pass, detail = '') => {
 };
 
 const slot = (unitId, row, col) => ({ unitId, row, col });
+const team = (id, name, slots) => ({ id, name, modeId: 'standard', slots, held: [] });
 const startingSave = () => ({
-  version: 2,
-  theme: null,
+  version: 3,
+  theme: 'dark',
   owned: {
     'liberta-dark-saintess': 1,
     'rou-red-riding-hood': 1,
@@ -38,32 +41,44 @@ const startingSave = () => ({
   notes: {},
   gear: {},
   teams: [
-    {
-      id: 'nuke',
-      name: 'Physical nuke',
-      modeId: 'standard',
-      slots: [
-        slot('liberta-dark-saintess', 2, 1),
-        slot('rou-red-riding-hood', 2, 2),
-        slot('teresse-beachside-angel', 0, 1),
-        slot('blade-young-lady', 1, 2),
-        slot('tyr-starlight-guardian', 1, 1),
-      ],
-      held: [],
-    },
+    team('nuke', 'Physical nuke', [
+      slot('liberta-dark-saintess', 2, 1),
+      slot('rou-red-riding-hood', 2, 2),
+      slot('teresse-beachside-angel', 0, 1),
+      slot('blade-young-lady', 1, 2),
+      slot('tyr-starlight-guardian', 1, 1),
+    ]),
   ],
   currentId: 'nuke',
+  potentials: [],
+  favourites: [],
+  stats: {},
+  fight: { def: 0, mres: 0, element: null, targets: 1, lastTurn: 5, spPerTurn: 0, spPerBasic: 1 },
+  plans: {},
+  tiers: [{ id: 'mine', name: 'My tier list', rows: ['S', 'A', 'B', 'C', 'D'].map((name) => ({ name, units: [] })) }],
+  tasks: [
+    { id: 'a', text: 'Daily missions', every: 'day', done: null },
+    { id: 'b', text: 'Guild Raid', every: 'week', done: null },
+  ],
+  codes: [{ code: 'BD2RADIOSANTA', gives: '3 draw tickets', until: '2027-01-31', used: false }],
+  files: [],
+  pulls: [],
+  bin: [],
+  best: null,
+  desk: { accent: 'auto', scene: 'off', volume: 0, startup: false, clock24: false, resetHour: 0, windows: [] },
 });
 
 /** A new visitor with a save of their own. */
-async function visit(options) {
+async function visit(options, change = () => {}) {
   const context = await browser.newContext(options);
   // The app's last save, sent while a page closes, gets past the route below. So a closing page keeps quiet here.
   await context.addInitScript(() => {
     addEventListener('pagehide', (e) => e.stopImmediatePropagation(), true);
   });
   const page = await context.newPage();
-  const state = { save: startingSave(), saving: true, errors: [] };
+  const save = startingSave();
+  change(save);
+  const state = { save, saving: true, errors: [] };
   page.on('console', (m) => m.type() === 'error' && state.errors.push(m.text()));
   page.on('pageerror', (e) => state.errors.push(String(e)));
   await page.route('**/api/start', async (route) => {
@@ -76,295 +91,438 @@ async function visit(options) {
   });
   const open = async (path) => {
     await page.goto(HOME + path);
-    await page.locator('h1').first().waitFor();
+    await page.locator('.taskbar').waitFor();
   };
-  return { context, page, state, open };
+  /** Waits until the app has nothing left to save. */
+  const saved = async () => {
+    await page.waitForTimeout(80);
+    await page.locator('.status', { hasText: /^Saved$/ }).waitFor();
+  };
+  const win = (name) => page.getByRole('dialog', { name, exact: true });
+  const button = (name, scope = page) => scope.getByRole('button', { name, exact: true });
+  const drag = async (fromX, fromY, toX, toY) => {
+    await page.mouse.move(fromX, fromY);
+    await page.mouse.down();
+    await page.mouse.move((fromX + toX) / 2, (fromY + toY) / 2, { steps: 4 });
+    await page.mouse.move(toX, toY, { steps: 4 });
+    await page.mouse.up();
+  };
+  const center = async (locator) => {
+    const b = await locator.boundingBox();
+    return [b.x + b.width / 2, b.y + b.height / 2];
+  };
+  const move = async (from, to) => drag(...(await center(from)), ...(await center(to)));
+  return { context, page, state, open, saved, win, button, drag, center, move };
+}
+const DESKTOP = { viewport: { width: 1440, height: 900 } };
+
+if (wants('desk')) {
+  const { page, state, open, saved, win, button, drag, context } = await visit(DESKTOP);
+  const icon = (name) => page.getByRole('navigation', { name: 'Desktop' }).getByRole('button', { name, exact: true });
+  const isTop = (name) => win(name).evaluate((e) => e.classList.contains('top'));
+  const box = async () => {
+    const b = await win('Teams').boundingBox();
+    return Object.fromEntries(Object.entries(b).map(([k, v]) => [k, Math.round(v)]));
+  };
+  const show = async () => JSON.stringify(await box());
+
+  // ---- windows ----
+  await open('/');
+  ok('starts on an empty desktop', (await page.locator('.window').count()) === 0);
+  await icon('Characters').click();
+  ok('an icon opens its app', await win('Characters').isVisible());
+  ok('the address follows', page.url() === `${HOME}/characters`, page.url());
+  await icon('Teams').click();
+  await page.waitForTimeout(250);
+  ok('the newest window is on top', await isTop('Teams'));
+  const at = await box();
+  await page.locator('.running').getByRole('button', { name: 'Characters' }).click();
+  ok('the taskbar brings a window up', await isTop('Characters'));
+  await page.goBack();
+  await page.waitForTimeout(100);
+  ok('Back returns to the window before', page.url() === `${HOME}/teams` && (await isTop('Teams')), page.url());
+
+  await drag(at.x + 200, at.y + 20, at.x + 230, at.y + 70);
+  const moved = await box();
+  ok('a window moves with its title bar', moved.x - at.x === 30 && moved.y - at.y === 50, await show());
+  const [right, bottom] = [moved.x + moved.width, moved.y + moved.height];
+  await drag(right - 1, bottom - 1, right - 201, bottom - 101);
+  const smaller = await box();
+  ok(
+    'a corner resizes it',
+    moved.width - smaller.width === 200 && moved.height - smaller.height === 100,
+    `${JSON.stringify(moved)} ${await show()}`,
+  );
+  await drag(smaller.x + 200, smaller.y + 20, 2, 400);
+  const left = await box();
+  ok('the left edge snaps it to half', left.x === 0 && left.width === 720 && left.height === 848, await show());
+  await drag(200, 20, 700, 1);
+  ok('the top edge fills the screen', (await box()).width === 1440, await show());
+  await win('Teams')
+    .locator('.titlebar')
+    .dblclick({ position: { x: 300, y: 10 } });
+  ok('a double click brings the old size back', (await box()).width === smaller.width, await show());
+  await button('Minimise Teams').click();
+  ok('minimise hides it', !(await win('Teams').isVisible()));
+  await page.locator('.running').getByRole('button', { name: 'Teams' }).click();
+  ok('and the taskbar brings it back', await win('Teams').isVisible());
+  await win('Teams').focus();
+  await page.keyboard.press('Alt+ArrowRight');
+  await page.waitForTimeout(250);
+  ok('Alt and an arrow snaps it', (await box()).x === 720, await show());
+  await saved();
+  await page.reload();
+  await win('Teams').waitFor();
+  await page.waitForTimeout(250);
+  ok('windows are where they were after a reload', (await box()).x === 720 && (await win('Characters').count()) === 1);
+  await page.keyboard.press('Alt+d');
+  ok('Alt D shows the desktop', (await page.locator('.window:visible').count()) === 0);
+  await page.mouse.click(700, 500, { button: 'right' });
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
+  ok('the right click menu opens an app', await win('Settings').isVisible());
+  await button('Close Settings').click();
+  ok('close removes it', (await win('Settings').count()) === 0);
+
+  // ---- start menu and search ----
+  await page.keyboard.press('Control+k');
+  const search = page.getByRole('combobox', { name: 'Search everything' });
+  await search.fill('dominant san');
+  ok('search finds a costume', (await page.getByRole('option').first().innerText()).includes('Dominant Santa'));
+  await page.keyboard.press('Enter');
+  await win('Valze').waitFor();
+  ok('Enter opens it on the right costume', page.url().endsWith('?costume=valze-dominant-santa'), page.url());
+  await button('Start').click();
+  ok('the start menu lists every app', (await page.locator('.start-apps button').count()) === 20);
+  await page.keyboard.press('Escape');
+  ok('Escape closes it', (await page.locator('.start').count()) === 0);
+
+  // ---- settings, backup, saving ----
+  await open('/settings');
+  const settings = win('Settings');
+  const root = (name) => page.evaluate((n) => document.documentElement.dataset[n], name);
+  await button('White', settings).click();
+  ok('the white build', (await root('theme')) === 'light');
+  await button('Water', settings).click();
+  ok('the lights', (await root('accent')) === 'water');
+  const [download] = await Promise.all([page.waitForEvent('download'), button('Save a copy', settings).click()]);
+  const copy = await download.path();
+  ok('a backup is a file', download.suggestedFilename().startsWith('teamdex-backup-'));
+  await button('Black', settings).click();
+  const picker = settings.locator('input[type=file]');
+  await picker.setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
+  await settings.getByRole('alert').waitFor();
+  ok('a wrong file is refused', (await root('theme')) === 'dark');
+  await picker.setInputFiles(copy);
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+  ok('a backup loads', true);
+  state.saving = false;
+  await button('Fire', win('Settings')).click();
+  await page.locator('.status.bad').waitFor();
+  ok('it says when saving fails', true);
+  state.saving = true;
+  await page.locator('.status', { hasText: /^Saved$/ }).waitFor({ timeout: 8000 });
+  ok('and saves once it can', state.save.desk.accent === 'fire');
+  state.errors = state.errors.filter((e) => !e.includes('500'));
+
+  // ---- power ----
+  await button('Start').click();
+  await button('Shut down').click();
+  ok('shuts down', await button('Press any key to start').isVisible());
+  await page.keyboard.press('x');
+  await page.locator('.boot.starting').waitFor();
+  await page.locator('.taskbar').waitFor();
+  ok('and starts again', true);
+  await open('/nowhere');
+  ok('an address with nothing behind it says so', (await page.locator('.toast').innerText()).includes('nothing at'));
+  ok('no errors on the desktop', state.errors.length === 0, state.errors.slice(0, 3).join(' | '));
+  await context.close();
 }
 
-const { page, state, open, context } = await visit({ viewport: { width: 1440, height: 900 } });
-const text = (selector) => page.locator(selector).first().innerText();
-const tiles = () => page.locator('main .grid > li').count();
-const button = (name) => page.getByRole('button', { name, exact: true });
-const saved = () => page.locator('.status', { hasText: /^Saved$/ }).waitFor();
-const brokenPictures = () =>
-  page.evaluate(async () => {
+if (wants('apps')) {
+  const { page, state, open, saved, win, button, drag, center, move, context } = await visit(DESKTOP);
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: HOME });
+  const tiles = (scope) => scope.locator('.grid > li').count();
+
+  // ---- a character ----
+  await open('/characters/valze?costume=valze-dominant-santa');
+  const valze = win('Valze');
+  ok('shows what the skill does', (await valze.locator('.skill').innerText()).includes('Hits for 500% M.ATK'));
+  await valze.getByRole('combobox', { name: /my level/ }).selectOption('2');
+  await saved();
+  ok('a level is saved', state.save.owned['valze-dominant-santa'] === 2);
+  await valze.getByRole('checkbox', { name: /potential/ }).check();
+  await button('Favourite', valze).click();
+  await valze.getByRole('textbox', { name: 'My notes' }).fill('after Helena');
+  await valze.getByRole('combobox', { name: 'Weapon grade' }).selectOption('UR');
+  await saved();
+  const { potentials, favourites, notes, gear } = state.save;
+  ok(
+    'potentials, favourite, notes and gear are saved',
+    potentials[0] === 'valze-dominant-santa' &&
+      favourites[0] === 'valze' &&
+      notes['valze-dominant-santa'] === 'after Helena' &&
+      gear.valze[0].grade === 'UR',
+  );
+  await valze.getByRole('button', { name: /^Night of Betrayal/ }).click();
+  await button('+0', valze).click();
+  ok('a skill can be read at any level', (await valze.locator('.skill').innerText()).includes('Bleed: 300% M.ATK'));
+
+  // ---- lists ----
+  await open('/characters');
+  const people = win('Characters');
+  ok('lists all 88 characters', (await tiles(people)) === 88, String(await tiles(people)));
+  await button('Fire', people).click();
+  await button('5★', people).click();
+  await people.getByRole('searchbox').fill('maid');
+  ok('filters and search work together', (await tiles(people)) === 3, String(await tiles(people)));
+  ok('filters are in the address', /element=fire.*q=maid/.test(page.url()), page.url());
+  await button('Clear filters', people).click();
+  ok('Clear filters', (await tiles(people)) === 88);
+  await button('Favourites', people).click();
+  ok('favourites', (await tiles(people)) === 1);
+  await open('/costumes');
+  ok('lists all 194 costumes', (await tiles(win('Costumes'))) === 194);
+  const broken = await page.evaluate(async () => {
     const images = [...document.images];
     for (const image of images) image.loading = 'eager';
     await Promise.all(images.map((image) => image.decode().catch(() => undefined)));
     return images.filter((image) => image.naturalWidth === 0).map((image) => image.src);
   });
-
-// ---- characters ----
-await open('/');
-ok('the first page lists all 88 characters', (await tiles()) === 88, await tiles());
-ok('every picture loads', (await brokenPictures()).length === 0, (await brokenPictures()).slice(0, 3).join());
-await button('Fire').click();
-ok('filter by element', (await tiles()) === 16, await tiles());
-await button('5★').click();
-await page.getByRole('searchbox').fill('maid');
-const maids = await page.locator('.tile-name').allInnerTexts();
-ok('filters and search work together', maids.join() === 'Rubia,Liatris,Anastasia', maids.join());
-await page.locator('.tile').first().click();
-ok(
-  'a tile opens its character',
-  (await text('h1')) === 'Rubia' && page.url().endsWith('/characters/rubia'),
-  page.url(),
-);
-await page.goBack();
-ok('Back returns to the same filters', (await tiles()) === 3, await tiles());
-await button('Clear filters').click();
-ok('Clear filters', (await tiles()) === 88, await tiles());
-
-// ---- a character ----
-await open('/characters/rou');
-ok('shows all her costumes', (await page.locator('.costume-picker button').count()) === 4);
-await page.locator('.costume-picker button', { hasText: 'Stray Cat' }).click();
-ok('choosing a costume shows it', (await text('.costume h2')) === 'Stray Cat', await text('.costume h2'));
-ok('with SP at my level marked', (await text('td.now')) === '5', await text('td.now'));
-const big = await page.locator('.big').getAttribute('src');
-ok('and its own portrait', big === '/pictures/portrait/000506.png', big);
-await page.getByLabel('Rou (Stray Cat): my level').selectOption('');
-await page.locator('#notes').fill('Free costume');
-await page.getByLabel('Weapon grade').selectOption('UR');
-await page.getByLabel('Weapon main stat').selectOption('ATK');
-await page.getByLabel('Weapon refined stat 1', { exact: true }).selectOption('ATK%');
-await page.getByLabel('Weapon refined stat 1 rank').selectOption('A');
-await saved();
-await page.waitForTimeout(500);
-await saved();
-ok(
-  'level, note and gear are saved',
-  !('rou-stray-cat' in state.save.owned) &&
-    state.save.notes['rou-stray-cat'] === 'Free costume' &&
-    state.save.gear.rou?.[0]?.subs[0]?.rank === 'A',
-  JSON.stringify([state.save.notes, state.save.gear]),
-);
-await page.reload();
-ok(
-  'and still there after a reload',
-  (await page.locator('#notes').inputValue()) === 'Free costume' &&
-    (await page.getByLabel('Weapon main stat').inputValue()) === 'ATK',
-);
-
-// ---- costumes ----
-await open('/costumes');
-ok('lists all 194 costumes', (await tiles()) === 194, await tiles());
-ok('every costume picture loads', (await brokenPictures()).length === 0, (await brokenPictures()).slice(0, 3).join());
-await button('Owned').click();
-ok('only mine', (await tiles()) === 6, await tiles());
-await open('/costumes?sp=1');
-ok(
-  'filter by SP',
-  (await page.locator('.tile-info').allInnerTexts()).every((t) => /1 SP/.test(t)) && (await tiles()) > 0,
-  await tiles(),
-);
-await open('/costumes?q=pool%20party');
-ok('search finds the five Pool Party costumes', (await tiles()) === 5, await tiles());
-await page.getByLabel('Lathel (Pool Party): my level').selectOption('3');
-await page.locator('.tile').first().click();
-ok(
-  'a costume opens on its character',
-  (await text('.costume h2')) === 'Pool Party' && (await text('td.now')) === '3',
-  await text('h1'),
-);
-
-// ---- gear ----
-await open('/gear');
-ok(
-  'my gear lists what I filled in',
-  /Rou\s+UR \+9, ATK\s*ATK% A/.test(await text('main table tbody tr')),
-  await text('main table tbody tr'),
-);
-ok('every gear picture loads', (await brokenPictures()).length === 0, (await brokenPictures()).slice(0, 3).join());
-
-// ---- teams ----
-const spot = (row, col) => page.locator(`[data-tile="${row},${col}"]`);
-const at = async (row, col) => (await spot(row, col).getAttribute('aria-label')).split(': ')[1];
-const middle = async (locator) => {
-  const box = await locator.boundingBox();
-  return [box.x + box.width / 2, box.y + box.height / 2];
-};
-const drag = async (from, to, { drop = true } = {}) => {
-  await from.scrollIntoViewIfNeeded();
-  const [x0, y0] = await middle(from);
-  const [x1, y1] = Array.isArray(to) ? to : await middle(to);
-  await page.mouse.move(x0, y0);
-  await page.mouse.down();
-  await page.mouse.move((x0 + x1) / 2, (y0 + y1) / 2, { steps: 4 });
-  await page.mouse.move(x1, y1, { steps: 4 });
-  if (drop) await page.mouse.up();
-};
-const inPool = (id) => page.locator(`[data-unit="${id}"]`);
-state.save = { ...startingSave(), notes: {} };
-await open('/teams');
-ok('opens my team', (await at(1, 1)) === 'Tyr (Starlight Guardian), acts 5', await at(1, 1));
-ok('adds up turn 1 at my levels', /19 of 15 SP, 4 short/.test(await text('.team-panel')), await text('.team-panel'));
-await drag(spot(1, 1), spot(0, 3));
-ok('drag to an empty tile', (await at(0, 3)).startsWith('Tyr') && (await at(1, 1)) === 'empty', await at(0, 3));
-await drag(spot(1, 2), spot(2, 2));
-ok(
-  'drop on a teammate: they trade places',
-  (await at(2, 2)).startsWith('Blade') && (await at(1, 2)).startsWith('Rou'),
-  await at(2, 2),
-);
-await drag(spot(0, 3), spot(0, 0), { drop: false });
-await page.keyboard.press('Escape');
-await page.mouse.up();
-ok('Escape cancels a drag', (await at(0, 3)).startsWith('Tyr') && (await at(0, 0)) === 'empty', await at(0, 3));
-await drag(spot(2, 2), [1200, 850]);
-ok('drag off the board takes a unit off', (await at(2, 2)) === 'empty', await at(2, 2));
-for (let i = 0; i < 3; i++) await button('Undo').click();
-ok(
-  'Undo goes back to the start',
-  (await at(1, 1)).startsWith('Tyr') && (await at(2, 2)).startsWith('Rou') && (await button('Undo').isDisabled()),
-);
-
-await drag(spot(2, 2), [1200, 850]);
-await drag(inPool('rou-stray-cat'), spot(2, 2));
-const cat = await spot(2, 2).locator('img').getAttribute('src');
-ok(
-  'Rou out, Stray Cat Rou in: her own portrait',
-  (await at(2, 2)).startsWith('Rou (Stray Cat)') && cat === '/pictures/portrait/000506.png',
-  `${await at(2, 2)} ${cat}`,
-);
-for (let i = 0; i < 2; i++) await button('Undo').click();
-await drag(inPool('darian-prophetic-dream'), spot(0, 0));
-ok(
-  'a sixth unit is refused, with the reason',
-  (await at(0, 0)) === 'empty' && /team is full/.test(await text('.hint')),
-  await text('.hint'),
-);
-await inPool('rou-stray-cat').click();
-await spot(0, 0).click();
-ok('a second Rou is refused', /already here as Red Riding Hood/.test(await text('.hint')), await text('.hint'));
-await button('Swap to Stray Cat').click();
-ok('and can be swapped in', (await at(2, 2)).startsWith('Rou (Stray Cat)'), await at(2, 2));
-await button('Undo').click();
-await spot(1, 1).focus();
-await page.keyboard.press('Enter');
-await spot(1, 0).focus();
-await page.keyboard.press('Enter');
-ok('works by keyboard', (await at(1, 0)).startsWith('Tyr'), await at(1, 0));
-await page.keyboard.press('Delete');
-ok('Delete takes a unit off', (await at(1, 0)) === 'empty', await at(1, 0));
-await page.keyboard.press('Control+z');
-await page.keyboard.press('Control+z');
-ok('Ctrl+Z undoes', (await at(1, 1)).startsWith('Tyr'), await at(1, 1));
-await page.locator('.team-panel section').first().getByRole('button').click();
-ok(
-  'holding Tyr makes turn 1 fit',
-  /14 of 15 SP, fits/.test(await text('.team-panel')) && (await at(1, 1)).endsWith('waits until turn 3'),
-  await text('.team-panel'),
-);
-await button('Rou acts earlier').click();
-ok('the order can change', (await at(2, 2)).endsWith('acts 1'), await at(2, 2));
-
-await page.getByLabel('Content').selectOption('guild-raid');
-ok('Guild Raid has 25 tiles', (await page.locator('[data-tile]').count()) === 25);
-await drag(inPool('darian-prophetic-dream'), spot(4, 4));
-ok('and room for more', (await at(4, 4)).startsWith('Darian'), await at(4, 4));
-await button('New').click();
-await button('Rename').click();
-await page.getByLabel('Team name').fill('Magic');
-await page.keyboard.press('Enter');
-ok(
-  'a new team can be named',
-  (await page.getByLabel('Team', { exact: true }).locator('option:checked').innerText()) === 'Magic',
-);
-await button(/^All/).click();
-ok('the list can show everyone', (await page.locator('.pool .grid > li').count()) === 194);
-state.saving = false;
-await drag(inPool('helena-b-rank-idol'), spot(1, 1));
-await page.locator('.status.bad').waitFor();
-ok('says so when saving fails', /Not saved/.test(await text('.status')));
-state.saving = true;
-await page.waitForTimeout(3600);
-ok(
-  'and saves once it can',
-  (await text('.status')) === 'Saved' && state.save.teams[1].slots.length === 1,
-  await text('.status'),
-);
-await button('Delete').click();
-await button('Undo').click();
-ok('Undo brings a deleted team back', (await page.getByLabel('Team', { exact: true }).locator('option').count()) === 2);
-await open('/characters/helena');
-await button('Add to team').click();
-ok(
-  '"Add to team" waits for a tile',
-  /Pick a tile for Helena/.test(await text('.hint')) && page.url().endsWith('/teams'),
-  await text('.hint'),
-);
-await open('/characters/nobody');
-ok('an unknown address says so', (await text('h1')) === 'Not found', await text('h1'));
-ok('no errors', state.errors.filter((e) => !/500/.test(e)).length === 0, state.errors.slice(0, 3).join(' | '));
-await context.close();
-
-// ---- by finger, on a phone ----
-{
-  const phone = await visit({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  await phone.open('/teams');
-  await phone.page.locator('[data-tile="1,1"]').tap();
-  await phone.page.locator('[data-tile="0,0"]').tap();
+  ok('every picture loads', broken.length === 0, broken.slice(0, 3).join());
+  await open('/skills');
+  const finder = win('Skill finder');
+  await finder.getByRole('combobox', { name: 'Gives' }).selectOption('matk');
+  const givers = await finder.locator('.skill-list a').allInnerTexts();
   ok(
-    'phone: move a unit with two taps',
-    /Tyr/.test(await phone.page.locator('[data-tile="0,0"]').getAttribute('aria-label')),
+    'the skill finder finds M.ATK buffs',
+    givers.includes('Helena, B-Rank Idol') && !givers.some((g) => g.startsWith('Tyr')),
+    givers.join(),
   );
-  await phone.context.close();
+  await open('/gear');
+  ok(
+    'gear shows what the owner wrote down',
+    (await win('Gear').locator('table').first().innerText()).includes('UR +9'),
+  );
+
+  // ---- teams ----
+  await open('/teams');
+  const teams = win('Teams');
+  const tile = (row, col) => teams.locator(`[data-tile="${row},${col}"]`);
+  const who = async (row, col) => (await tile(row, col).getAttribute('aria-label')).split(': ')[1];
+  await page.waitForTimeout(250);
+  ok('the board shows the open team', (await who(1, 1)).startsWith('Tyr'));
+  await move(tile(1, 1), tile(0, 3));
+  ok('drag to an empty tile', (await who(0, 3)).startsWith('Tyr') && (await who(1, 1)) === 'empty');
+  await move(teams.locator('[data-unit="darian-prophetic-dream"]'), tile(0, 3));
+  ok('drag someone in over someone else', (await who(0, 3)).startsWith('Darian'), await who(0, 3));
+  const face = tile(0, 3).locator('img');
+  await face.evaluate((image) => image.decode());
+  ok('she shows her portrait', await face.evaluate((i) => i.naturalWidth > 0 && i.src.includes('/pictures/portrait/')));
+  await page.keyboard.press('Control+z');
+  ok('Ctrl Z brings the other back', (await who(0, 3)).startsWith('Tyr'));
+  await move(teams.locator('[data-unit="rou-stray-cat"]'), tile(0, 0));
+  ok(
+    'a second costume of a character is refused',
+    (await page.locator('.toast').innerText()).includes('Rou is already here'),
+  );
+  await page
+    .locator('.toast')
+    .getByRole('button', { name: /Swap to/ })
+    .click();
+  ok('and offers to swap', (await who(2, 2)).includes('Stray Cat'));
+  await drag(...(await center(tile(0, 3))), 1350, 780);
+  ok('dropping her outside the board takes her off', (await who(0, 3)) === 'empty', await who(0, 3));
+  await teams.locator('[data-unit="tyr-starlight-guardian"]').focus();
+  await page.keyboard.press('Enter');
+  await tile(1, 1).focus();
+  await page.keyboard.press('Enter');
+  ok('the keyboard can place her too', (await who(1, 1)).startsWith('Tyr'));
+  await button('Copy', teams).click();
+  await button('Delete', teams).click();
+  await saved();
+  const names = () => state.save.teams.map((t) => t.name).join();
+  ok('a deleted team goes to the bin', state.save.bin.length === 1 && state.save.teams.length === 1, names());
+  await open('/bin');
+  await button('Restore', win('Bin')).click();
+  await saved();
+  ok('and can come back', state.save.bin.length === 0 && state.save.teams.length === 2, names());
+  await open('/lineups?q=dominant%20santa');
+  await button('Copy to my teams', win('Meta teams')).first().click();
+  await saved();
+  const copied = state.save.teams.find((t) => t.id === state.save.currentId);
+  ok(
+    'a meta team is copied onto the board',
+    copied.slots.length === 5 && copied.slots.at(-1).unitId === 'valze-dominant-santa',
+    JSON.stringify(copied),
+  );
+
+  // ---- battle and damage ----
+  await open('/battle');
+  const battle = win('Battle');
+  const total = () => battle.locator('.total strong').innerText();
+  const first = await total();
+  ok('the battle adds up', /^[\d.]+[KM]$/.test(first), first);
+  await battle.getByRole('combobox', { name: 'Enemy element' }).selectOption('light');
+  ok('the better element hits harder', (await total()) !== first, await total());
+  const firstMove = battle.locator('.move').first();
+  await firstMove.click();
+  ok('a click changes what someone does', (await firstMove.innerText()).includes('Basic'), await firstMove.innerText());
+  await button('Compare them in this fight', battle).click();
+  ok('all teams are ranked', (await battle.locator('.ranking li').count()) === 3);
+  await open('/damage');
+  const damage = win('Damage');
+  const average = async () => Number((await damage.locator('.results dd').first().innerText()).replaceAll(',', ''));
+  const plain = await average();
+  await damage.getByRole('button', { name: /^Take them from/ }).click();
+  ok('buffs from the team raise the damage', (await average()) > plain * 1.5, `${plain} to ${await average()}`);
+  await damage.getByRole('textbox', { name: 'M.ATK', exact: true }).fill('4053');
+  await saved();
+  ok('own numbers are saved', state.save.stats.valze.attack === 4053);
+
+  // ---- the small apps ----
+  await open('/tiers');
+  const tiers = win('Tier list');
+  await page.waitForTimeout(250);
+  await move(tiers.locator('.pool-chips .chip').first(), tiers.locator('[data-tier="0"] .chips'));
+  await saved();
+  ok('a chip drops into a tier', state.save.tiers[0].rows[0].units.length === 1);
+  await button("Fill in BD2 Guide's", tiers).click();
+  const chips = await tiers.locator('.tier .chip').count();
+  ok('the guide fills the list', chips === 100, String(chips));
+  await open('/collection');
+  ok('the collection counts', (await win('Collection').locator('.results').innerText()).includes('8 of 194'));
+  await open('/today');
+  await win('Today').getByRole('checkbox', { name: 'Daily missions' }).check();
+  await win('Today').getByRole('textbox', { name: 'New task' }).fill('Feed the cat');
+  await button('Add', win('Today')).click();
+  await saved();
+  ok('tasks are saved', state.save.tasks[0].done !== null && state.save.tasks.at(-1).text === 'Feed the cat');
+  await open('/codes');
+  await button('Copy', win('Codes')).first().click();
+  ok('a code is copied', (await page.evaluate(() => navigator.clipboard.readText())) === 'BD2RADIOSANTA');
+  await open('/pulls');
+  const pulls = win('Pulls');
+  await pulls.getByRole('searchbox').fill('nightmare bunny');
+  await pulls.getByRole('button', { name: /Eclipse/ }).click();
+  await button('Log it', pulls).click();
+  await saved();
+  ok(
+    'a pull is logged and raises the level',
+    state.save.pulls.length === 1 && state.save.owned['eclipse-nightmare-bunny'] === 0,
+  );
+  await open('/files');
+  await button('New note', win('Notes')).click();
+  await button('Open it', win('Notes')).click();
+  await win('Note 1').getByRole('textbox', { name: 'Text' }).fill('save for Valze');
+  await saved();
+  ok('a note is saved', state.save.files[0].text === 'save for Valze');
+  await open('/terminal');
+  const terminal = win('Terminal');
+  const type = async (line) => {
+    await terminal.getByRole('textbox', { name: 'Command' }).fill(line);
+    await page.keyboard.press('Enter');
+    return terminal.locator('[role=log] > div').last().innerText();
+  };
+  ok('the terminal knows skills', (await type('show dominant santa')).includes('Hits for'));
+  ok('and says when it does not understand', (await type('dance')).includes('no command called dance'));
+  await type('own dominant santa 5');
+  await saved();
+  ok('and changes levels', state.save.owned['valze-dominant-santa'] === 5);
+  for (const command of ['help', 'apps', 'team', 'teams', 'meta valze', 'fight', 'today', 'roll', 'find rou']) {
+    const said = await type(command);
+    ok(`terminal: ${command}`, said.trim().split('\n').length > 1, said);
+  }
+  await open('/memory');
+  const card = win('Pairs').locator('.memory button').first();
+  await card.click();
+  ok('a card turns over', !(await card.getAttribute('aria-label')).includes('face down'));
+  await open('/guide?page=keys');
+  ok('the guide lists the keys', (await win('Guide').innerText()).includes('Ctrl K'));
+  ok('no errors in the apps', state.errors.length === 0, state.errors.slice(0, 3).join(' | '));
+  await context.close();
 }
 
-// ---- every page, every size, both themes ----
-const PAGES = {
-  characters: '/characters',
-  character: '/characters/tyr',
-  costumes: '/costumes',
-  gear: '/gear',
-  teams: '/teams',
-};
-for (const [width, height] of [
-  [1440, 900],
-  [1024, 768],
-  [768, 1024],
-  [390, 844],
+// ---- every app at every size, in both builds ----
+const APPS = [
+  ['characters', 'characters/valze', 'costumes', 'skills', 'gear', 'guide', 'teams', 'lineups', 'damage', 'tiers'],
+  ['today', 'collection', 'pulls', 'codes', 'files', 'terminal', 'memory', 'settings', 'bin', 'battle', 'gallery'],
+].flat();
+for (const [width, height, touch] of [
+  [390, 844, true],
+  [768, 1024, true],
+  [1194, 834, true],
+  [1440, 900, false],
 ]) {
-  for (const colorScheme of ['light', 'dark']) {
-    const v = await visit({
-      viewport: { width, height },
-      colorScheme,
-      ...(width < 700 && { isMobile: true, hasTouch: true }),
+  if (!wants('sizes')) break;
+  for (const theme of ['dark', 'light']) {
+    const v = await visit({ viewport: { width, height }, hasTouch: touch, isMobile: touch }, (s) => {
+      s.theme = theme;
     });
-    for (const [name, path] of Object.entries(PAGES)) {
-      await v.open(path);
-      const found = await v.page.evaluate((small) => {
-        const seen = [...document.querySelectorAll('button, input, select, textarea, nav a')].filter(
-          (e) => e.offsetParent,
-        );
-        const label = (e) => (e.getAttribute('aria-label') ?? e.labels?.[0]?.textContent ?? e.textContent).trim();
-        return {
-          wide: document.documentElement.scrollWidth - innerWidth,
-          tight: small ? seen.filter((e) => !e.matches('.link') && e.offsetHeight < 38).map(label) : [],
-          nameless: seen.filter((e) => !label(e) && !e.querySelector('img[alt]:not([alt=""])')).length,
-          over: [...document.querySelectorAll('.grid > li')].filter((li) =>
-            [...li.children].some((c) => c.offsetWidth > li.offsetWidth + 1),
-          ).length,
-        };
-      }, width < 700);
-      const fine = found.wide <= 0 && found.tight.length === 0 && found.nameless === 0 && found.over === 0;
-      ok(
-        `${name} at ${width}, ${colorScheme}`,
-        fine && v.state.errors.length === 0,
-        JSON.stringify([found, v.state.errors.slice(0, 2)]),
+    const wide = [];
+    const small = [];
+    for (const app of APPS) {
+      await v.open(`/${app}`);
+      await v.page
+        .locator('.window .app')
+        .filter({ hasNotText: /^Loading$/ })
+        .first()
+        .waitFor();
+      await v.page.waitForTimeout(200);
+      const found = await v.page.evaluate(
+        (least) => {
+          const body = document.querySelector('.window.top .window-body');
+          const buttons = document.querySelectorAll(
+            '.window.top button:not(.link), .window.top select, .taskbar button',
+          );
+          const tiny = [...buttons]
+            .filter((e) => e.checkVisibility() && e.getBoundingClientRect().height < least)
+            .map((e) => `${e.className} ${e.ariaLabel ?? e.textContent}`.trim().slice(0, 40));
+          return { wide: body.scrollWidth > body.clientWidth + 1, tiny };
+        },
+        touch ? 38 : 26,
       );
-      if (pictures)
-        await v.page.screenshot({
-          path: join(pictures, `${name}-${width}-${colorScheme}.png`),
-          fullPage: width < 1000 && name !== 'costumes' && name !== 'characters',
-        });
+      if (found.wide) wide.push(app);
+      small.push(...found.tiny.map((t) => `${app}: ${t}`));
+      if (pictures) await v.page.screenshot({ path: join(pictures, `${app.replace('/', '-')}-${width}-${theme}.png`) });
     }
+    ok(`${width} ${theme}: nothing is wider than its window`, wide.length === 0, wide.join());
+    ok(`${width} ${theme}: buttons are big enough`, small.length === 0, small.slice(0, 5).join(' | '));
+    ok(`${width} ${theme}: no errors`, v.state.errors.length === 0, v.state.errors.slice(0, 2).join(' | '));
     await v.context.close();
   }
 }
 
+if (wants('touch')) {
+  const v = await visit({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await v.open('/teams');
+  await v.page.locator('[data-unit="darian-prophetic-dream"]').tap();
+  await v.page.locator('[data-tile="1,1"]').tap();
+  const label = await v.page.locator('[data-tile="1,1"]').getAttribute('aria-label');
+  ok('a tap picks up, a tap puts down', label.includes('Darian'), label);
+  await v.context.close();
+}
+
+if (wants('3d')) {
+  const v = await visit({ viewport: { width: 1280, height: 800 } }, (s) => {
+    s.desk.scene = 'calm';
+  });
+  await v.open('/');
+  await v.page.locator('.wallpaper.ready').waitFor({ timeout: 30000 });
+  await v.page.waitForTimeout(2500);
+  if (pictures) await v.page.screenshot({ path: join(pictures, 'desktop-3d.png') });
+  ok('the 3D desktop draws', await v.page.locator('.wallpaper').evaluate((canvas) => canvas.width > 300));
+  await v.open('/battle');
+  await v.button('Play').click();
+  await v.page
+    .locator('.arena-tools')
+    .getByText(/^Turn 1: /)
+    .waitFor({ timeout: 30000 });
+  ok('the 3D battle plays', true);
+  ok('no errors in 3D', v.state.errors.length === 0, v.state.errors.slice(0, 2).join(' | '));
+  await v.context.close();
+}
+
 await browser.close();
-ok('the real save file is as it was', (await realSave()) === before);
-console.log(failed === 0 ? 'All good.' : `${failed} failed.`);
-process.exitCode = failed === 0 ? 0 : 1;
+ok('the real save file is untouched', (await realSave()) === before);
+console.log(failed === 0 ? '\nEverything works.' : `\n${failed} failed.`);
+process.exit(failed === 0 ? 0 : 1);

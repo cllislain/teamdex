@@ -1,6 +1,7 @@
 import { findMode, type GamePack } from '@teamdex/core';
 import { GEAR_SLOTS } from '@teamdex/game-brown-dust-2';
-import { newTeam, type GearPiece, type Save, type SavedTeam } from './save.ts';
+import type { Windows } from './desk/windows.ts';
+import { newTeam, type Desk, type GearPiece, type Save, type SavedTeam, type Slot } from './save.ts';
 import { place, reorder, takeOff, toggleHold, type Tile, type Units } from './team-rules.ts';
 
 export interface Note {
@@ -12,7 +13,7 @@ export interface Note {
 export interface State {
   readonly save: Save;
   /** Older versions of the teams, newest last. */
-  readonly past: readonly Pick<Save, 'teams' | 'currentId'>[];
+  readonly past: readonly Pick<Save, 'teams' | 'currentId' | 'bin'>[];
   /** The unit picked up by tap or keyboard, waiting for a tile. */
   readonly carry: string | null;
   readonly note: Note | null;
@@ -27,11 +28,30 @@ export type Action =
   | { readonly type: 'gear'; readonly slug: string; readonly slot: number; readonly piece: GearPiece | null }
   | { readonly type: 'mode'; readonly modeId: string }
   | { readonly type: 'reorder'; readonly unitId: string; readonly by: -1 | 1 }
-  | { readonly type: 'new-team'; readonly id: string }
+  /** Without slots, an empty team. */
+  | { readonly type: 'new-team'; readonly id: string; readonly name?: string; readonly slots?: readonly Slot[] }
+  | { readonly type: 'copy-team'; readonly id: string }
   | { readonly type: 'rename-team'; readonly name: string }
   | { readonly type: 'switch-team'; readonly id: string }
-  | { readonly type: 'theme'; readonly theme: 'light' | 'dark' }
+  | { readonly type: 'restore-team'; readonly id: string }
+  | {
+      readonly type: 'plan';
+      readonly unitId: string;
+      readonly turn: number;
+      readonly choice: 'skill' | 'basic' | 'skip';
+    }
+  | { readonly type: 'potentials'; readonly unitId: string }
+  | { readonly type: 'favourite'; readonly slug: string }
+  /** Replaces whole parts of the save that only one app writes. */
+  | { readonly type: 'set'; readonly part: Partial<Pick<Save, OwnPart>> }
+  | { readonly type: 'desk'; readonly part: Partial<Desk> }
+  | { readonly type: 'windows'; readonly change: (windows: Windows) => Windows }
+  /** A whole other save, from a backup. */
+  | { readonly type: 'load'; readonly save: Save }
+  | { readonly type: 'say'; readonly text: string }
   | { readonly type: 'delete-team' | 'undo' | 'dismiss' };
+
+type OwnPart = 'theme' | 'stats' | 'fight' | 'tiers' | 'tasks' | 'codes' | 'files' | 'pulls' | 'best' | 'bin';
 
 const UNDO_STEPS = 30;
 
@@ -44,12 +64,12 @@ export function currentTeam(save: Save): SavedTeam {
 export const initialState = (save: Save): State => ({ save, past: [], carry: null, note: null });
 
 /** A change to the teams that Undo can take back. */
-function change(state: State, next: Partial<Pick<Save, 'teams' | 'currentId'>>): State {
-  const { teams, currentId } = state.save;
+function change(state: State, next: Partial<Pick<Save, 'teams' | 'currentId' | 'bin'>>): State {
+  const { teams, currentId, bin } = state.save;
   return {
     ...state,
     save: { ...state.save, ...next },
-    past: [...state.past, { teams, currentId }].slice(-UNDO_STEPS),
+    past: [...state.past, { teams, currentId, bin }].slice(-UNDO_STEPS),
     note: null,
     carry: null,
   };
@@ -61,12 +81,16 @@ function changeTeam(state: State, next: SavedTeam): State {
 }
 
 /** "New team", "New team 2" and so on. */
-function freeName(teams: readonly SavedTeam[]): string {
+function freeName(teams: readonly SavedTeam[], wanted = 'New team'): string {
   const taken = new Set(teams.map((t) => t.name));
-  let name = 'New team';
-  for (let n = 2; taken.has(name); n++) name = `New team ${n}`;
+  const base = wanted.trim().slice(0, 56) || 'New team';
+  let name = base;
+  for (let n = 2; taken.has(name); n++) name = `${base} ${n}`;
   return name;
 }
+
+const toggle = (list: readonly string[], item: string): string[] =>
+  list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 
 export const createReducer =
   (pack: GamePack, units: Units) =>
@@ -116,8 +140,13 @@ export const createReducer =
         return changeTeam(state, { ...team, modeId: action.modeId, slots, held });
       }
       case 'new-team': {
-        const teams = [...state.save.teams, newTeam(action.id, freeName(state.save.teams))];
+        const next = newTeam(action.id, freeName(state.save.teams, action.name));
+        const teams = [...state.save.teams, { ...next, slots: [...(action.slots ?? [])] }];
         return change(state, { teams, currentId: action.id });
+      }
+      case 'copy-team': {
+        const copy = { ...team, id: action.id, name: freeName(state.save.teams, team.name) };
+        return change(state, { teams: [...state.save.teams, copy], currentId: action.id });
       }
       case 'rename-team': {
         const name = action.name.trim().slice(0, 60);
@@ -131,11 +160,47 @@ export const createReducer =
         const left = state.save.teams.filter((t) => t.id !== team.id);
         // The last team is emptied instead, so there is always one to work on.
         const teams = left.length > 0 ? left : [newTeam(team.id, 'My team')];
-        const next = change(state, { teams, currentId: teams.at(-1)?.id ?? team.id });
-        return { ...next, note: { text: `${team.name} is deleted. Undo brings it back.` } };
+        // An empty team leaves nothing to bring back.
+        const bin = team.slots.length > 0 ? [team, ...state.save.bin.filter((t) => t.id !== team.id)] : state.save.bin;
+        const next = change(state, { teams, currentId: teams.at(-1)?.id ?? team.id, bin: bin.slice(0, 50) });
+        return { ...next, note: { text: `${team.name} is in the bin. Undo brings it back.` } };
       }
-      case 'theme':
-        return { ...state, save: { ...state.save, theme: action.theme } };
+      case 'restore-team': {
+        const back = state.save.bin.find((t) => t.id === action.id);
+        if (!back) return state;
+        // The last team keeps its id when it is emptied, so the one coming back may need a new one.
+        const taken = state.save.teams.some((t) => t.id === back.id);
+        const id = taken ? `${back.id.slice(0, 50)}-back` : back.id;
+        const others = state.save.teams.filter((t) => t.id !== id);
+        const next = { ...back, id, name: freeName(others, back.name) };
+        const bin = state.save.bin.filter((t) => t !== back);
+        return change(state, { teams: [...others, next], currentId: id, bin });
+      }
+      case 'plan': {
+        const key = `${action.turn} ${action.unitId}`;
+        const { [key]: _, ...rest } = state.save.plans[team.id] ?? {};
+        const plan = action.choice === 'skill' ? rest : { ...rest, [key]: action.choice };
+        const { [team.id]: __, ...others } = state.save.plans;
+        const plans = Object.keys(plan).length > 0 ? { ...others, [team.id]: plan } : others;
+        return { ...state, save: { ...state.save, plans } };
+      }
+      case 'potentials':
+        return { ...state, save: { ...state.save, potentials: toggle(state.save.potentials, action.unitId) } };
+      case 'favourite':
+        return { ...state, save: { ...state.save, favourites: toggle(state.save.favourites, action.slug) } };
+      case 'set':
+        return { ...state, save: { ...state.save, ...action.part } };
+      case 'desk':
+        return { ...state, save: { ...state.save, desk: { ...state.save.desk, ...action.part } } };
+      case 'windows': {
+        const windows = action.change(state.save.desk.windows);
+        if (windows === state.save.desk.windows) return state;
+        return { ...state, save: { ...state.save, desk: { ...state.save.desk, windows: [...windows] } } };
+      }
+      case 'load':
+        return { ...initialState(action.save), note: { text: 'The backup is loaded.' } };
+      case 'say':
+        return { ...state, note: { text: action.text } };
       case 'undo': {
         const last = state.past.at(-1);
         if (!last) return state;

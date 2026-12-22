@@ -1,0 +1,2385 @@
+{
+  "sources": [
+    {
+      "title": "BD2DB, costume list",
+      "url": "https://browndust2-db.souseha.com/en/costumes",
+      "covers": "what every skill does at +5, target and chain count"
+    },
+    {
+      "title": "BD2 Guide (browndust2meta.com), tier list and character pages",
+      "url": "https://browndust2meta.com/tier-list/",
+      "covers": "skill names, numbers at +0, numbers at every level where listed, attacker tiers"
+    }
+  ],
+  "checked": "2026-12-23",
+  "skills": [
+    {
+      "character": "Lathel",
+      "costume": "Herb Tracker",
+      "target": "front",
+      "chain": 2,
+      "known": "all",
+      "does": ["Costs 5% of current HP. Own ATK +50%, 2 turns", "2 hits of {150|200|245|245|285|320}% ATK"],
+      "attack": { "hits": 2, "percent": [150, 200, 245, 245, 285, 320], "of": "atk" },
+      "buffs": [{ "stat": "atk", "value": 50, "turns": 2, "who": "self" }]
+    },
+    {
+      "character": "Lathel",
+      "costume": "Lonely Survivor",
+      "skill": "Ludbion Drive",
+      "target": "front",
+      "chain": 3,
+      "known": "all",
+      "does": ["Costs 5% of current HP. Own ATK +50%, 2 turns", "3 hits of {65|90|115|115|135|155}% ATK"],
+      "attack": { "hits": 3, "percent": [65, 90, 115, 115, 135, 155], "of": "atk" },
+      "buffs": [{ "stat": "atk", "value": 50, "turns": 2, "who": "self" }],
+      "tier": "B"
+    },
+    {
+      "character": "Lathel",
+      "costume": "Homunculus",
+      "target": "team",
+      "known": "full",
+      "does": ["Team ATK +80%, 6 turns", "Team ATK +50%, 2 turns"],
+      "gives": ["atk"],
+      "buffs": [
+        { "stat": "atk", "value": 80, "turns": 6, "who": "team" },
+        { "stat": "atk", "value": 50, "turns": 2, "who": "team" }
+      ]
+    },
+    {
+      "character": "Lathel",
+      "costume": "Dark Knight",
+      "before": true,
+      "target": "self",
+      "known": "full",
+      "does": ["Energy Guard on self: 320% max HP, 6 turns", "50% Physical barrier on self, 6 turns"]
+    },
+    {
+      "character": "Lathel",
+      "costume": "Promise of Vengeance",
+      "skill": "Flame of Revenge",
+      "target": "front",
+      "chain": 1,
+      "known": "all",
+      "does": ["Costs 5% of current HP. Own ATK +50%, 2 turns", "Hits for {450|600|750|750|875|1000}% ATK"],
+      "attack": { "hits": 1, "percent": [450, 600, 750, 750, 875, 1000], "of": "atk" },
+      "buffs": [{ "stat": "atk", "value": 50, "turns": 2, "who": "self" }],
+      "tier": "A"
+    },
+    {
+      "character": "Lathel",
+      "costume": "Pool Party",
+      "target": "front",
+      "chain": 3,
+      "known": "all",
+      "does": ["Costs 5% of current HP. Own crit rate +100%, 2 turns", "3 hits of {75|93|111|111|128|145}% ATK"],
+      "attack": { "hits": 3, "percent": [75, 93, 111, 111, 128, 145], "of": "atk" },
+      "buffs": [{ "stat": "crit-rate", "value": 100, "turns": 2, "who": "self" }]
+    },
+    {
+      "character": "Justia",
+      "costume": "Knight of Blood",
+      "skill": "Lunar Halo Slit",
+      "target": "front",
+      "chain": 3,
+      "known": "all",
+      "does": ["3 hits of {75|105|130|130|155|175}% ATK fixed damage"],
+      "attack": { "hits": 3, "percent": [75, 105, 130, 130, 155, 175], "of": "atk", "kind": "fixed" },
+      "tier": "B"
+    },
+    {
+      "character": "Justia",
+      "costume": "White Reaper",
+      "target": "front",
+      "chain": 1,
+      "known": "all",
+      "does": ["Hits for {275|350|420|420|490|555}% ATK fixed damage"],
+      "attack": { "hits": 1, "percent": [275, 350, 420, 420, 490, 555], "of": "atk", "kind": "fixed" }
+    },
+    {
+      "character": "Justia",
+      "costume": "Blood Glutton",
+      "skill": "The Fang of Gluttony",
+      "target": "front",
+      "chain": 1,
+      "known": "ends",
+      "does": [
+        "Own property damage +{200|400}%, 8 turns",
+        "Heals self 35% max HP",
+        "Hits for {150|300}% ATK fixed damage"
+      ],
+      "attack": { "hits": 1, "percent": [150, 300], "of": "atk", "kind": "fixed" },
+      "buffs": [{ "stat": "property", "value": [200, 400], "turns": 8, "who": "self" }],
+      "tier": "B"
+    },
+    {
+      "character": "Justia",
+      "costume": "Kendo Club",
+      "target": "front",
+      "chain": 3,
+      "known": "all",
+      "does": ["3 hits of {90|120|150|150|175|200}% ATK fixed damage"],
+      "attack": { "hits": 3, "percent": [90, 120, 150, 150, 175, 200], "of": "atk", "kind": "fixed" }
+    },
+    {
+      "character": "Justia",
+      "costume": "Pool Party",
+      "target": "self",
+      "known": "full",
+      "does": ["100% evade until 4 evades", "Own ATK +270%, 8 turns"],
+      "buffs": [{ "stat": "atk", "value": 270, "turns": 8, "who": "self" }]
+    },
+    {
+      "character": "Scheherazade",
+      "costume": "The Lapis Witch",
+      "skill": "Aqua Break",
+      "target": "front",
+      "chain": 3,
+      "known": "ends",
+      "does": ["3 hits of {180|280}% M.ATK", "Removes buffs from the target"],
+      "attack": { "hits": 3, "percent": [180, 280], "of": "matk" },
+      "tier": "B"
+    },
+    {
+      "character": "Scheherazade",
+      "costume": "The Magic School Professor",
+      "skill": "Aqua Silence",
+      "target": "front",
+      "chain": 7,
+      "known": "ends",
+      "does": ["7 hits of {35|75}% M.ATK", "Removes buffs from the target"],
+      "attack": { "hits": 7, "percent": [35, 75], "of": "matk" },
+      "tier": "B"
+    },
+    {
+      "character": "Scheherazade",
+      "costume": "Code Name S",
+      "skill": "Sapphire Boomerang",
+      "target": "front",
+      "chain": 3,
+      "known": "ends",
+      "does": ["3 hits of {95|185}% M.ATK", "Removes buffs from the target", "Silence on the target, 2 turns"],
+      "attack": { "hits": 3, "percent": [95, 185], "of": "matk" },
+      "tier": "B"
+    },
+    {
+      "character": "Scheherazade",
+      "costume": "Pool Party",
+      "skill": "Midsummer Heat Wave",
+      "target": "front",
+      "chain": 5,
+      "known": "ends",
+      "does": [
+        "5 hits of {30|60}% M.ATK",
+        "{140|220}% M.ATK instead at 15 chains or more",
+        "Removes buffs from the target"
+      ],
+      "attack": {
+        "hits": 5,
+        "percent": [30, 60],
+        "of": "matk",
+        "instead": { "percent": [140, 220], "when": "chains-min", "count": 15 }
+      },
+      "tier": "B"
+    },
+    {
+      "character": "Gray",
+      "costume": "The Sharpshooter of the Mist",
+      "target": "skip",
+      "chain": 3,
+      "known": "full",
+      "does": ["3 hits of 65% ATK", "Poison: 425% ATK each turn, 4 turns"],
+      "attack": { "hits": 3, "percent": 65, "of": "atk" },
+      "dots": [{ "name": "Poison", "percent": 425, "of": "atk", "turns": 4 }]
+    },
+    {
+      "character": "Gray",
+      "costume": "B-Rank Manager",
+      "target": "skip",
+      "chain": 5,
+      "known": "full",
+      "does": ["5 hits of 85% ATK", "Enemy DEF −50%, 2 turns"],
+      "gives": ["shred"],
+      "attack": { "hits": 5, "percent": 85, "of": "atk" },
+      "buffs": [{ "stat": "def", "value": 50, "turns": 2, "who": "foe", "after": true }]
+    },
+    {
+      "character": "Gray",
+      "costume": "Vanguard",
+      "target": "skip",
+      "chain": 5,
+      "known": "full",
+      "does": ["5 hits of 25% ATK", "Poison: 425% M.ATK each turn, 4 turns"],
+      "attack": { "hits": 5, "percent": 25, "of": "atk" },
+      "dots": [{ "name": "Poison", "percent": 425, "of": "matk", "turns": 4 }]
+    },
+    {
+      "character": "Gray",
+      "costume": "Pool Party",
+      "target": "skip",
+      "chain": 3,
+      "known": "full",
+      "does": ["Own crit rate +50%, 4 turns", "Own crit damage +50%, 4 turns", "3 hits of 150% ATK"],
+      "attack": { "hits": 3, "percent": 150, "of": "atk" },
+      "buffs": [
+        { "stat": "crit-rate", "value": 50, "turns": 4, "who": "self" },
+        { "stat": "crit-dmg", "value": 50, "turns": 4, "who": "self" }
+      ]
+    },
+    {
+      "character": "Rou",
+      "costume": "White Cat",
+      "target": "front",
+      "chain": 1,
+      "known": "full",
+      "does": [
+        "75% evade, 2 turns",
+        "Each evade lowers the chance by 5%",
+        "Knocks back 3 tiles backward",
+        "Collision deals 200% of their max HP",
+        "Bleed: 175% ATK each turn, 6 turns"
+      ],
+      "dots": [{ "name": "Bleed", "percent": 175, "of": "atk", "turns": 6 }]
+    },
+    {
+      "character": "Rou",
+      "costume": "Red Riding Hood",
+      "target": "team",
+      "known": "all",
+      "does": [
+        "Team crit rate +{30|40|50|50|50|50}%, 6 turns",
+        "Team crit damage +{150|150|150|150|225|300}%, 6 turns",
+        "Energy Guard on the team: {50|60|70|70|95|120}% max HP, 4 turns"
+      ],
+      "gives": ["crit-rate", "crit-dmg", "energy-guard"],
+      "buffs": [
+        { "stat": "crit-rate", "value": [30, 40, 50, 50, 50, 50], "turns": 6, "who": "team" },
+        { "stat": "crit-dmg", "value": [150, 150, 150, 150, 225, 300], "turns": 6, "who": "team" }
+      ]
+    },
+    {
+      "character": "Rou",
+      "costume": "Nature's Claw",
+      "target": "front",
+      "chain": 5,
+      "known": "full",
+      "does": ["75% evade, 2 turns", "Each evade lowers the chance by 5%", "5 hits of 23% of the target's max HP"]
+    },
+    {
+      "character": "Rou",
+      "costume": "Stray Cat",
+      "target": "front",
+      "chain": 1,
+      "known": "full",
+      "does": ["Own crit rate +50%, 1 turn", "Hits for 600% ATK"],
+      "attack": { "hits": 1, "percent": 600, "of": "atk" },
+      "buffs": [{ "stat": "crit-rate", "value": 50, "turns": 1, "who": "self" }]
+    },
+    {
+      "character": "Olstein",
+      "costume": "The Fiend Scholar",
+      "target": "skip",
+      "chain": 1,
+      "known": "full",
+      "does": ["+5 SP and enemy SP −5 per hit", "Hits for 25% M.ATK", "Silence on the target, 4 turns"],
+      "gives": ["sp"],
+      "attack": { "hits": 1, "percent": 25, "of": "matk" },
+      "buffs": [{ "stat": "sp-hit", "value": 5, "turns": 0, "who": "team" }]
+    },
+    {
+      "character": "Olstein",
+      "costume": "Sage of Blue Clouds",
+      "target": "skip",
+      "chain": 7,
+      "known": "full",
+      "does": [
+        "7 hits of 25% M.ATK",
+        "Removes stat buffs from the target",
+        "Enemy ATK −70%, 2 turns",
+        "M.ATK −70% instead on magic enemies"
+      ],
+      "attack": { "hits": 7, "percent": 25, "of": "matk" }
+    },
+    {
+      "character": "Eclipse",
+      "costume": "Dimension Witch",
+      "skill": "Terra Drain",
+      "target": "skip",
+      "chain": 3,
+      "known": "ends",
+      "does": ["Heals self 35% max HP", "Enemy SP −3 per hit", "3 hits of {220|340}% M.ATK"],
+      "attack": { "hits": 3, "percent": [220, 340], "of": "matk" },
+      "tier": "B"
+    },
+    {
+      "character": "Eclipse",
+      "costume": "Nightmare Bunny",
+      "skill": "Dream Eater",
+      "target": "skip",
+      "chain": 3,
+      "known": "all",
+      "does": [
+        "+1 SP and enemy SP −1 per hit",
+        "Enemy M.RES −15%, 4 turns",
+        "3 hits of {75|100|125|150|175|200}% M.ATK"
+      ],
+      "gives": ["sp", "shred"],
+      "attack": { "hits": 3, "percent": [75, 100, 125, 150, 175, 200], "of": "matk" },
+      "buffs": [
+        { "stat": "sp-hit", "value": 1, "turns": 0, "who": "team" },
+        { "stat": "mres", "value": 15, "turns": 4, "who": "foe" }
+      ],
+      "tier": "B"
+    },
+    {
+      "character": "Eclipse",
+      "costume": "Beach Vacation",
+      "skill": "Summer Climax",
+      "target": "skip",
+      "chain": 2,
+      "known": "ends",
+      "does": ["2 hits of {420|620}% M.ATK"],
+      "attack": { "hits": 2, "percent": [420, 620], "of": "matk" },
+      "tier": "B"
+    },
+    {
+      "character": "Eclipse",
+      "costume": "Dream Bride",
+      "skill": "Honeymoon Getaway",
+      "target": "skip",
+      "chain": 1,
+      "known": "ends",
+      "does": ["Own M.ATK +50%, 6 turns", "Hits for {400|600}% M.ATK"],
+      "attack": { "hits": 1, "percent": [400, 600], "of": "matk" },
+      "buffs": [{ "stat": "matk", "value": 50, "turns": 6, "who": "self" }],
+      "tier": "B"
+    },
+    {
+      "character": "Rubia",
+      "costume": "Thorn of the Desert",
+      "skill": "Dagger Dance",
+      "target": "front",
+      "chain": 3,
+      "known": "all",
+      "does": ["3 hits of {40|60|75|75|75|75}% ATK", "Burn: {150|150|150|150|195|240}% ATK each turn, 7 turns"],
+      "attack": { "hits": 3, "percent": [40, 60, 75, 75, 75, 75], "of": "atk" },
+      "dots": [{ "name": "Burn", "percent": [150, 150, 150, 150, 195, 240], "of": "atk", "turns": 7 }],
+      "tier": "B"
+    },
+    {
+      "character": "Rubia",
+      "costume": "The Empress of the Ocean",
+      "target": "front",
+      "chain": 6,
+      "known": "full",
+      "does": ["6 hits of 90% ATK", "180% ATK instead if the target has a DoT", "Enemy DEF −30%, 4 turns"],
+      "gives": ["shred"],
+      "attack": { "hits": 6, "percent": 90, "of": "atk", "instead": { "percent": 180, "when": "dot" } },
+      "buffs": [{ "stat": "def", "value": 30, "turns": 4, "who": "foe", "after": true }]
+    },
+    {
+      "character": "Rubia",
+      "costume": "Maid Name C",
+      "target": "front",
+      "chain": 2,
+      "known": "full",
+      "does": ["100% evade until 2 evades", "Own ATK +50%, 4 turns", "2 hits of 200% ATK"],
+      "attack": { "hits": 2, "percent": 200, "of": "atk" },
+      "buffs": [{ "stat": "atk", "value": 50, "turns": 4, "who": "self" }]
+    },
+    {
+      "character": "Rubia",
+      "costume": "Maid Bikini",
+      "skill": "Secret Order",
+      "target": "front",
+      "chain": 1,
+      "known": "all",
+      "does": [
+        "Hits for 150% ATK",
+        "Burn: {250|250|350|350|450|450}% ATK each turn, 2 turns",
+        "DoT Vulnerability +{150|150|150|200|200|250}%, 4 turns"
+      ],
+      "gives": ["vulnerability"],
+      "attack": { "hits": 1, "percent": 150, "of": "atk" },
+      "dots": [{ "name": "Burn", "percent": [250, 250, 350, 350, 450, 450], "of": "atk", "turns": 2 }],
+      "buffs": [
+        {
+          "stat": "vulnerable",
+          "value": [150, 150, 150, 200, 200, 250],
+          "turns": 4,
+          "who": "foe",
+          "after": true,
+          "only": "dot"
+        }
+      ],
+      "tier": "B"
+    },
+    {
+      "character": "Sylvia",
+      "costume": "Desert Flower",
+      "target": "self",
+      "known": "full",
+      "does": ["Counters every attack received, 4 turns", "Counter: 660% ATK", "50% barrier on self, 4 turns"]
+    },
+    {
+      "character": "Sylvia",
+      "costume": "The Sword Queen",
+      "skill": "Continuous Blossom Flying Sword",
+      "target": "front",
+      "chain": 4,
+      "known": "ends",
+      "does": ["Own ATK +{100|200}%, {2|6} turns", "4 hits of {25|40}% ATK"],
+      "attack": { "hits": 4, "percent": [25, 40], "of": "atk" },
+      "buffs": [{ "stat": "atk", "value": [100, 200], "turns": [2, 6], "who": "self" }],
+      "tier": "B"
+    },
+    {
+      "character": "Sylvia",
+      "costume": "Admiral",
+      "target": "front",
+      "chain": 5,
+      "known": "full",
+      "does": ["Energy Guard on self: 700% ATK", "Ends after 5 hits", "5 hits of 85% ATK"],
+      "attack": { "hits": 5, "percent": 85, "of": "atk" }
+    },
+    {
+      "character": "Sylvia",
+      "costume": "Bikini Agent",
+      "skill": "Bikini Blaster",
+      "target": "front",
+      "chain": 1,
+      "known": "ends",
+      "does": ["Own buffs last 2 turns longer", "Hits for {400|700}% ATK"],
+      "attack": { "hits": 1, "percent": [400, 700], "of": "atk" },
+      "tier": "A"
+    },
+    {
+      "character": "Teresse",
+      "costume": "Angel of Destruction",
+      "target": "front",
+      "chain": 1,
+      "known": "full",
+      "does": [
+        "+3 SP",
+        "Knocks back 2 tiles backward",
+        "Collision deals 125% of their max HP",
+        "Bleed: 175% ATK each turn, 6 turns"
+      ],
+      "gives": ["sp"],
+      "dots": [{ "name": "Bleed", "percent": 175, "of": "atk", "turns": 6 }],
+      "buffs": [{ "stat": "sp", "value": 3, "turns": 0, "who": "team" }]
+    },
+    {
+      "character": "Teresse",
+      "costume": "Medical Club",
+      "target": "team",
+      "known": "full",
+      "does": ["Team ATK or M.ATK +110% (by attack type), 4 turns", "Heals the team 50% current HP each turn, 4 turns"],
+      "gives": ["atk", "matk", "heal"],
+      "buffs": [
+        { "stat": "atk", "value": 110, "turns": 4, "who": "team" },
+        { "stat": "matk", "value": 110, "turns": 4, "who": "team" }
+      ]
+    },
+    {
+      "character": "Teresse",
+      "costume": "Beachside Angel",
+      "target": "team",
+      "known": "all",
+      "does": ["Team damage +{100|100|120|120|140|160}% while the target has 5 chains or fewer, {4|4|4|8|8|8} turns"],
+      "gives": ["vulnerability"],
+      "buffs": [
+        {
+          "stat": "damage",
+          "value": [100, 100, 120, 120, 140, 160],
+          "turns": [4, 4, 4, 8, 8, 8],
+          "who": "team",
+          "chainsMax": 5
+        }
+      ]
+    },
+    {
+      "character": "Liatris",
+      "costume": "Rodev's Star",
+      "skill": "Air Piercing",
+      "target": "skip",
+      "chain": 5,
+      "known": "ends",
+      "does": ["5 hits of 30% ATK", "Burn stack: {18|41}% ATK each turn, 5 turns", "Stacks up to 10"],
+      "attack": { "hits": 5, "percent": 30, "of": "atk" },
+      "dots": [{ "name": "Burn", "percent": [18, 41], "of": "atk", "turns": 5, "stacks": true }],
+      "tier": "B"
+    },
+    {
+      "character": "Liatris",
+      "costume": "Neon Stalker",
+      "skill": "Fire Execution",
+      "target": "skip",
+      "chain": 5,
+      "known": "ends",
+      "does": ["5 hits of {35|55}% ATK", "Burn stack: {20|35}% ATK each turn, 5 turns", "Stacks up to 10"],
+      "attack": { "hits": 5, "percent": [35, 55], "of": "atk" },
+      "dots": [{ "name": "Burn", "percent": [20, 35], "of": "atk", "turns": 5, "stacks": true }],
+      "tier": "B"
+    },
+    {
+      "character": "Liatris",
+      "costume": "Maid Name R",
+      "skill": "Maid Love♡Fire",
+      "target": "skip",
+      "chain": 1,
+      "known": "ends",
+      "does": ["Hits for {400|550}% ATK", "{700|1100}% ATK instead if the target has a DoT"],
+      "attack": { "hits": 1, "percent": [400, 550], "of": "atk", "instead": { "percent": [700, 1100], "when": "dot" } },
+      "tier": "B"
+    },
+    {
+      "character": "Alec",
+      "costume": "The Destruction",
+      "target": "front",
+      "chain": 1,
+      "known": "full",
+      "does": ["Hits for 800% ATK fixed damage"],
+      "attack": { "hits": 1, "percent": 800, "of": "atk", "kind": "fixed" }
+    },
+    {
+      "character": "Alec",
+      "costume": "Sword Breaker",
+      "target": "front",
+      "chain": 3,
+      "known": "full",
+      "does": ["3 hits of 240% ATK fixed damage"],
+      "attack": { "hits": 3, "percent": 240, "of": "atk", "kind": "fixed" }
+    },
+    {
+      "character": "Celia",
+      "costume": "The Curse",
+      "skill": "Miming Clowns",
+      "target": "skip",
+      "chain": 7,
+      "known": "ends",
+      "does": ["7 hits of {18|30}% M.ATK", "Enemy ATK −{35|65}%, 4 turns"],
+      "attack": { "hits": 7, "percent": [18, 30], "of": "matk" },
+      "tier": "A"
+    },
+    {
+      "character": "Celia",
+      "costume": "Descendant of the Great Witch",
+      "skill": "The Ancient Curse",
+      "target": "skip",
+      "chain": 5,
+      "known": "ends",
+      "does": ["5 hits of {25|50}% M.ATK", "Enemy M.ATK −{35|65}%, 4 turns"],
+      "attack": { "hits": 5, "percent": [25, 50], "of": "matk" },
+      "tier": "B"
+    },
+    {
+      "character": "Celia",
+      "costume": "Masquerade Bunny",
+      "skill": "Cheers for All",
+      "target": "skip",
+      "chain": 3,
+      "known": "ends",
+      "does": ["Chain Reinforcement +1 on self, {4|6} turns", "3 hits of {65|125}% M.ATK"],
+      "attack": { "hits": 3, "percent": [65, 125], "of": "matk" },
+      "buffs": [{ "stat": "chain", "value": 1, "turns": [4, 6], "who": "self" }],
+      "tier": "S"
+    },
+    {
+      "character": "Anastasia",
+      "costume": "Gentle Maid",
+      "skill": "Cluster Bombardment",
+      "target": "front",
+      "chain": 3,
+      "known": "ends",
+      "does": [
+        "Own crit damage +{350|600}%, 1 turn",
+        "3 hits of {110|210}% ATK",
+        "{250|400}% ATK on the main target instead"
+      ],
+      "attack": { "hits": 3, "percent": [110, 210], "of": "atk", "main": [250, 400] },
+      "buffs": [{ "stat": "crit-dmg", "value": [350, 600], "turns": 1, "who": "self" }],
+      "tier": "B"
+    },
+    {
+      "character": "Anastasia",
+      "costume": "Fire Graffiti",
+      "skill": "Burst, Burst, Burst!",
+      "target": "front",
+      "chain": 10,
+      "known": "ends",
+      "does": [
+        "Own crit damage +{350|600}%, 1 turn",
+        "10 hits of {30|40}% ATK",
+        "{55|80}% ATK on the main target instead"
+      ],
+      "attack": { "hits": 10, "percent": [30, 40], "of": "atk", "main": [55, 80] },
+      "buffs": [{ "stat": "crit-dmg", "value": [350, 600], "turns": 1, "who": "self" }],
+      "tier": "B"
+    },
+    {
+      "character": "Lecliss",
+      "costume": "Killer Doll",
+      "target": "self",
+      "known": "full",
+      "does": ["75% barrier on self, 4 turns", "Taunt on self, 4 turns"]
+    },
+    {
+      "character": "Lecliss",
+      "costume": "Android Queen",
+      "skill": "Auto Defense Mode",
+      "target": "self",
+      "known": "ends",
+      "does": [
+        "Counters every attack received, 4 turns",
+        "Counter: {15|35}% max HP",
+        "Energy Guard on self: {65|125}% max HP, 4 turns"
+      ],
+      "tier": "B"
+    },
+    {
+      "character": "Rafina",
+      "costume": "Steel Engine",
+      "target": "skip",
+      "chain": 1,
+      "known": "full",
+      "does": ["Removes the target's barrier and Energy Guard", "Hits for 860% ATK"],
+      "attack": { "hits": 1, "percent": 860, "of": "atk" }
+    },
+    {
+      "character": "Rafina",
+      "costume": "Code Name A",
+      "target": "skip",
+      "chain": 5,
+      "known": "full",
+      "does": ["5 hits of 170% ATK", "Enemy DEF −50%, 4 turns"],
+      "gives": ["shred"],
+      "attack": { "hits": 5, "percent": 170, "of": "atk" },
+      "buffs": [{ "stat": "def", "value": 50, "turns": 4, "who": "foe", "after": true }]
+    },
+    {
+      "character": "Rafina",
+      "costume": "Game Club",
+      "skill": "Cyber Ninja, Deploy!",
+      "target": "skip",
+      "chain": 3,
+      "known": "ends",
+      "does": ["3 hits of {70|110}% ATK", "Vulnerability Physical +{50|100}%, 4 turns"],
+      "gives": ["vulnerability"],
+      "attack": { "hits": 3, "percent": [70, 110], "of": "atk" },
+      "buffs": [
+        { "stat": "vulnerable", "value": [50, 100], "turns": 4, "who": "foe", "after": true, "only": "physical" }
+      ],
+      "tier": "B"
+    },
+    {
+      "character": "Elise",
+      "costume": "Lovely Lady",
+      "skill": "Death Ending Love",
+      "target": "skip",
+      "chain": 3,
+      "known": "ends",
+      "does": ["3 hits of {130|225}% ATK", "Enemy DEF −50%, {4|6} turns", "Enemy M.RES −50%, {4|6} turns"],
+      "gives": ["shred"],
+      "attack": { "hits": 3, "percent": [130, 225], "of": "atk" },
+      "buffs": [
+        { "stat": "def", "value": 50, "turns": [4, 6], "who": "foe", "after": true },
+        { "stat": "mres", "value": 50, "turns": [4, 6], "who": "foe", "after": true }
+      ],
+      "tier": "B"
+    },
+    {
+      "character": "Elise",
+      "costume": "Code Name O",
+      "skill": "Steady... Bang!",
+      "target": "skip",
+      "chain": 1,
+      "known": "ends",
+      "does": ["+3 SP", "Hits for {500|900}% ATK"],
+      "gives": ["sp"],
+      "attack": { "hits": 1, "percent": [500, 900], "of": "atk" },
+      "buffs": [{ "stat": "sp", "value": 3, "turns": 0, "who": "team" }],
+      "tier": "B"
+    },
+    {
+      "character": "Elise",
+      "costume": "Naive Lady",
+      "skill": "I Wanna Win!",
+      "target": "skip",
+      "chain": 3,
+      "known": "ends",
+      "does": [
+        "Own damage +{70|100}%, 6 turns",
+        "Resonates with weakened enemies",
+        "Own damage +{4|8}% per target, 6 turns",
+        "Stacks up to 30",
+        "3 hits of {100|140}% ATK"
+      ],
+      "attack": { "hits": 3, "percent": [100, 140], "of": "atk" },
+      "buffs": [{ "stat": "damage", "value": [70, 100], "turns": 6, "who": "self" }],
+      "tier": "B"
+    },
+    {
+      "character": "Helena",
+      "costume": "Top Idol",
+      "target": "team",
+      "known": "full",
+      "does": ["+6 SP", "50% barrier on the team, 4 turns"],
+      "gives": ["sp"],
+      "buffs": [{ "stat": "sp", "value": 6, "turns": 0, "who": "team" }]
+    },
+    {
+      "character": "Helena",
+      "costume": "B-Rank Idol",
+      "target": "team",
+      "known": "all",
+      "does": [
+        "Team M.ATK +{35|45|55|55|75|75}%, 4 turns",
+        "Heals the team {50|75|100|100|100|100}% M.ATK each turn, 4 turns",
+        "Team crit rate +{25|25|25|25|25|50}%, 4 turns"
+      ],
+      "gives": ["matk", "heal", "crit-rate"],
+      "buffs": [
+        { "stat": "matk", "value": [35, 45, 55, 55, 75, 75], "turns": 4, "who": "team" },
+        { "stat": "crit-rate", "value": [25, 25, 25, 25, 25, 50], "turns": 4, "who": "team" }
+      ]
+    },
+    {
+      "character": "Helena",
+      "costume": "Sunny Inn Hand",
+      "target": "team",
+      "known": "all",
+      "does": [
+        "The next ally to act deals +{75|75|100|100|125|150}% damage, {6|6|6|6|8|8} turns",
+        "That ally's cooldowns −2"
+      ],
+      "gives": ["vulnerability"],
+      "buffs": [
+        { "stat": "damage", "value": [75, 75, 100, 100, 125, 150], "turns": [6, 6, 6, 6, 8, 8], "who": "next" },
+        { "stat": "cooldown", "value": 2, "turns": 0, "who": "next" }
+      ]
+    },
+    {
+      "character": "Eleaneer",
+      "costume": "Piercing Magic Bow",
+      "skill": "Triple Arrow",
+      "target": "front",
+      "chain": 3,
+      "known": "ends",
+      "does": ["3 hits of {80|180}% ATK", "Removes buffs from the target"],
+      "attack": { "hits": 3, "percent": [80, 180], "of": "atk" },
+      "tier": "B"
+    },
+    {
+      "character": "Eleaneer",
+      "costume": "B-Rank Idol",
+      "target": "front",
+      "chain": 3,
+      "known": "full",
+      "does": ["3 hits of 235% ATK", "Silence on the target, 2 turns"],
+      "attack": { "hits": 3, "percent": 235, "of": "atk" }
+    },
+    {
+      "character": "Eleaneer",
+      "costume": "Shadow Bunny",
+      "target": "field",
+      "known": "full",
+      "does": [
+        "Own ATK +36%, 10 turns",
+        "Create a domain on the battlefield for 10 turns, increasing allies' ATK or M.ATK by 60% based on their attack type",
+        "Apply 50% Vulnerability on the enemy"
+      ],
+      "gives": ["matk", "atk"],
+      "buffs": [
+        { "stat": "atk", "value": 36, "turns": 10, "who": "self" },
+        { "stat": "matk", "value": 60, "turns": 10, "who": "team" },
+        { "stat": "atk", "value": 60, "turns": 10, "who": "team" }
+      ]
+    },
+    {
+      "character": "Seir",
+      "costume": "Demon's Daughter",
+      "target": "self",
+      "known": "full",
+      "does": ["Heals 30% max HP for every hit taken, 6 turns", "70% barrier on self, 6 turns"]
+    },
+    {
+      "character": "Seir",
+      "costume": "B-Rank Idol",
+      "target": "self",
+      "known": "full",
+      "does": ["+3 SP for every hit taken, 2 turns", "70% barrier on self, 2 turns"]
+    },
+    {
+      "character": "Seir",
+      "costume": "New Hire",
+      "target": "self",
+      "known": "full",
+      "does": ["Team damage +22% for every hit taken, 4 turns", "Each stack lasts 6 turns", "Stacks up to 99"]
+    },
+    {
+      "character": "Angelica",
+      "costume": "The Fallen",
+      "skill": "Corrupted Divine Retribution",
+      "target": "front",
+      "chain": 1,
+      "known": "ends",
+      "does": ["50% barrier on self, 2 turns", "1 hit of {45|80}% of the target's max HP"],
+      "tier": "B"
+    },
+    {
+      "character": "Angelica",
+      "costume": "Pool Party",
+      "target": "front",
+      "chain": 3,
+      "known": "full",
+      "does": ["75% barrier on self, 2 turns", "3 hits of 25% of the target's max HP"]
+    },
+    {
+      "character": "Angelica",
+      "costume": "Neon Savior",
+      "target": "front",
+      "chain": 1,
+      "known": "full",
+      "does": [
+        "75% barrier on self, 2 turns",
+        "Hits for 5% of the target's max HP",
+        "Rot: 25% max HP of the target each turn, 8 turns",
+        "Stacks up to 3"
+      ]
+    },
+    {
+      "character": "Glacia",
+      "costume": "Alice",
+      "target": "self",
+      "known": "full",
+      "does": [
+        "Taunt on self, 4 turns",
+        "Energy Guard on self: 1000% M.ATK, 2 turns",
+        "Revive on self, 4 turns",
+        "Comes back with 100% HP and taunts for 2 turns"
+      ]
+    },
+    {
+      "character": "Glacia",
+      "costume": "Disciplinary Committee",
+      "skill": "Rules Are Non-Negotiable!",
+      "target": "front",
+      "chain": 3,
+      "known": "ends",
+      "does": ["50% Magic barrier on self, 2 turns", "3 hits of {200|320}% M.ATK fixed damage"],
+      "attack": { "hits": 3, "percent": [200, 320], "of": "matk", "kind": "fixed" },
+      "tier": "B"
+    },
+    {
+      "character": "Glacia",
+      "costume": "Heavenly Guardian Successor",
+      "skill": "True Dragon Manifest",
+      "target": "front",
+      "chain": 5,
+      "known": "ends",
+      "does": ["5 hits of {100|140}% M.ATK fixed damage", "The target keeps {6|12} chains, 4 turns"],
+      "attack": { "hits": 5, "percent": [100, 140], "of": "matk", "kind": "fixed" },
+      "tier": "C"
+    },
+    {
+      "character": "Ventana",
+      "costume": "Snow White",
+      "skill": "End of Fairytale",
+      "target": "front",
+      "chain": 1,
+      "known": "ends",
+      "does": ["Hits for {200|350}% ATK", "{800|1520}% ATK instead if the target is taunted or focused"],
+      "attack": { "hits": 1, "percent": [200, 350], "of": "atk" },
+      "tier": "B"
+    },
+    {
+      "character": "Ventana",
+      "costume": "Comeback Idol",
+      "skill": "Idol Drive!",
+      "target": "front",
+      "chain": 1,
+      "known": "ends",
+      "does": [
+        "Own ATK +{50|100}%, 4 turns",
+        "Hits for {400|700}% ATK",
+        "{400|700}% ATK pure damage instead if the target is taunted or focused"
+      ],
+      "attack": { "hits": 1, "percent": [400, 700], "of": "atk" },
+      "buffs": [{ "stat": "atk", "value": [50, 100], "turns": 4, "who": "self" }],
+      "tier": "B"
+    },
+    {
+      "character": "Ventana",
+      "costume": "Onsen Practitioner",
+      "skill": "Towel Blade Style: Point Breakthrough",
+      "target": "front",
+      "chain": 1,
+      "known": "ends",
+      "does": [
+        "Light vulnerability +{100|200}% if the target is taunted or focused, 6 turns",
+        "Hits for {300|570}% ATK"
+      ],
+      "attack": { "hits": 1, "percent": [300, 570], "of": "atk" },
+      "tier": "B"
+    },
+    {
+      "character": "Diana",
+      "costume": "Adventurer of the Unknown",
+      "target": "self",
+      "known": "all",
+      "does": [
+        "Aura around self, 8 turns",
+        "In the aura: property damage +{100|140|170|170|170|200}%, crit rate +{20|20|20|20|30|30}%"
+      ],
+      "gives": ["property-dmg", "crit-rate"],
+      "buffs": [
+        { "stat": "property", "value": [100, 140, 170, 170, 170, 200], "turns": 8, "who": "team" },
+        { "stat": "crit-rate", "value": [20, 20, 20, 20, 30, 30], "turns": 8, "who": "team" }
+      ]
+    },
+    {
+      "character": "Diana",
+      "costume": "Magical Innovator",
+      "before": true,
+      "target": "self",
+      "known": "full",
+      "does": ["Summons Magic Amplifier ET001"]
+    },
+    {
+      "character": "Diana",
+      "costume": "Anti-dystopia",
+      "target": "self",
+      "known": "full",
+      "does": ["Aura around self, 2 turns", "In the aura: Energy Guard 1000% M.ATK, refilled each turn"],
+      "gives": ["energy-guard"]
+    },
+    {
+      "character": "Zenith",
+      "costume": "Robin Hood",
+      "target": "skip",
+      "chain": 6,
+      "known": "full",
+      "does": ["6 hits of 25% ATK", "Concentrated Fire on the target, 2 turns", "Vulnerability +50%, 4 turns"],
+      "gives": ["vulnerability"],
+      "attack": { "hits": 6, "percent": 25, "of": "atk" },
+      "buffs": [{ "stat": "vulnerable", "value": 50, "turns": 4, "who": "foe", "after": true }]
+    },
+    {
+      "character": "Zenith",
+      "costume": "Poolside Guardian",
+      "target": "skip",
+      "chain": 6,
+      "known": "full",
+      "does": [
+        "6 hits of 50% ATK",
+        "Concentrated Fire on the target, 2 turns",
+        "Target takes +8% chain damage, 4 turns"
+      ],
+      "attack": { "hits": 6, "percent": 50, "of": "atk" }
+    },
+    {
+      "character": "Yuri",
+      "costume": "Whitebolt",
+      "skill": "Becoming Lightning",
+      "target": "front",
+      "chain": 4,
+      "known": "ends",
+      "does": [
+        "Own ATK +150% per stack, 6 turns",
+        "Stacks up to 2",
+        "4 hits of {80|140}% ATK",
+        "Removes buffs from the target"
+      ],
+      "attack": { "hits": 4, "percent": [80, 140], "of": "atk" },
+      "buffs": [{ "stat": "atk", "value": 150, "turns": 6, "who": "self" }],
+      "tier": "B"
+    },
+    {
+      "character": "Yuri",
+      "costume": "Comeback Idol",
+      "skill": "Fluttering Heart... Bang!",
+      "target": "front",
+      "chain": 1,
+      "known": "ends",
+      "does": [
+        "Own crit damage +150% per stack, 6 turns",
+        "Stacks up to 3",
+        "Avoids being targeted, 4 turns",
+        "Hits for {495|820}% ATK"
+      ],
+      "attack": { "hits": 1, "percent": [495, 820], "of": "atk" },
+      "buffs": [{ "stat": "crit-dmg", "value": 150, "turns": 6, "who": "self" }],
+      "tier": "B"
+    },
+    {
+      "character": "Dalvi",
+      "costume": "Bright Moon",
+      "skill": "Moonlit Fox's Tale",
+      "target": "skip",
+      "chain": 2,
+      "known": "all",
+      "does": [
+        "Transforms for 6 turns (Nine-tailed fox)",
+        "2 hits of {350|350|400|450|500|550}% M.ATK",
+        "Bleed stack: {80|80|100|120|140|160}% M.ATK each turn, 4 turns",
+        "Stacks up to 99"
+      ],
+      "attack": { "hits": 2, "percent": [350, 350, 400, 450, 500, 550], "of": "matk" },
+      "dots": [{ "name": "Bleed", "percent": [80, 80, 100, 120, 140, 160], "of": "matk", "turns": 4, "stacks": true }],
+      "tier": "B"
+    },
+    {
+      "character": "Dalvi",
+      "costume": "Summer Vacation",
+      "skill": "Spirit Storm",
+      "target": "skip",
+      "chain": 4,
+      "known": "ends",
+      "does": ["4 hits of {55|85}% M.ATK", "Bleed stack: {55|70}% M.ATK each turn, {6|8} turns", "Stacks up to 99"],
+      "attack": { "hits": 4, "percent": [55, 85], "of": "matk" },
+      "dots": [{ "name": "Bleed", "percent": [55, 70], "of": "matk", "turns": [6, 8], "stacks": true }],
+      "tier": "B"
+    },
+    {
+      "character": "Dalvi",
+      "costume": "Tricky Lover",
+      "skill": "Playtime is Over",
+      "target": "skip",
+      "chain": 1,
+      "known": "ends",
+      "does": [
+        "Hits for 100% M.ATK",
+        "{100|260}% M.ATK for every Bleed stack instead if the target bleeds",
+        "Removes Bleed from the target"
+      ],
+      "attack": { "hits": 1, "percent": 100, "of": "matk", "instead": { "percent": [100, 260], "when": "bleed" } },
+      "tier": "B"
+    },
+    {
+      "character": "Nartas",
+      "costume": "Anonymous Sage",
+      "target": "front",
+      "chain": 1,
+      "known": "full",
+      "does": [
+        "75% Magic barrier on self, 4 turns",
+        "Hits for 450% M.ATK",
+        "850% M.ATK instead against physical enemies"
+      ],
+      "attack": { "hits": 1, "percent": 450, "of": "matk" }
+    },
+    {
+      "character": "Granhildr",
+      "costume": "The Void",
+      "before": true,
+      "target": "self",
+      "known": "all",
+      "does": [
+        "Counters every attack received",
+        "Counter: {200|250|250|300|350|400}% of the damage received",
+        "Ends after {3|3|5|5|5|5} hits"
+      ]
+    },
+    {
+      "character": "Granhildr",
+      "costume": "Comeback Idol",
+      "before": true,
+      "target": "self",
+      "known": "all",
+      "does": ["Taunt on self, 2 turns", "Energy Guard on self: {100|150|150|200|250|300}% max HP, 4 turns"]
+    },
+    {
+      "character": "Granhildr",
+      "costume": "Boo Ghost",
+      "skill": "Boo! I Scared You!",
+      "target": "front",
+      "chain": 8,
+      "known": "full",
+      "does": ["8 hits of 6% max HP", "Plus 11% of own Energy Guard"],
+      "low": ["8 hits of 6% max HP", "Deal an additional Physical DMG equal to 7% of your current Energy Guard"],
+      "attack": { "hits": 8, "percent": 6, "of": "hp" },
+      "tier": "B"
+    },
+    {
+      "character": "Granhildr",
+      "costume": "Combat Medic",
+      "skill": "Drastic Measures",
+      "target": "front",
+      "chain": 1,
+      "known": "ends",
+      "does": [
+        "Own crit damage +{100|150}%, 2 turns",
+        "With 5 or more buffs, each lasts 2 turns longer",
+        "Hits for {50|80}% max HP"
+      ],
+      "attack": { "hits": 1, "percent": [50, 80], "of": "hp" },
+      "buffs": [{ "stat": "crit-dmg", "value": [100, 150], "turns": 2, "who": "self" }],
+      "tier": "B"
+    },
+    {
+      "character": "Refithea",
+      "costume": "The Gluttonous",
+      "target": "self",
+      "known": "full",
+      "does": ["Team crit damage +100%, 6 turns", "Aura around self, 6 turns", "In the aura: 50% barrier", "+5 SP"],
+      "gives": ["crit-dmg", "sp"],
+      "buffs": [
+        { "stat": "crit-dmg", "value": 100, "turns": 6, "who": "team" },
+        { "stat": "sp", "value": 5, "turns": 0, "who": "team" }
+      ]
+    },
+    {
+      "character": "Refithea",
+      "costume": "Pure White Blessing",
+      "target": "self",
+      "known": "full",
+      "does": [
+        "Team property damage +100%, 2 turns",
+        "Chain Reinforcement +1 on the team, 2 turns",
+        "Energy Guard on the team: 20% of their own max HP, 2 turns"
+      ],
+      "gives": ["property-dmg", "chain", "energy-guard"],
+      "buffs": [
+        { "stat": "property", "value": 100, "turns": 2, "who": "team" },
+        { "stat": "chain", "value": 1, "turns": 2, "who": "team" }
+      ]
+    },
+    {
+      "character": "Refithea",
+      "costume": "Poolside Fairy",
+      "target": "self",
+      "known": "full",
+      "does": [
+        "Team property damage +40%, 8 turns",
+        "+80% instead for light allies",
+        "Team skills cost 1 SP less, 8 turns"
+      ],
+      "gives": ["property-dmg"],
+      "buffs": [{ "stat": "property", "value": 40, "turns": 8, "who": "team" }]
+    },
+    {
+      "character": "Loen",
+      "costume": "Last Hope",
+      "skill": "Descending Inferno",
+      "target": "skip",
+      "chain": 1,
+      "known": "ends",
+      "does": ["Hits for {500|850}% M.ATK"],
+      "attack": { "hits": 1, "percent": [500, 850], "of": "matk" },
+      "tier": "B"
+    },
+    {
+      "character": "Loen",
+      "costume": "Track and Field Team",
+      "target": "skip",
+      "chain": 2,
+      "known": "full",
+      "does": ["Own M.ATK +100%, 4 turns", "2 hits of 300% M.ATK"],
+      "attack": { "hits": 2, "percent": 300, "of": "matk" },
+      "buffs": [{ "stat": "matk", "value": 100, "turns": 4, "who": "self" }]
+    },
+    {
+      "character": "Loen",
+      "costume": "Celebrity Bunny",
+      "skill": "EMP Flash",
+      "target": "skip",
+      "chain": 1,
+      "known": "ends",
+      "does": ["Hits for 300% M.ATK", "+{75|155}% damage for every target hit"],
+      "attack": { "hits": 1, "percent": 300, "of": "matk", "perTarget": [75, 155] },
+      "tier": "A"
+    },
+    {
+      "character": "Roxy",
+      "costume": "Respected Master",
+      "target": "skip",
+      "chain": 1,
+      "known": "full",
+      "does": ["Hits for 350% M.ATK", "450% M.ATK on the main target instead"],
+      "attack": { "hits": 1, "percent": 350, "of": "matk", "main": 450 }
+    },
+    {
+      "character": "Roxy",
+      "costume": "Emerging Desire",
+      "target": "skip",
+      "chain": 3,
+      "known": "full",
+      "does": ["3 hits of 58% M.ATK", "Silence on the target, 2 turns"],
+      "attack": { "hits": 3, "percent": 58, "of": "matk" }
+    },
+    {
+      "character": "Eris",
+      "costume": "Esteemed Adventurer",
+      "target": "front",
+      "chain": 1,
+      "known": "full",
+      "does": ["Hits for 600% ATK", "900% ATK instead at 7 chains or fewer"],
+      "attack": {
+        "hits": 1,
+        "percent": 600,
+        "of": "atk",
+        "instead": { "percent": 900, "when": "chains-max", "count": 7 }
+      }
+    },
+    {
+      "character": "Eris",
+      "costume": "Your Very Own Cat",
+      "target": "front",
+      "chain": 5,
+      "known": "full",
+      "does": ["5 hits of 60% ATK", "Vulnerability Physical +150% on the main target, 4 turns"],
+      "gives": ["vulnerability"],
+      "attack": { "hits": 5, "percent": 60, "of": "atk" },
+      "buffs": [{ "stat": "vulnerable", "value": 150, "turns": 4, "who": "foe", "after": true, "only": "physical" }]
+    },
+    {
+      "character": "Venaka",
+      "costume": "DJ",
+      "skill": "Stand Up, Music On!",
+      "target": "front",
+      "chain": 1,
+      "known": "ends",
+      "does": ["Enemy M.RES −50%, 4 turns", "Hits for {500|900}% M.ATK"],
+      "gives": ["shred"],
+      "attack": { "hits": 1, "percent": [500, 900], "of": "matk" },
+      "buffs": [{ "stat": "mres", "value": 50, "turns": 4, "who": "foe" }],
+      "tier": "S"
+    },
+    {
+      "character": "Venaka",
+      "costume": "Wind Dancer",
+      "skill": "Zephyr's Waltz",
+      "target": "front",
+      "chain": 1,
+      "known": "ends",
+      "does": ["Wind Vulnerability +{75|125}%, 4 turns", "Hits for {200|350}% M.ATK"],
+      "gives": ["vulnerability"],
+      "attack": { "hits": 1, "percent": [200, 350], "of": "matk" },
+      "buffs": [{ "stat": "vulnerable", "value": [75, 125], "turns": 4, "who": "foe", "only": "wind" }],
+      "tier": "B"
+    },
+    {
+      "character": "Venaka",
+      "costume": "Cheers to Victory",
+      "target": "self",
+      "known": "full",
+      "does": ["Own crit damage +200%, 8 turns", "Own skills cost 2 SP less, 8 turns", "+1 SP each turn, 8 turns"],
+      "gives": ["sp"],
+      "buffs": [
+        { "stat": "crit-dmg", "value": 200, "turns": 8, "who": "self" },
+        { "stat": "sp-turn", "value": 1, "turns": 8, "who": "team" }
+      ]
+    },
+    {
+      "character": "Nebris",
+      "costume": "Labyrinth Gatekeeper",
+      "skill": "Gatekeeper's Power",
+      "target": "front",
+      "chain": 2,
+      "known": "ends",
+      "does": [
+        "Own damage +{100|150}%, 6 turns",
+        "Crit damage +{200|300}% instead with an augmentation up, 6 turns",
+        "2 hits of {125|175}% ATK"
+      ],
+      "attack": { "hits": 2, "percent": [125, 175], "of": "atk" },
+      "buffs": [{ "stat": "damage", "value": [100, 150], "turns": 6, "who": "self" }],
+      "tier": "B"
+    },
+    {
+      "character": "Nebris",
+      "costume": "Laid-back Lifeguard",
+      "skill": "You Started It!",
+      "target": "front",
+      "chain": 2,
+      "known": "ends",
+      "does": [
+        "Own ATK +50%, {6|10} turns",
+        "Property damage +50% instead while buffed, 2 turns",
+        "2 hits of {100|180}% ATK"
+      ],
+      "attack": { "hits": 2, "percent": [100, 180], "of": "atk" },
+      "buffs": [{ "stat": "atk", "value": 50, "turns": [6, 10], "who": "self" }],
+      "tier": "B"
+    },
+    {
+      "character": "Nebris",
+      "costume": "New Hire",
+      "skill": "Let Me Give It a Go",
+      "target": "front",
+      "chain": 3,
+      "known": "ends",
+      "does": ["3 hits of {40|70}% ATK", "+{15|25}% ATK per hit for every own buff"],
+      "attack": { "hits": 3, "percent": [40, 70], "of": "atk" },
+      "tier": "S"
+    },
+    {
+      "character": "Sacred Justia",
+      "costume": "Reclaimed Destiny",
+      "skill": "Sword of Fidelity",
+      "target": "front",
+      "chain": 1,
+      "known": "ends",
+      "does": ["Hits for {150|300}% ATK", "+{80|130}% damage for every target hit"],
+      "attack": { "hits": 1, "percent": [150, 300], "of": "atk", "perTarget": [80, 130] },
+      "tier": "S"
+    },
+    {
+      "character": "Sacred Justia",
+      "costume": "Pure Santa",
+      "target": "front",
+      "chain": 1,
+      "known": "full",
+      "does": [
+        "Own ATK +30% per target, 6 turns",
+        "Own skills cost 1 SP less per target, 6 turns",
+        "Hits for 500% ATK"
+      ],
+      "attack": { "hits": 1, "percent": 500, "of": "atk" }
+    },
+    {
+      "character": "Levia",
+      "costume": "Track and Field Captain",
+      "skill": "Explosive Rush!",
+      "target": "skip",
+      "chain": 4,
+      "known": "ends",
+      "does": [
+        "4 hits of {30|70}% M.ATK",
+        "Vulnerability Magic +{40|80}%, 4 turns",
+        "{60|100}% instead on the main target"
+      ],
+      "gives": ["vulnerability"],
+      "attack": { "hits": 4, "percent": [30, 70], "of": "matk" },
+      "buffs": [
+        {
+          "stat": "vulnerable",
+          "value": [40, 80],
+          "turns": 4,
+          "who": "foe",
+          "after": true,
+          "only": "magic",
+          "main": [60, 100]
+        }
+      ],
+      "tier": "B"
+    },
+    {
+      "character": "Levia",
+      "costume": "Night of Jealousy",
+      "skill": "Gates of Tartarus",
+      "target": "skip",
+      "chain": 4,
+      "known": "ends",
+      "does": ["4 hits of {100|140}% M.ATK", "{200|360}% M.ATK on the main target instead"],
+      "attack": { "hits": 4, "percent": [100, 140], "of": "matk", "main": [200, 360] },
+      "tier": "B"
+    },
+    {
+      "character": "Levia",
+      "costume": "Overheat",
+      "skill": "Beast Overdrive",
+      "target": "skip",
+      "chain": 1,
+      "known": "ends",
+      "does": [
+        "Hits for {200|350}% M.ATK",
+        "{550|1100}% M.ATK instead if the target has a vulnerability",
+        "Removes vulnerability from the target"
+      ],
+      "attack": {
+        "hits": 1,
+        "percent": [200, 350],
+        "of": "matk",
+        "instead": { "percent": [550, 1100], "when": "vulnerable" }
+      },
+      "tier": "B"
+    },
+    {
+      "character": "Morpeah",
+      "costume": "Beach Vacation",
+      "skill": "Villain Persona",
+      "before": true,
+      "target": "self",
+      "known": "ends",
+      "does": ["Summons Persona of Worship", "Also summons Persona of Slander"],
+      "tier": "A"
+    },
+    {
+      "character": "Morpeah",
+      "costume": "Daydream Bunny",
+      "skill": "Daydream's Call",
+      "target": "self",
+      "known": "ends",
+      "does": ["Summons Bunny Spectre"],
+      "tier": "C"
+    },
+    {
+      "character": "Morpeah",
+      "costume": "Apostle",
+      "skill": "Black Order",
+      "target": "skip",
+      "chain": 1,
+      "known": "full",
+      "does": [
+        "Hits for 200% M.ATK",
+        "Concentrated Fire on the main target, 2 turns",
+        "Target takes +160% from summons, 2 turns"
+      ],
+      "low": [
+        "Hits for 100% M.ATK",
+        "Concentrated Fire on the main target, 2 turns",
+        "Target takes +100% from summons, 2 turns"
+      ],
+      "attack": { "hits": 1, "percent": 200, "of": "matk" },
+      "tier": "C"
+    },
+    {
+      "character": "Michaela",
+      "costume": "Beachside Justice",
+      "skill": "Justice Reveals",
+      "target": "skip",
+      "chain": 1,
+      "known": "full",
+      "does": ["Costs 80% of current HP. Own M.ATK +200%, 2 turns", "Hits for 550% M.ATK"],
+      "low": ["Use 80% of your current HP to increase your M.ATK by 200% for 2 turns", "Hits for 350% M.ATK"],
+      "attack": { "hits": 1, "percent": 550, "of": "matk" },
+      "buffs": [{ "stat": "matk", "value": 200, "turns": 2, "who": "self" }],
+      "tier": "B"
+    },
+    {
+      "character": "Michaela",
+      "costume": "Queen of Signatures",
+      "skill": "Praise the Fire",
+      "target": "skip",
+      "chain": 3,
+      "known": "ends",
+      "does": ["Costs the team 6 SP", "3 hits of {210|370}% M.ATK"],
+      "attack": { "hits": 3, "percent": [210, 370], "of": "matk" },
+      "tier": "B"
+    },
+    {
+      "character": "Michaela",
+      "costume": "Acting Archbishop",
+      "skill": "Bleeding Stigmata",
+      "target": "skip",
+      "chain": 1,
+      "known": "ends",
+      "does": ["Own crit damage +{300|400}%, 6 turns", "Takes +100% damage, 4 turns", "Hits for {300|450}% M.ATK"],
+      "attack": { "hits": 1, "percent": [300, 450], "of": "matk" },
+      "buffs": [{ "stat": "crit-dmg", "value": [300, 400], "turns": 6, "who": "self" }],
+      "tier": "B"
+    },
+    {
+      "character": "Yomi",
+      "costume": "Gentle Destroyer",
+      "skill": "Sigmund",
+      "target": "front",
+      "chain": 4,
+      "known": "ends",
+      "does": ["4 hits of {30|130}% ATK"],
+      "attack": { "hits": 4, "percent": [30, 130], "of": "atk" },
+      "tier": "C"
+    },
+    {
+      "character": "Yozakura",
+      "costume": "Fist of Conviction",
+      "skill": "10,000 Palm Fists of Paradise Hell",
+      "target": "front",
+      "chain": 3,
+      "known": "ends",
+      "does": ["Next basic attack +{400|900}%", "Until the next basic attack", "3 hits of {150|240}% M.ATK"],
+      "attack": { "hits": 3, "percent": [150, 240], "of": "matk" },
+      "tier": "C"
+    },
+    {
+      "character": "Hikage",
+      "costume": "Kind Ruthlessness",
+      "skill": "Gouging",
+      "target": "front",
+      "chain": 12,
+      "known": "ends",
+      "does": ["12 hits of {40|70}% ATK"],
+      "attack": { "hits": 12, "percent": [40, 70], "of": "atk" },
+      "tier": "B"
+    },
+    {
+      "character": "Yumi",
+      "costume": "Dancing Snowflake",
+      "skill": "Ice Pillar Fan",
+      "target": "front",
+      "chain": 5,
+      "known": "ends",
+      "does": ["5 hits of {30|90}% M.ATK", "Frostbite stack: {10|20}% M.ATK each turn, 3 turns", "Stacks up to 99"],
+      "attack": { "hits": 5, "percent": [30, 90], "of": "matk" },
+      "dots": [{ "name": "Frostbite", "percent": [10, 20], "of": "matk", "turns": 3, "stacks": true }],
+      "tier": "B"
+    },
+    {
+      "character": "Luvencia",
+      "costume": "Deal Snatcher",
+      "skill": "Finish Blaster",
+      "target": "front",
+      "chain": 8,
+      "known": "full",
+      "does": [
+        "8 hits of 80% ATK",
+        "140% ATK on the main target instead",
+        "−5% damage per target",
+        "Damage reduction is fixed based on the first hit"
+      ],
+      "low": [
+        "8 hits of 60% ATK",
+        "80% ATK on the main target instead",
+        "−5% damage per target",
+        "The damage is set according to the first hit"
+      ],
+      "attack": { "hits": 8, "percent": 80, "of": "atk", "main": 140 },
+      "tier": "A"
+    },
+    {
+      "character": "Luvencia",
+      "costume": "Wild Dog",
+      "skill": "Wildbyte R-3",
+      "target": "front",
+      "chain": 8,
+      "known": "ends",
+      "does": ["8 hits of {30|70}% ATK", "{40|140}% ATK instead on every 3rd chain"],
+      "attack": { "hits": 8, "percent": [30, 70], "of": "atk" },
+      "tier": "A"
+    },
+    {
+      "character": "Luvencia",
+      "costume": "Ocean Vanguard",
+      "skill": "Overclocked Run N' Gun",
+      "target": "front",
+      "chain": 8,
+      "known": "full",
+      "does": [
+        "Own ATK +2% for every chain added, 6 turns",
+        "Stacks up to 60",
+        "Above 24 stacks: chain damage +8%, 2 turns",
+        "8 hits of 70% ATK"
+      ],
+      "low": [
+        "Own ATK +1% for every chain added, 6 turns",
+        "Stacks up to 60",
+        "Above 24 stacks: chain damage +6%, 2 turns",
+        "8 hits of 40% ATK"
+      ],
+      "attack": { "hits": 8, "percent": 70, "of": "atk" },
+      "tier": "A"
+    },
+    {
+      "character": "Liberta",
+      "costume": "Dark Saintess",
+      "target": "team",
+      "known": "all",
+      "does": ["+3 SP", "Team ATK +{35|35|50|50|65|85}%, 4 turns", "Team crit rate +{25|25|25|50|50|50}%, 4 turns"],
+      "gives": ["sp", "atk", "crit-rate"],
+      "buffs": [
+        { "stat": "sp", "value": 3, "turns": 0, "who": "team" },
+        { "stat": "atk", "value": [35, 35, 50, 50, 65, 85], "turns": 4, "who": "team" },
+        { "stat": "crit-rate", "value": [25, 25, 25, 50, 50, 50], "turns": 4, "who": "team" }
+      ]
+    },
+    {
+      "character": "Liberta",
+      "costume": "Onsen Manager",
+      "target": "team",
+      "known": "full",
+      "does": [
+        "Team damage +120% while the target has 10 chains or more, 4 turns",
+        "Heals the team 15% of their own max HP each turn, 4 turns"
+      ],
+      "gives": ["vulnerability", "heal"],
+      "buffs": [{ "stat": "damage", "value": 120, "turns": 4, "who": "team", "chainsMin": 10 }]
+    },
+    {
+      "character": "Liberta",
+      "costume": "Miracle Rose",
+      "skill": "Rose☆Soul Empower",
+      "target": "front",
+      "chain": 5,
+      "known": "ends",
+      "does": ["Own crit rate +{40|70}%, 1 turn", "5 hits of {7|10}% max HP"],
+      "attack": { "hits": 5, "percent": [7, 10], "of": "hp" },
+      "buffs": [{ "stat": "crit-rate", "value": [40, 70], "turns": 1, "who": "self" }],
+      "tier": "B"
+    },
+    {
+      "character": "Blade",
+      "costume": "Apostle",
+      "skill": "Abyssal Gaze",
+      "target": "front",
+      "chain": 1,
+      "known": "ends",
+      "does": [
+        "Counters every attack received",
+        "Counter: {100|180}% ATK",
+        "Ends after {8|10} hits",
+        "Hits for {300|620}% ATK"
+      ],
+      "attack": { "hits": 1, "percent": [300, 620], "of": "atk" },
+      "tier": "A"
+    },
+    {
+      "character": "Blade",
+      "costume": "Onsen Swordfighter",
+      "skill": "Moonfall Slash",
+      "target": "front",
+      "chain": 1,
+      "known": "ends",
+      "does": ["Hits for {350|500}% ATK", "+{90|140}% ATK for every debuff on the target"],
+      "attack": { "hits": 1, "percent": [350, 500], "of": "atk" },
+      "tier": "B"
+    },
+    {
+      "character": "Blade",
+      "costume": "Young Lady",
+      "skill": "Ruthless Fervor",
+      "target": "front",
+      "chain": 4,
+      "known": "ends",
+      "does": ["4 hits of {50|130}% ATK", "Vulnerability Physical +{100|140}% on the main target, 4 turns"],
+      "gives": ["vulnerability"],
+      "attack": { "hits": 4, "percent": [50, 130], "of": "atk" },
+      "buffs": [
+        { "stat": "vulnerable", "value": [100, 140], "turns": 4, "who": "foe", "after": true, "only": "physical" }
+      ],
+      "tier": "B"
+    },
+    {
+      "character": "Wilhelmina",
+      "costume": "Iron Monarch",
+      "skill": "I am Beirun",
+      "target": "front",
+      "chain": 12,
+      "known": "all",
+      "does": ["12 hits of {60|60|67|74|74|81}% ATK"],
+      "attack": { "hits": 12, "percent": [60, 60, 67, 74, 74, 81], "of": "atk" },
+      "tier": "A"
+    },
+    {
+      "character": "Wilhelmina",
+      "costume": "Water Park Queen",
+      "skill": "Wave Breaker",
+      "target": "front",
+      "chain": 9,
+      "known": "ends",
+      "does": ["Chain Reinforcement +1 on self, {4|6} turns", "9 hits of {45|75}% ATK"],
+      "attack": { "hits": 9, "percent": [45, 75], "of": "atk" },
+      "buffs": [{ "stat": "chain", "value": 1, "turns": [4, 6], "who": "self" }],
+      "tier": "A"
+    },
+    {
+      "character": "Wilhelmina",
+      "costume": "Frozen Queen",
+      "skill": "Frozen Resolve",
+      "target": "front",
+      "chain": 6,
+      "known": "ends",
+      "does": ["Own property damage +{30|60}%, 4 turns", "6 hits of {60|110}% ATK"],
+      "attack": { "hits": 6, "percent": [60, 110], "of": "atk" },
+      "buffs": [{ "stat": "property", "value": [30, 60], "turns": 4, "who": "self" }],
+      "tier": "B"
+    },
+    {
+      "character": "Goblin Slayer",
+      "costume": "Orcbolg",
+      "skill": "Goblin Annihilation",
+      "target": "front",
+      "chain": 2,
+      "known": "ends",
+      "does": ["50% barrier on self, 2 turns", "+6 SP", "2 hits of {125|225}% ATK"],
+      "gives": ["sp"],
+      "attack": { "hits": 2, "percent": [125, 225], "of": "atk" },
+      "buffs": [{ "stat": "sp", "value": 6, "turns": 0, "who": "team" }],
+      "tier": "C"
+    },
+    {
+      "character": "Priestess",
+      "costume": "Earth Mother Believer",
+      "skill": "Holy Light",
+      "target": "skip",
+      "chain": 1,
+      "known": "ends",
+      "does": ["Vulnerability Magic +{50|70}%, 2 turns", "Hits for {250|350}% M.ATK"],
+      "gives": ["vulnerability"],
+      "attack": { "hits": 1, "percent": [250, 350], "of": "matk" },
+      "buffs": [{ "stat": "vulnerable", "value": [50, 70], "turns": 2, "who": "foe", "only": "magic" }],
+      "tier": "B"
+    },
+    {
+      "character": "High Elf Archer",
+      "costume": "Daughter of Starwind",
+      "skill": "High Elf Archery",
+      "target": "skip",
+      "chain": 4,
+      "known": "ends",
+      "does": ["Own crit rate +100%, 2 turns", "4 hits of {75|125}% ATK"],
+      "attack": { "hits": 4, "percent": [75, 125], "of": "atk" },
+      "buffs": [{ "stat": "crit-rate", "value": 100, "turns": 2, "who": "self" }],
+      "tier": "B"
+    },
+    {
+      "character": "Sword Maiden",
+      "costume": "Supreme God Archbishop",
+      "skill": "Holy Smite",
+      "target": "skip",
+      "chain": 5,
+      "known": "ends",
+      "does": ["5 hits of {65|105}% M.ATK"],
+      "attack": { "hits": 5, "percent": [65, 105], "of": "matk" },
+      "tier": "B"
+    },
+    {
+      "character": "Olivier",
+      "costume": "Faithful Wings",
+      "skill": "Faithful Flash",
+      "target": "front",
+      "chain": 1,
+      "known": "ends",
+      "does": ["+1 SP per hit", "Hits for {150|230}% M.ATK", "+{30|46}% damage for every target hit"],
+      "gives": ["sp"],
+      "attack": { "hits": 1, "percent": [150, 230], "of": "matk", "perTarget": [30, 46] },
+      "buffs": [{ "stat": "sp-hit", "value": 1, "turns": 0, "who": "team" }],
+      "tier": "B"
+    },
+    {
+      "character": "Olivier",
+      "costume": "Apostle",
+      "before": true,
+      "target": "self",
+      "known": "full",
+      "does": ["100% evade until 3 evades", "Own M.ATK +68%, 8 turns"],
+      "buffs": [{ "stat": "matk", "value": 68, "turns": 8, "who": "self" }]
+    },
+    {
+      "character": "Olivier",
+      "costume": "Fallen Wings",
+      "skill": "Purging Flash",
+      "target": "front",
+      "chain": 1,
+      "known": "ends",
+      "does": [
+        "Hits for {150|230}% M.ATK",
+        "Rampage: spends extra SP for more damage",
+        "+{60|92}% for every extra SP spent"
+      ],
+      "attack": { "hits": 1, "percent": [150, 230], "of": "matk" },
+      "tier": "B"
+    },
+    {
+      "character": "Olivier",
+      "costume": "Retired Legend",
+      "skill": "Sparkle☆Shower!",
+      "target": "front",
+      "chain": 6,
+      "known": "ends",
+      "does": ["Domain: team M.ATK +{60|100}%, 10 turns", "6 hits of {50|80}% M.ATK"],
+      "gives": ["matk"],
+      "attack": { "hits": 6, "percent": [50, 80], "of": "matk" },
+      "buffs": [{ "stat": "matk", "value": [60, 100], "turns": 10, "who": "team" }],
+      "tier": "B"
+    },
+    {
+      "character": "Tyr",
+      "costume": "Starlight Guardian",
+      "skill": "If Only I Could Protect",
+      "target": "front",
+      "chain": 1,
+      "known": "all",
+      "does": ["Own skills cost 2 SP more, 6 turns", "Hits for {700|700|825|950|1075|1200}% ATK"],
+      "attack": { "hits": 1, "percent": [700, 700, 825, 950, 1075, 1200], "of": "atk" },
+      "tier": "A"
+    },
+    {
+      "character": "Tyr",
+      "costume": "Innocent Bunny",
+      "skill": "I'll Be Brave",
+      "target": "front",
+      "chain": 1,
+      "known": "ends",
+      "does": ["Own skills cost 2 SP more, 8 turns", "Hits for {125|275}% ATK", "+{130|190}% ATK for every SP spent"],
+      "attack": { "hits": 1, "percent": [125, 275], "of": "atk" },
+      "tier": "B"
+    },
+    {
+      "character": "Darian",
+      "costume": "Prophetic Dream",
+      "skill": "For Mother's Dream",
+      "target": "skip",
+      "chain": 1,
+      "known": "ends",
+      "does": ["Hits for {500|700}% ATK", "{775|1125}% ATK on the main target instead"],
+      "attack": { "hits": 1, "percent": [500, 700], "of": "atk", "main": [775, 1125] },
+      "tier": "A"
+    },
+    {
+      "character": "Darian",
+      "costume": "Bittersweet Bunny",
+      "skill": "Snow Flower",
+      "target": "skip",
+      "chain": 1,
+      "known": "ends",
+      "does": [
+        "Cooldown −2 for every target hit",
+        "Hits for {200|350}% ATK",
+        "{400|550}% ATK instead if the target has a DoT",
+        "Frostbite stack: {110|150}% ATK each turn, 5 turns",
+        "Stacks up to 7"
+      ],
+      "attack": { "hits": 1, "percent": [200, 350], "of": "atk", "instead": { "percent": [400, 550], "when": "dot" } },
+      "dots": [{ "name": "Frostbite", "percent": [110, 150], "of": "atk", "turns": 5, "stacks": true }],
+      "tier": "A"
+    },
+    {
+      "character": "Sonya",
+      "costume": "Shadowed Dream",
+      "skill": "It's Your Time, Tanya",
+      "target": "skip",
+      "chain": 1,
+      "known": "ends",
+      "does": [
+        "Vulnerability +{55|105}%, 4 turns",
+        "Dark vulnerability +{75|155}% instead at 6 chains or more, 4 turns",
+        "Hits for {300|500}% M.ATK"
+      ],
+      "gives": ["vulnerability"],
+      "attack": { "hits": 1, "percent": [300, 500], "of": "matk" },
+      "buffs": [{ "stat": "vulnerable", "value": [55, 105], "turns": 4, "who": "foe" }],
+      "tier": "B"
+    },
+    {
+      "character": "Sonya",
+      "costume": "Little Pumpkin Girl",
+      "skill": "Hehe, It's Tanya Time!",
+      "target": "skip",
+      "chain": 1,
+      "known": "ends",
+      "does": ["Hits for {200|275}% M.ATK", "Nightmare: {45|90}% M.ATK each turn, {2|4} turns"],
+      "attack": { "hits": 1, "percent": [200, 275], "of": "matk" },
+      "dots": [{ "name": "Nightmare", "percent": [45, 90], "of": "matk", "turns": [2, 4] }],
+      "tier": "A"
+    },
+    {
+      "character": "Granadair",
+      "costume": "Shrine Maiden of Purification",
+      "target": "self",
+      "known": "full",
+      "does": [
+        "Team damage +115%, 4 turns",
+        "Takes over the team's debuffs",
+        "That ally deals +10% per debuff taken, 4 turns",
+        "Stacks up to 15"
+      ],
+      "gives": ["vulnerability"],
+      "buffs": [{ "stat": "damage", "value": 115, "turns": 4, "who": "team" }]
+    },
+    {
+      "character": "Granadair",
+      "costume": "Queen of Gluttis",
+      "target": "team",
+      "known": "full",
+      "does": ["+1 SP each turn, 4 turns", "Team M.ATK +70%, 4 turns", "Team M.ATK +65%, 2 turns"],
+      "gives": ["sp", "matk"],
+      "buffs": [
+        { "stat": "sp-turn", "value": 1, "turns": 4, "who": "team" },
+        { "stat": "matk", "value": 70, "turns": 4, "who": "team" },
+        { "stat": "matk", "value": 65, "turns": 2, "who": "team" }
+      ]
+    },
+    {
+      "character": "Palette",
+      "costume": "Shattered Dream",
+      "skill": "My Masterpiece...!",
+      "target": "skip",
+      "chain": 1,
+      "known": "ends",
+      "does": ["Hits for {500|700}% M.ATK", "All debuffs on the target last 2 turns longer"],
+      "attack": { "hits": 1, "percent": [500, 700], "of": "matk" },
+      "tier": "A"
+    },
+    {
+      "character": "Palette",
+      "costume": "Miracle Violet",
+      "skill": "Violet☆Ultra Rush",
+      "target": "skip",
+      "chain": 7,
+      "known": "full",
+      "does": ["7 hits of 55% M.ATK", "170% M.ATK instead at 7 debuffs or more"],
+      "low": [
+        "7 hits of 35% M.ATK",
+        "If the target has 7 or more Debuffs, deal Magic DMG equal to 110% of your M.ATK instead"
+      ],
+      "attack": { "hits": 7, "percent": 55, "of": "matk" },
+      "tier": "B"
+    },
+    {
+      "character": "Mamonir",
+      "costume": "Night of Death",
+      "skill": "Go, Octovius!",
+      "target": "front",
+      "chain": 8,
+      "known": "ends",
+      "does": ["Transforms for 6 turns (Octovius)", "Own crit damage +{200|280}%, 6 turns", "8 hits of {9|13}% max HP"],
+      "attack": { "hits": 8, "percent": [9, 13], "of": "hp" },
+      "buffs": [{ "stat": "crit-dmg", "value": [200, 280], "turns": 6, "who": "self" }],
+      "tier": "S"
+    },
+    {
+      "character": "Mamonir",
+      "costume": "Miracle Marine",
+      "target": "self",
+      "known": "full",
+      "does": [
+        "Attackers take +50% damage",
+        "Ends after 8 hits",
+        "One stack per hit, up to 8, 2 turns",
+        "50% barrier on self, 6 turns"
+      ]
+    },
+    {
+      "character": "Mamonir",
+      "costume": "Miracle Santa",
+      "target": "front",
+      "chain": 8,
+      "known": "full",
+      "does": [
+        "Revive on self, 4 turns",
+        "Comes back with 50% HP and a 50% barrier for 2 turns",
+        "8 hits of 14% max HP"
+      ],
+      "attack": { "hits": 8, "percent": 14, "of": "hp" }
+    },
+    {
+      "character": "Ikaruga",
+      "costume": "Noble Flame",
+      "skill": "Hien Hōsen: Mode One",
+      "target": "front",
+      "chain": 6,
+      "known": "ends",
+      "does": ["Own ATK +{60|100}% per stack", "Stacks up to 3", "Ends after 1 hit", "6 hits of {40|80}% ATK"],
+      "attack": { "hits": 6, "percent": [40, 80], "of": "atk" },
+      "buffs": [{ "stat": "atk", "value": [60, 100], "turns": 6, "who": "self" }],
+      "tier": "B"
+    },
+    {
+      "character": "Nekyndalia",
+      "costume": "Deadeye",
+      "skill": "Fatal Line",
+      "target": "front",
+      "chain": 10,
+      "known": "full",
+      "does": ["Marks the target, 4 turns", "10 hits of 85% M.ATK"],
+      "low": ["Marks the target, 4 turns", "10 hits of 45% M.ATK"],
+      "attack": { "hits": 10, "percent": 85, "of": "matk" },
+      "tier": "B"
+    },
+    {
+      "character": "Nekyndalia",
+      "costume": "Unraveling Mummy",
+      "skill": "Initiating Cleanup",
+      "target": "front",
+      "chain": 10,
+      "known": "ends",
+      "does": [
+        "Resonates with marked enemies",
+        "Own chain damage +2% per target, 2 turns",
+        "Stacks up to 10",
+        "10 hits of {60|80}% M.ATK"
+      ],
+      "attack": { "hits": 10, "percent": [60, 80], "of": "matk" },
+      "tier": "B"
+    },
+    {
+      "character": "Aquila",
+      "costume": "Savage Warrior",
+      "skill": "Thrill of Battle",
+      "target": "skip",
+      "chain": 3,
+      "known": "ends",
+      "does": [
+        "Own ATK +{15|27}% for every hit taken, 4 turns",
+        "Stacks up to 99",
+        "Cooldown −2 for every hit taken, 2 turns",
+        "3 hits of {200|300}% ATK"
+      ],
+      "attack": { "hits": 3, "percent": [200, 300], "of": "atk" },
+      "tier": "B"
+    },
+    {
+      "character": "Aquila",
+      "costume": "Sealed Desires",
+      "skill": "Time to Hunt!",
+      "target": "skip",
+      "chain": 2,
+      "known": "ends",
+      "does": [
+        "Costs 95% of current HP. Own property damage +100%, 2 turns",
+        "Cannot be healed, 2 turns",
+        "Cannot be cleansed",
+        "2 hits of {350|470}% ATK"
+      ],
+      "attack": { "hits": 2, "percent": [350, 470], "of": "atk" },
+      "buffs": [{ "stat": "property", "value": 100, "turns": 2, "who": "self" }],
+      "tier": "A"
+    },
+    {
+      "character": "Kyouka Uzen",
+      "costume": "Eternal Chains",
+      "skill": "Time to Submit!",
+      "target": "front",
+      "chain": 1,
+      "known": "ends",
+      "does": ["1 hit of {300|450}% ATK"],
+      "attack": { "hits": 1, "percent": [300, 450], "of": "atk" },
+      "tier": "C"
+    },
+    {
+      "character": "Tenka Izumo",
+      "costume": "Ame-no-Mitori",
+      "skill": "Right Where I Want You!",
+      "target": "skip",
+      "chain": 3,
+      "known": "ends",
+      "does": ["3 hits of {240|320}% M.ATK"],
+      "attack": { "hits": 3, "percent": [240, 320], "of": "matk" },
+      "tier": "B"
+    },
+    {
+      "character": "Ren Yamashiro",
+      "costume": "Lord of the Cosmos",
+      "skill": "Time for Discipline!",
+      "target": "front",
+      "chain": 1,
+      "known": "ends",
+      "does": ["100% evade until 1 evade", "Hits for {600|920}% M.ATK"],
+      "attack": { "hits": 1, "percent": [600, 920], "of": "matk" },
+      "tier": "B"
+    },
+    {
+      "character": "Valze",
+      "costume": "Night of Betrayal",
+      "skill": "Blade of Betrayal",
+      "target": "front",
+      "chain": 2,
+      "known": "all",
+      "does": [
+        "Bloodfever +{3|3|4|4|5|5} stacks, 6 turns: DoT damage +5% each",
+        "Stacks up to 20",
+        "2 hits of {15|15|20|20|25|25}% M.ATK for every Bloodfever stack",
+        "Bleed: {300|325|325|350|350|375}% M.ATK each turn, 4 turns"
+      ],
+      "attack": { "hits": 2, "percent": [15, 15, 20, 20, 25, 25], "of": "matk", "per": "bloodfever" },
+      "dots": [{ "name": "Bleed", "percent": [300, 325, 325, 350, 350, 375], "of": "matk", "turns": 4 }],
+      "buffs": [{ "stat": "bloodfever", "value": [3, 3, 4, 4, 5, 5], "turns": 6, "who": "self", "max": 20 }],
+      "tier": "B"
+    },
+    {
+      "character": "Valze",
+      "costume": "Dominant Santa",
+      "target": "front",
+      "chain": 1,
+      "known": "full",
+      "does": [
+        "Hits for 500% M.ATK",
+        "Bleed: 300% M.ATK each turn, 6 turns",
+        "Bloodfever +1 per DoT on enemies, 6 turns: DoT damage +5% each",
+        "Stacks up to 40"
+      ],
+      "attack": { "hits": 1, "percent": 500, "of": "matk" },
+      "dots": [{ "name": "Bleed", "percent": 300, "of": "matk", "turns": 6 }],
+      "buffs": [
+        { "stat": "bloodfever", "value": 1, "turns": 6, "who": "self", "after": true, "max": 40, "perDot": true }
+      ]
+    },
+    {
+      "character": "Layla",
+      "costume": "Anvil of Creation",
+      "target": "front",
+      "chain": 2,
+      "known": "full",
+      "does": ["+1 SP per hit", "2 hits of 180% ATK"],
+      "gives": ["sp"],
+      "attack": { "hits": 2, "percent": 180, "of": "atk" },
+      "buffs": [{ "stat": "sp-hit", "value": 1, "turns": 0, "who": "team" }]
+    },
+    {
+      "character": "Andrew",
+      "costume": "Loyal Butler",
+      "target": "front",
+      "chain": 2,
+      "known": "full",
+      "does": ["Heals self 12% max HP", "Enemy SP −5 per hit", "2 hits of 225% ATK"],
+      "attack": { "hits": 2, "percent": 225, "of": "atk" }
+    },
+    {
+      "character": "Andrew",
+      "costume": "Specialist",
+      "target": "self",
+      "known": "full",
+      "does": ["65% evade, 2 turns", "Each evade lowers the chance by 5%", "Taunt on self, 2 turns"]
+    },
+    {
+      "character": "Lisianne",
+      "costume": "Wandering Priest",
+      "target": "team",
+      "known": "full",
+      "does": ["Heals the team 150% M.ATK", "Removes DoTs from the team"],
+      "gives": ["heal"]
+    },
+    {
+      "character": "Lucrezia",
+      "costume": "Seductive Wings",
+      "target": "front",
+      "chain": 2,
+      "known": "full",
+      "does": ["+3 SP per hit", "2 hits of 20% M.ATK", "Silence on the target, 6 turns"],
+      "gives": ["sp"],
+      "attack": { "hits": 2, "percent": 20, "of": "matk" },
+      "buffs": [{ "stat": "sp-hit", "value": 3, "turns": 0, "who": "team" }]
+    },
+    {
+      "character": "Bernie",
+      "costume": "Righteous Raider Girl",
+      "target": "front",
+      "chain": 2,
+      "known": "full",
+      "does": ["+3 SP per hit", "2 hits of 110% ATK", "Silence on the target, 2 turns"],
+      "gives": ["sp"],
+      "attack": { "hits": 2, "percent": 110, "of": "atk" },
+      "buffs": [{ "stat": "sp-hit", "value": 3, "turns": 0, "who": "team" }]
+    },
+    {
+      "character": "Jayden",
+      "costume": "Beautiful Girl Devotee",
+      "target": "self",
+      "known": "full",
+      "does": ["Heals self 17% max HP each turn, 6 turns", "50% Magic barrier on self, 6 turns"]
+    },
+    {
+      "character": "Jayden",
+      "costume": "Manga Research Club",
+      "target": "skip",
+      "chain": 3,
+      "known": "full",
+      "does": ["3 hits of 170% M.ATK"],
+      "attack": { "hits": 3, "percent": 170, "of": "matk" }
+    },
+    {
+      "character": "Samay",
+      "costume": "Kind Liberator",
+      "target": "front",
+      "chain": 2,
+      "known": "full",
+      "does": ["2 hits of 200% M.ATK", "Enemy M.RES −50%, 4 turns"],
+      "gives": ["shred"],
+      "attack": { "hits": 2, "percent": 200, "of": "matk" },
+      "buffs": [{ "stat": "mres", "value": 50, "turns": 4, "who": "foe", "after": true }]
+    },
+    {
+      "character": "Samay",
+      "costume": "Kind Student",
+      "target": "team",
+      "known": "full",
+      "does": ["Team ATK +50%, 2 turns", "Team M.ATK +50%, 2 turns", "Heals the team 25% M.ATK each turn, 2 turns"],
+      "gives": ["atk", "matk", "heal"],
+      "buffs": [
+        { "stat": "atk", "value": 50, "turns": 2, "who": "team" },
+        { "stat": "matk", "value": 50, "turns": 2, "who": "team" }
+      ]
+    },
+    {
+      "character": "Kry",
+      "costume": "Liberated Marauder",
+      "target": "front",
+      "chain": 2,
+      "known": "full",
+      "does": ["2 hits of 200% ATK", "Enemy DEF −50%, 4 turns"],
+      "gives": ["shred"],
+      "attack": { "hits": 2, "percent": 200, "of": "atk" },
+      "buffs": [{ "stat": "def", "value": 50, "turns": 4, "who": "foe", "after": true }]
+    },
+    {
+      "character": "Kry",
+      "costume": "Violent Student",
+      "target": "front",
+      "chain": 1,
+      "known": "full",
+      "does": [
+        "+3 SP",
+        "Knocks back 2 tiles backward",
+        "Collision deals 100% of their max HP",
+        "Bleed: 130% ATK each turn, 6 turns"
+      ],
+      "gives": ["sp"],
+      "dots": [{ "name": "Bleed", "percent": 130, "of": "atk", "turns": 6 }],
+      "buffs": [{ "stat": "sp", "value": 3, "turns": 0, "who": "team" }]
+    },
+    {
+      "character": "Elpis",
+      "costume": "Hand of Salvation",
+      "target": "team",
+      "known": "full",
+      "does": ["Team M.ATK +70%, 6 turns", "Team crit rate +35%, 6 turns"],
+      "gives": ["matk", "crit-rate"],
+      "buffs": [
+        { "stat": "matk", "value": 70, "turns": 6, "who": "team" },
+        { "stat": "crit-rate", "value": 35, "turns": 6, "who": "team" }
+      ]
+    },
+    {
+      "character": "Ingrid",
+      "costume": "Kardis' Bullet",
+      "target": "front",
+      "chain": 3,
+      "known": "full",
+      "does": ["3 hits of 160% ATK"],
+      "attack": { "hits": 3, "percent": 160, "of": "atk" }
+    },
+    {
+      "character": "Cynthia",
+      "costume": "Warmth within the Severe Cold",
+      "target": "front",
+      "chain": 2,
+      "known": "full",
+      "does": ["2 hits of 25% M.ATK", "Frostbite: 225% M.ATK each turn", "Ends after 8 hits (this attack counts)"],
+      "attack": { "hits": 2, "percent": 25, "of": "matk" }
+    },
+    {
+      "character": "Julie",
+      "costume": "Healer",
+      "target": "team",
+      "known": "full",
+      "does": ["Heals the team 55% M.ATK each turn, 6 turns"],
+      "gives": ["heal"]
+    },
+    {
+      "character": "Gynt",
+      "costume": "Lugo Hunter",
+      "target": "skip",
+      "chain": 2,
+      "known": "full",
+      "does": ["2 hits of 250% ATK", "Enemy ATK −50%, 4 turns"],
+      "attack": { "hits": 2, "percent": 250, "of": "atk" }
+    },
+    {
+      "character": "Fred",
+      "costume": "Lugo Defense Force",
+      "target": "front",
+      "chain": 1,
+      "known": "full",
+      "does": [
+        "+4 SP",
+        "Knocks back 2 tiles backward",
+        "Collision deals 50% of their max HP",
+        "Bleed: 50% ATK each turn, 6 turns"
+      ],
+      "gives": ["sp"],
+      "dots": [{ "name": "Bleed", "percent": 50, "of": "atk", "turns": 6 }],
+      "buffs": [{ "stat": "sp", "value": 4, "turns": 0, "who": "team" }]
+    },
+    {
+      "character": "Remnunt",
+      "costume": "Combat Doctor",
+      "target": "skip",
+      "chain": 2,
+      "known": "full",
+      "does": ["2 hits of 250% ATK", "Enemy ATK −50%, 4 turns"],
+      "attack": { "hits": 2, "percent": 250, "of": "atk" }
+    },
+    {
+      "character": "Wiggle",
+      "costume": "Bomb Fanatic",
+      "skill": "Wiggle? Explosion!",
+      "target": "front",
+      "chain": 1,
+      "known": "ends",
+      "does": ["Blows himself up for {300|500}% ATK", "Cannot be evaded"],
+      "tier": "C"
+    },
+    {
+      "character": "Emma",
+      "costume": "Haggard Delinquent",
+      "target": "self",
+      "known": "full",
+      "does": ["Own ATK +500%, 6 turns"],
+      "buffs": [{ "stat": "atk", "value": 500, "turns": 6, "who": "self" }]
+    },
+    {
+      "character": "Emma",
+      "costume": "School Queen",
+      "target": "front",
+      "chain": 1,
+      "known": "full",
+      "does": [
+        "+3 SP",
+        "Knocks back 2 tiles to the left",
+        "Collision deals 125% of their max HP",
+        "Bleed: 100% ATK each turn, 6 turns"
+      ],
+      "gives": ["sp"],
+      "dots": [{ "name": "Bleed", "percent": 100, "of": "atk", "turns": 6 }],
+      "buffs": [{ "stat": "sp", "value": 3, "turns": 0, "who": "team" }]
+    },
+    {
+      "character": "Carlson",
+      "costume": "The Mercenary Knight",
+      "target": "self",
+      "known": "full",
+      "does": ["65% Physical barrier on self, 4 turns"]
+    },
+    {
+      "character": "Lydia",
+      "costume": "Apprentice Spearman",
+      "target": "front",
+      "chain": 1,
+      "known": "full",
+      "does": ["Hits for 350% ATK"],
+      "attack": { "hits": 1, "percent": 350, "of": "atk" }
+    },
+    {
+      "character": "Rigenette",
+      "costume": "Little Hunter",
+      "target": "skip",
+      "chain": 2,
+      "known": "full",
+      "does": ["2 hits of 110% ATK", "Concentrated Fire on the target, 6 turns"],
+      "attack": { "hits": 2, "percent": 110, "of": "atk" }
+    },
+    {
+      "character": "Beatrice",
+      "costume": "The Mighty Warrior of the Tribe",
+      "target": "front",
+      "chain": 2,
+      "known": "full",
+      "does": ["2 hits of 225% ATK fixed damage"],
+      "attack": { "hits": 2, "percent": 225, "of": "atk", "kind": "fixed" }
+    },
+    {
+      "character": "Maria",
+      "costume": "Archmage",
+      "target": "front",
+      "chain": 2,
+      "known": "full",
+      "does": ["2 hits of 200% M.ATK"],
+      "attack": { "hits": 2, "percent": 200, "of": "matk" }
+    },
+    {
+      "character": "Arines",
+      "costume": "Priest of Vitality",
+      "target": "team",
+      "known": "all",
+      "does": ["Team ATK +{25|25|35|35|50|70}%, 6 turns", "Team crit rate +30%, 6 turns"],
+      "gives": ["atk", "crit-rate"],
+      "buffs": [
+        { "stat": "atk", "value": [25, 25, 35, 35, 50, 70], "turns": 6, "who": "team" },
+        { "stat": "crit-rate", "value": 30, "turns": 6, "who": "team" }
+      ]
+    }
+  ]
+}

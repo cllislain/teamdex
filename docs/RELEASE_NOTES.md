@@ -1,5 +1,17 @@
 # Release notes
 
+## 2026-12-23, evening
+
+- teamdex is now a computer: a desktop with windows, a taskbar, a start menu and search (Ctrl K). Windows move, resize, snap, and
+  come back where you left them.
+- The desktop is the inside of a PC in 3D, with your open team plugged into the board. The lights take the colour of the
+  character who acts last.
+- New apps: Meta teams, Battle, Damage, Skill finder, Tier list, Collection, Today, Codes, Pulls, Notes, Gallery, Pairs, Terminal,
+  Guide, Settings and Bin.
+- Every costume but one now says what its skill does.
+- Two Valze teams are ready: Dominant Santa and Night of Betrayal.
+- Corrections: SP of eight costumes, checked against two newer sources.
+
 ## 2026-12-23
 
 - teamdex is now a full site: all characters, all costumes, gear and teams, with filters and search.

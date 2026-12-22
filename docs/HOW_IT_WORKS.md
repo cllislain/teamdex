@@ -33,17 +33,32 @@ in `packages/core`, which validates the pack with zod, so a malformed pack fails
 
 - `costumes.json`: who exists, with the game's own id for every costume. `loadRoster` checks it.
 - `attributes.json`: element, damage type and role per character; SP and cooldown per costume level (+0 to +5, then full
-  potential); and the picture number of their exclusive gear. Damage type is missing for most 3 and 4 star characters.
-- `kits.json`: what a skill does and which buffs it gives, typed in by hand. Only a few costumes so far.
+  potential); and the picture number of their exclusive gear.
+- `skills.json`: what a skill does, one short line per effect, plus the same as numbers (attack, damage over time, buffs).
+  `{30|75}` in a line is the value at +0 and +5; six values are one per level. `known` says how much of that is certain.
+- `lineups.json`: 100 PvE teams from BD2 Guide, with the levels it lists.
+
+`games/brown-dust-2/src/battle.ts` plays a team's turns with those numbers and the game's damage formula. It is pure, so the
+Battle app, the Damage app and the terminal share it.
 
 Pictures come in four sets (`games/brown-dust-2/src/pictures.ts`): portraits, outfits, gear and elements, found by the id in
 their file name.
 
-## The pages
+## The desktop
 
-`apps/web/src/pages`: Characters (the first page), one character, Costumes, Gear and Teams. Filters live in the address, so
-Back and bookmarks keep them. The save file holds owned costumes with their level, notes, gear per character and teams;
-`save.ts` also reads the older kind.
+| Path in `apps/web/src` | What it does                                                                 |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| `App.tsx`              | The desktop: windows, taskbar, messages, start-up, keys, the address bar.    |
+| `desk/apps.tsx`        | The list of apps. A new app is one entry here and one file in `apps/`.       |
+| `desk/windows.ts`      | Every rule about windows, without a screen, so it is easy to test.           |
+| `scene/`               | three.js: the motherboard, the battle, the gallery, and the card they share. |
+| `apps/`                | One file per app. They get everything from `useTeamdex()`.                   |
+| `state.ts`, `save.ts`  | What can change, and the save file. `save.ts` also reads the older kinds.    |
+
+Every window has an address, such as `/characters/tyr?costume=tyr-starlight-guardian`. Filters are part of it. The browser shows
+the address of the window on top, so links, reload and Back work. The open windows are part of the save file.
+
+Colours come from `styles.css` alone. 3D reads them from there too.
 
 ## The local server
 
@@ -59,5 +74,4 @@ Back and bookmarks keep them. The save file holds owned costumes with their leve
 
 ## Not built yet
 
-Skill texts for most costumes, and the scraper that would fill them in. It stays off until the Brown Dust 2 wiki's admins have been asked,
-because its robots.txt disallows the API path.
+The scraper. It stays off until the Brown Dust 2 wiki's admins have been asked, because its robots.txt disallows the API path.

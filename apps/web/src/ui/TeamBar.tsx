@@ -1,17 +1,17 @@
 import { brownDust2 as pack } from '@teamdex/game-brown-dust-2';
-import { useState, type Dispatch } from 'react';
+import { useState } from 'react';
+import { useTeamdex } from '../context.ts';
 import type { SavedTeam } from '../save.ts';
-import type { Action } from '../state.ts';
 
 interface Props {
   readonly teams: readonly SavedTeam[];
   readonly team: SavedTeam;
   readonly canUndo: boolean;
-  readonly dispatch: Dispatch<Action>;
 }
 
 /** Which team is open, and what can be done with it. */
-export function TeamBar({ teams, team, canUndo, dispatch }: Props) {
+export function TeamBar({ teams, team, canUndo }: Props) {
+  const { dispatch, open } = useTeamdex();
   const [name, setName] = useState<string | null>(null);
   if (name !== null) {
     return (
@@ -88,6 +88,14 @@ export function TeamBar({ teams, team, canUndo, dispatch }: Props) {
       <button
         type="button"
         onClick={() => {
+          dispatch({ type: 'copy-team', id: crypto.randomUUID() });
+        }}
+      >
+        Copy
+      </button>
+      <button
+        type="button"
+        onClick={() => {
           dispatch({ type: 'delete-team' });
         }}
       >
@@ -101,6 +109,16 @@ export function TeamBar({ teams, team, canUndo, dispatch }: Props) {
         }}
       >
         Undo
+      </button>
+      <button
+        type="button"
+        className="main"
+        disabled={team.slots.length === 0}
+        onClick={() => {
+          open('/battle');
+        }}
+      >
+        Fight
       </button>
     </div>
   );

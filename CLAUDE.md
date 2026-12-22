@@ -11,7 +11,7 @@ Start here: docs/HOW_IT_WORKS.md. Continuing work: docs/HANDOFF.md.
 - `npm run setup` — once per PC. `npm run dev` — live reload on http://localhost:5179, with its own save file.
 - `npm run check` — types, lint, format and all tests. Must pass before every commit.
 - `npm run format` — fix formatting.
-- `npm run check:site` — uses the running app in a real Chrome; run after every change to a page (docs/HANDOFF.md).
+- `npm run check:site` — uses the running app in a real Chrome; run after every change to an app (docs/HANDOFF.md).
 - `npm run build`, then `npm start` — the app on http://localhost:5178.
 
 ## How to work with the owner
@@ -39,8 +39,11 @@ Start here: docs/HOW_IT_WORKS.md. Continuing work: docs/HANDOFF.md.
 
 ## Product rules
 
-- Plain and dense, like a game database: real pictures, tables, filters. No landing page, slogans, big headlines, 3D props or
-  decoration. The owner rejected all of those as looking AI-made (2026-12-23).
+- teamdex is a gaming computer inside the browser (asked for on 2026-12-23): a desktop with windows, a taskbar and a start
+  menu, on a three.js motherboard that holds the open team. Everything lives in an app window. Solid panels with cut corners,
+  one accent colour that follows the team, real portraits.
+- Still rejected as looking AI-made: landing pages, slogans, moody green, glass blur, neon rainbows, pixel or voxel art.
+- 3D has a job: the team, the battle, the cards. It rests when covered, slows down behind windows, and teamdex works without it.
 - Mobile first (390), then tablet (768–1194), then desktop (1440). Check all three.
 - Every element follows the theme tokens; exceptions need `/* theme-ok: why */`; a test enforces it.
 - Check every UI change in every theme, light and dark. Text 4.5:1 contrast, hover included.

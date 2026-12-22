@@ -14,7 +14,7 @@ export interface Folders {
   readonly saveFile: string;
 }
 
-const MAX_BODY = 512 * 1024;
+const MAX_BODY = 8 * 1024 * 1024;
 const TYPES: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -25,7 +25,7 @@ const TYPES: Readonly<Record<string, string>> = {
   '.png': 'image/png',
 };
 /** Every address the page itself answers. */
-const PAGE = /^\/(?:(?:characters|costumes|gear|teams)(?:\/[a-z0-9-]+)?)?$/;
+const PAGE = /^\/(?:(?!(?:api|assets|pictures)(?:\/|$))[a-z]+(?:\/[a-z0-9-]+)?)?$/;
 const POLICY =
   "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; " +
   "base-uri 'none'; form-action 'none'; frame-ancestors 'none'";

@@ -51,23 +51,32 @@ every commit updates this file, small jobs, preview UI before building.
   characters, SP and cooldown for 162 costumes. The save file is now version 2 and reads version 1. The 3D board, the voxel
   looks and three.js are gone; they are in git history before this commit.
 
+- 2026-12-23 — The desktop. Master did not like the plain look and asked for "gamery vibes… like it's inside a computer… like
+  using a computer inside a browser", with three.js, everything in it, and no questions in between. 20 apps in windows, a
+  three.js motherboard as the desktop, a battle simulator, a damage calculator, 100 meta teams, and skill data for 193 of 194
+  costumes. The save file is version 3 and reads 1 and 2; opening an older one also adds two Valze teams, the ones he plays most.
+  `three`, `@types/three` and `@fontsource/chakra-petch` are new, so `npm run setup` is needed once before `npm run dev`.
+
 ## Checking the pages
 
 `npm run check` cannot see pixels. After changing a page: `npm run build && npm start`, then `npm run check:site` in another
-terminal. It clicks, drags and types through everything in Chrome, at four sizes and in both themes, without touching the
-real save file. `Start teamdex.cmd` runs the build that is there, so build last.
+terminal. It clicks, drags and types through every app in Chrome, at four sizes and in both builds, without touching the
+real save file. `PART=desk` (or `apps`, `sizes`, `touch`, `3d`) runs one part. `Start teamdex.cmd` runs the build that is there, so build last.
 
 `check:site` once wrote its own team into the real save file: the save an app sends while its page closes got past the
 test's guard. It now silences that save and fails if the real file changed.
 
 ## Known gaps
 
-- Skill texts: 8 of 194 costumes (`kits.json`). The page links to the wiki for the rest.
+- Skill numbers: every level for 23 costumes, +0 and +5 for 83, only +5 for 87. The app says which it shows; the battle draws a
+  straight line between known ends.
+- Dominant Santa Valze: the sources only say she costs 3 to 4 SP. teamdex takes 4, and 3 with potentials. No cooldown is listed.
+- Burst and single potentials are not in the data. "Every potential open" only lowers SP.
+- The battle is an estimate. Its own notes say what is left out. SP each turn and per basic attack can be changed there.
 - Exclusive gear pictures: 57 of 88 characters. The other files have names that give no id.
-- SP is not known for the three newest Santa costumes and the 3 and 4 star ones.
-- Open question to Master: does SP a skill gives back count in the same turn? The turn 1 check ignores it.
+- Never tested on a real phone, and 3D speed only in a software renderer.
 
 ## Next
 
-- Skill texts for the costumes Master uses.
+- Whatever Master finds in his review.
 - The online version, only for him: plan it first (CLAUDE.md, rule 6).

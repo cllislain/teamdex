@@ -15,3 +15,7 @@ Game names, characters and art belong to their publishers and are not licensed h
 `brown-dust-2/attributes.json` is not CC BY-SA: its numbers are facts collected by GameKee's fan wiki
 (https://www.gamekee.com/zsca2/), whose texts belong to GameKee and their authors. Keep that credit, and ask them before
 publishing the file.
+
+`brown-dust-2/skills.json` and `brown-dust-2/lineups.json` are not CC BY-SA either: they are facts about the game, reworded, read
+from BD2DB (https://browndust2-db.souseha.com/en/) and BD2 Guide (https://browndust2meta.com/). Keep both credits, and ask them
+before publishing the files.

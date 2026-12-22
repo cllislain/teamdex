@@ -2,17 +2,17 @@ import { slugify } from '@teamdex/core';
 import {
   attributesOf,
   ELEMENTS,
-  kitsByUnit,
   numbersOf,
   roster,
+  skillsByUnit,
   unitForNewPortrait,
   type BrownDust2Unit,
   type CharacterAttributes,
   type CostumeNumbers,
   type Element,
-  type Kit,
+  type Skill,
 } from '@teamdex/game-brown-dust-2';
-import type { Save, Start } from './save.ts';
+import type { Save, SavedTeam, Start } from './save.ts';
 
 /** A costume as the app shows it. */
 export interface Unit extends BrownDust2Unit {
@@ -20,7 +20,7 @@ export interface Unit extends BrownDust2Unit {
   readonly slug: string;
   readonly attributes: CharacterAttributes | null;
   readonly numbers: CostumeNumbers | null;
-  readonly kit: Kit | null;
+  readonly skill: Skill | null;
   readonly portrait: string | null;
   readonly outfit: string | null;
   /** True when only its picture is known. */
@@ -54,7 +54,7 @@ export function buildUnits(pictures: Start['pictures'], saved: readonly string[]
       slug: slugify(unit.character),
       attributes: attributesOf(unit.character),
       numbers: numbersOf(unit.gameId),
-      kit: kitsByUnit.get(unit.id) ?? null,
+      skill: skillsByUnit.get(unit.id) ?? null,
       portrait: portraits.has(id) ? `/pictures/portrait/${id}.png` : null,
       outfit: outfits.has(id) ? `/pictures/outfit/${id}.png` : null,
       isNew,
@@ -83,8 +83,23 @@ export function buildCharacters(units: readonly Unit[], pictures: Start['picture
 
 export const elementPicture = (element: Element): string => `/pictures/element/${ELEMENTS[element].picture}.png`;
 
-/** SP at the level the owner has the costume, or at +0 when they do not have it. null while nobody has checked it. */
-export const spOf = (unit: Unit, owned: Save['owned']): number | null => unit.numbers?.sp[owned[unit.id] ?? 0] ?? null;
+/** What the owner has done with his costumes. */
+export type Mine = Pick<Save, 'owned' | 'potentials'>;
+
+/** SP at some level. Opened potentials take off what they take off at +5. */
+export function spAt(unit: Unit, level: number, potentials: boolean): number | null {
+  const sp = unit.numbers?.sp;
+  const cost = sp?.[Math.min(5, Math.max(0, level))];
+  if (!sp || cost === undefined) return null;
+  return potentials ? Math.max(0, cost - ((sp[5] ?? 0) - (sp[6] ?? 0))) : cost;
+}
+
+export const cooldownAt = (unit: Unit, level: number, potentials: boolean): number | null =>
+  unit.numbers?.cooldown?.[potentials && level >= 5 ? 6 : Math.min(5, Math.max(0, level))] ?? null;
+
+/** SP at the level the owner has the costume, or at +0 when he does not have it. null while nobody has checked it. */
+export const spOf = (unit: Unit, { owned, potentials }: Mine): number | null =>
+  spAt(unit, owned[unit.id] ?? 0, potentials.includes(unit.id));
 
 /** The first letters of a name's first two real words: "Adventurer of the Unknown" gives "AU". */
 export const initials = (name: string): string =>
@@ -112,7 +127,10 @@ export function matches(query: string, text: string): boolean {
 export const savedUnitIds = (save: Save): string[] => [
   ...Object.keys(save.owned),
   ...Object.keys(save.notes),
-  ...save.teams.flatMap((t) => t.slots.map((s) => s.unitId)),
+  ...save.potentials,
+  ...[...save.teams, ...save.bin].flatMap((t) => t.slots.map((s) => s.unitId)),
+  ...save.tiers.flatMap((t) => t.rows.flatMap((r) => r.units)),
+  ...save.pulls.flatMap((p) => p.got),
 ];
 
 /**
@@ -130,10 +148,22 @@ export function fitSave(save: Save, units: readonly Unit[]): { save: Save; lost:
   };
   const keys = <T>(record: Readonly<Record<string, T>>): Record<string, T> =>
     Object.fromEntries(Object.entries(record).flatMap(([id, value]) => now(id).map((next) => [next, value])));
-  const teams = save.teams.map((team) => ({
-    ...team,
-    slots: team.slots.flatMap((slot) => now(slot.unitId).map((id) => ({ ...slot, unitId: id }))),
-    held: team.held.flatMap(now),
-  }));
-  return { save: { ...save, owned: keys(save.owned), notes: keys(save.notes), teams }, lost: [...lost] };
+  const team = (t: SavedTeam): SavedTeam => ({
+    ...t,
+    slots: t.slots.flatMap((slot) => now(slot.unitId).map((id) => ({ ...slot, unitId: id }))),
+    held: t.held.flatMap(now),
+  });
+  return {
+    save: {
+      ...save,
+      owned: keys(save.owned),
+      notes: keys(save.notes),
+      potentials: save.potentials.flatMap(now),
+      teams: save.teams.map(team),
+      bin: save.bin.map(team),
+      tiers: save.tiers.map((t) => ({ ...t, rows: t.rows.map((r) => ({ ...r, units: r.units.flatMap(now) })) })),
+      pulls: save.pulls.map((p) => ({ ...p, got: p.got.flatMap(now) })),
+    },
+    lost: [...lost],
+  };
 }

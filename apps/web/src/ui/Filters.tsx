@@ -1,19 +1,21 @@
 import { DAMAGE, ELEMENTS, type CharacterAttributes, type Damage, type Element } from '@teamdex/game-brown-dust-2';
 import type { ReactNode } from 'react';
-import { setQuery } from '../router.tsx';
+import { useQuery } from '../router.tsx';
 import { ElementIcon } from './Picture.tsx';
 
 interface ChoiceProps {
   /** The name in the address, such as "element". */
   readonly name: string;
   readonly label: string;
-  readonly query: URLSearchParams;
   readonly options: readonly (readonly [value: string, label: ReactNode])[];
+  /** What is on when the address does not say. */
+  readonly usual?: string;
 }
 
 /** A row of buttons where one or none is on. */
-export function Choice({ name, label, query, options }: ChoiceProps) {
-  const now = query.get(name);
+export function Choice({ name, label, options, usual }: ChoiceProps) {
+  const { query, setQuery } = useQuery();
+  const now = query.get(name) ?? usual ?? null;
   return (
     <div className="choice" role="group" aria-label={label}>
       {options.map(([value, text]) => (
@@ -22,7 +24,7 @@ export function Choice({ name, label, query, options }: ChoiceProps) {
           type="button"
           aria-pressed={now === value}
           onClick={() => {
-            setQuery({ [name]: now === value ? null : value });
+            setQuery({ [name]: now === value && usual === undefined ? null : value });
           }}
         >
           {text}
@@ -32,7 +34,8 @@ export function Choice({ name, label, query, options }: ChoiceProps) {
   );
 }
 
-export function SearchBox({ query, label }: { query: URLSearchParams; label: string }) {
+export function SearchBox({ label }: { label: string }) {
+  const { query, setQuery } = useQuery();
   return (
     <input
       type="search"
@@ -48,19 +51,18 @@ export function SearchBox({ query, label }: { query: URLSearchParams; label: str
   );
 }
 
-export function AttributeFilters({ query }: { query: URLSearchParams }) {
+/** Element, stars and damage type. */
+export function AttributeFilters() {
   return (
     <>
       <Choice
         name="element"
         label="Element"
-        query={query}
         options={(Object.keys(ELEMENTS) as Element[]).map((e) => [e, <ElementIcon key={e} element={e} />])}
       />
       <Choice
         name="stars"
         label="Stars"
-        query={query}
         options={[
           ['5', '5★'],
           ['4', '4★'],
@@ -70,7 +72,6 @@ export function AttributeFilters({ query }: { query: URLSearchParams }) {
       <Choice
         name="damage"
         label="Damage type"
-        query={query}
         options={(Object.keys(DAMAGE) as Damage[]).map((d) => [d, DAMAGE[d]])}
       />
     </>
@@ -90,9 +91,10 @@ export function passes(
   );
 }
 
-const FILTERS = ['q', 'element', 'stars', 'damage', 'have', 'sp'];
+const FILTERS = ['q', 'element', 'stars', 'damage', 'have', 'sp', 'gives', 'target', 'kind'];
 
-export function ClearFilters({ query }: { query: URLSearchParams }) {
+export function ClearFilters() {
+  const { query, setQuery } = useQuery();
   if (!FILTERS.some((name) => query.has(name))) return null;
   return (
     <button

@@ -32,21 +32,41 @@ describe('theme', () => {
     const rest = css.replace(light, '').replace(dark, '');
     const loose = rest
       .split('\n')
-      .filter((l) => /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i.test(l) && !l.includes('theme-ok:'));
+      .filter((l) => /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|: transparent/i.test(l) && !l.includes('theme-ok:'));
     expect(loose).toEqual([]);
   });
 
   it.each([
     ['text', 'page'],
     ['text', 'panel'],
+    ['text', 'raised'],
     ['muted', 'page'],
     ['muted', 'panel'],
-    ['muted', 'art'],
-    ['link', 'page'],
-    ['link', 'panel'],
-    ['on-link', 'link'],
-    ['star', 'page'],
-    ['bad', 'page'],
+    ['muted', 'raised'],
+    ['text', 'field'],
+    ['muted', 'field'],
+    ['bad', 'panel'],
+    ['good', 'panel'],
+    ['good', 'raised'],
+    ['fire', 'panel'],
+    ['fire', 'raised'],
+    ['water', 'panel'],
+    ['water', 'raised'],
+    ['wind', 'panel'],
+    ['wind', 'raised'],
+    ['light', 'panel'],
+    ['light', 'raised'],
+    ['dark', 'panel'],
+    ['dark', 'raised'],
+    ['steel', 'panel'],
+    ['steel', 'raised'],
+    ['on-accent', 'fire'],
+    ['on-accent', 'water'],
+    ['on-accent', 'wind'],
+    ['on-accent', 'light'],
+    ['on-accent', 'dark'],
+    ['on-accent', 'steel'],
+    ['on-accent', 'bad'],
   ])('%s on %s is readable in both themes', (text, back) => {
     for (const theme of [light, dark]) {
       expect(contrast(token(text, theme), token(back, theme))).toBeGreaterThanOrEqual(4.5);

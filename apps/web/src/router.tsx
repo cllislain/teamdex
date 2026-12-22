@@ -1,50 +1,56 @@
-import { useSyncExternalStore, type AnchorHTMLAttributes } from 'react';
+import { createContext, use, type AnchorHTMLAttributes } from 'react';
 
-const CHANGED = 'teamdex:address';
-const watch = (changed: () => void) => {
-  addEventListener('popstate', changed);
-  addEventListener(CHANGED, changed);
-  return () => {
-    removeEventListener('popstate', changed);
-    removeEventListener(CHANGED, changed);
+/** What a window lets its content do. */
+export interface Place {
+  /** The address inside this window. */
+  readonly to: string;
+  /** Changes this window's address. */
+  readonly navigate: (to: string) => void;
+  /** Opens an address in the window it belongs to. */
+  readonly open: (to: string) => void;
+}
+
+export const PlaceContext = createContext<Place | null>(null);
+
+export function usePlace(): Place {
+  const place = use(PlaceContext);
+  if (!place) throw new Error('This belongs inside a window.');
+  return place;
+}
+
+export type SetQuery = (changes: Readonly<Record<string, string | null>>) => void;
+
+/** The query of the window this is in, and a way to change it. */
+export function useQuery(): { readonly query: URLSearchParams; readonly setQuery: SetQuery } {
+  const { to, navigate } = usePlace();
+  const [path = '/', search = ''] = to.split('?');
+  const query = new URLSearchParams(search);
+  return {
+    query,
+    setQuery: (changes) => {
+      const next = new URLSearchParams(query);
+      for (const [key, value] of Object.entries(changes)) {
+        if (value === null || value === '') next.delete(key);
+        else next.set(key, value);
+      }
+      const text = next.toString();
+      navigate(text === '' ? path : `${path}?${text}`);
+    },
   };
-};
-
-/** The path and query of the page that is open. */
-export function useAddress(): { path: string; query: URLSearchParams } {
-  const address = useSyncExternalStore(watch, () => location.pathname + location.search);
-  const { pathname, searchParams } = new URL(address, location.origin);
-  return { path: pathname, query: searchParams };
-}
-
-export function go(to: string): void {
-  history.pushState(null, '', to);
-  dispatchEvent(new Event(CHANGED));
-  scrollTo(0, 0);
-}
-
-/** Changes the query without a new step in the browser's history, so Back leaves the page instead of undoing filters. */
-export function setQuery(changes: Readonly<Record<string, string | null>>): void {
-  const url = new URL(location.href);
-  for (const [key, value] of Object.entries(changes)) {
-    if (value === null || value === '') url.searchParams.delete(key);
-    else url.searchParams.set(key, value);
-  }
-  history.replaceState(null, '', url);
-  dispatchEvent(new Event(CHANGED));
 }
 
 type Props = AnchorHTMLAttributes<HTMLAnchorElement> & { readonly to: string };
 
-/** A real link that opens inside the page. Ctrl, Shift and the middle button keep working. */
+/** A real link that opens a window. Ctrl, Shift and the middle button still open a browser tab. */
 export function Link({ to, ...rest }: Props) {
+  const { open } = usePlace();
   return (
     <a
       href={to}
       onClick={(e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
-        go(to);
+        open(to);
       }}
       {...rest}
     />

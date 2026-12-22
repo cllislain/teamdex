@@ -26,14 +26,14 @@ const schema = z.object({
     z.string(),
     z.object({
       element: z.enum(['fire', 'water', 'wind', 'light', 'dark']),
-      /** Missing where nobody has checked it: most 3 and 4 star characters. */
-      damage: z.enum(['physical', 'magic']).optional(),
+      damage: z.enum(['physical', 'magic']),
       role: z.enum(['damage', 'support', 'hp']).optional(),
       /** The number in the file name of the picture of their exclusive gear. */
       gear: z.string().regex(/^\d+$/).optional(),
     }),
   ),
-  costumes: z.record(z.string().regex(/^\d{6}$/), z.object({ sp: perLevel, cooldown: perLevel })),
+  /** Cooldown is missing where nobody lists it. */
+  costumes: z.record(z.string().regex(/^\d{6}$/), z.object({ sp: perLevel, cooldown: perLevel.optional() })),
 });
 
 const data = schema.parse(file);
