@@ -35,6 +35,8 @@ every commit updates this file, small jobs, preview UI before building.
 
 - 2026-12-22 — teamdex runs only on Master's PC: no hosted site, database or sign-in. The local server and the save file
   (`apps/web/server`), 13 tests.
+- 2026-12-22 — Team rules for the app (`team-rules.ts`, `state.ts`, `units.ts`): placing, swapping, action order, holding,
+  turn 1 SP, undo, several teams, search, and fitting an old save to new data. 24 tests.
 
 ## Next
 
