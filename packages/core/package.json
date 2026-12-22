@@ -1,0 +1,14 @@
+{
+  "name": "@teamdex/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Game-agnostic core: the game pack contract, team validation and buff coverage.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}
