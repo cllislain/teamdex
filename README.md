@@ -5,6 +5,10 @@ A personal wiki and team builder for team-based games. Game data comes from comm
 
 **Status:** private, for one person, running on one PC.
 
+## Use
+
+Double-click `Start teamdex.cmd`. The first time it builds itself, which needs the internet once.
+
 ## Develop
 
 ```sh

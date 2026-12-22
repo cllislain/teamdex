@@ -38,8 +38,19 @@ every commit updates this file, small jobs, preview UI before building.
 - 2026-12-22 — Team rules for the app (`team-rules.ts`, `state.ts`, `units.ts`): placing, swapping, action order, holding,
   turn 1 SP, undo, several teams, search, and fitting an old save to new data. 24 tests.
 
+- 2026-12-22 — The team builder (`apps/web`): the 3D board, the screen, saving, and `Start teamdex.cmd`. Compared with the
+  preview, a piece keeps one card for life and its portrait is painted onto that card, so it can never show another
+  picture. Left out on purpose: your own pictures per unit, trying a release by name (new portraits show up by
+  themselves), and the drawn voxel objects (initials show when a portrait is missing).
+
+## Checking the screen
+
+`npm run check` cannot see pixels. After changing the board or the screen, also run the checks in `apps/web/checks`; the
+top of `make-page.js` says how. `board.js` plays through everything and compares all 194 portraits, `no-3d.js` covers
+browsers without WebGL, and `look.js` shows any sizes and themes. Then `npm run build`, because `Start teamdex.cmd` runs
+the build that is there.
+
 ## Next
 
-- The team builder screen, from the preview (`Claude outputs/preview-3d`).
 - A roster page and a wiki page.
 - Skills and SP for more costumes (`data/brown-dust-2/kits.json`).

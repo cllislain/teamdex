@@ -10,6 +10,7 @@ Start here: docs/HOW_IT_WORKS.md. Continuing work: docs/HANDOFF.md.
 
 - `npm run check` — types, lint, format and all tests. Must pass before every commit.
 - `npm run format` — fix formatting.
+- `apps/web/checks` — plays through the screen in a browser; run after every change to it (docs/HANDOFF.md).
 - `npm run build`, then `npm start` — the app on http://localhost:5178.
 
 ## How to work with the owner

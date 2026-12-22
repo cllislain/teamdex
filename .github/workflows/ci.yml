@@ -31,3 +31,5 @@ jobs:
         run: npm audit --audit-level=high
       - name: Types, lint, format and tests
         run: npm run check
+      - name: Build
+        run: npm run build
