@@ -42,3 +42,6 @@ export const brownDust2 = defineGamePack({
 
 export { roster, rosterSource };
 export type { BrownDust2Unit } from './roster.ts';
+export { ELEMENTS, elementOf, kitsByUnit } from './kits.ts';
+export type { Element, Kit } from './kits.ts';
+export { gameIdOfPortrait, PORTRAIT_FOLDER, unitForNewPortrait } from './pictures.ts';

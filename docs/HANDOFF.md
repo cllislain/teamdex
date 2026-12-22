@@ -30,6 +30,8 @@ every commit updates this file, small jobs, preview UI before building.
   preview (`Claude outputs/preview-3d`).
 - 2026-12-22 — Every costume has its game id (`gameId`), matched to the picture folder's file names. The first four
   digits belong to one character (Celia has two such groups). Costume numbers from 90 up in the picture folder are skins, which the roster leaves out.
+- 2026-12-22 — Skills, SP and elements for the eight costumes checked so far (`kits.json`), and the rules that read a
+  portrait's file name and make a stand-in for one the data does not know yet. 12 tests.
 
 ## Next
 
