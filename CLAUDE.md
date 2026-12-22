@@ -31,7 +31,9 @@ Start here: docs/HOW_IT_WORKS.md. Continuing work: docs/HANDOFF.md.
    non-superuser role.
 7. Packages: exact versions at least two weeks old, audited, code read. Prefer small own code over big plugins with
    real power.
-8. Game data keeps its source license (CC BY-SA for Brown Dust 2) and always carries attribution. Never store game art.
+8. Game data keeps its source license (CC BY-SA for Brown Dust 2) and always carries attribution.
+9. teamdex is private and for the owner alone. Game art is read from a folder on his PC, beside this repo. Never copy it
+   into the repo, commit it, or serve it from anywhere but his own machine.
 
 ## Product rules
 

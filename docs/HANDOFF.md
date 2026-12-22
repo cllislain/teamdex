@@ -16,15 +16,22 @@ every commit updates this file, small jobs, preview UI before building.
 - `@teamdex/game-brown-dust-2`: modes (5 on 3x4, Guild Raid 7 on 5x5), one costume per character, 15 SP shared pool,
   11 buff categories, CC BY-SA source.
 
+- Roster: `data/brown-dust-2/costumes.json` (194 costumes, 88 characters), `loadRoster`, `identity` and `assignObjects` in
+  the core, object rules in the Brown Dust 2 pack.
+- teamdex is now private, for Master's own use. Game pictures stay in a folder beside the repo (see CLAUDE.md, rule 9).
+
 ## Done
 
 - 2026-12-22 — Foundations: tooling, CI, licenses, CLAUDE.md, this file, docs/HOW_IT_WORKS.md, and a test that fails
   when two paths differ only by letter case.
 
 - 2026-12-22 — Game pack core and the Brown Dust 2 pack, 27 tests.
+- 2026-12-22 — Full Brown Dust 2 roster with looks made from names, 15 tests. The look itself was agreed in the 3D
+  preview (`Claude outputs/preview-3d`).
 
 ## Next
 
-- Design canvas preview of the first screens before any UI is built.
+- Match the picture folder's files to units, then build the team builder from the preview.
+- Decide whether the private version runs only on his PC, which would drop the hosted database and sign-in.
 - First-milestone spike: Workers CPU per request, row-level security through Hyperdrive with caching off, PGlite tests
   as a non-superuser role.

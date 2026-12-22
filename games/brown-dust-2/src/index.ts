@@ -1,4 +1,5 @@
 import { defineGamePack } from '@teamdex/core';
+import { roster, rosterSource } from './roster.ts';
 
 /**
  * Brown Dust 2. Rules checked while building the first team guides:
@@ -38,3 +39,6 @@ export const brownDust2 = defineGamePack({
     { id: 'sp', name: 'SP recovery' },
   ],
 });
+
+export { roster, rosterSource };
+export type { BrownDust2Unit } from './roster.ts';

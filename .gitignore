@@ -9,5 +9,8 @@ test-results
 .env.*
 !.env.example
 .DS_Store
+
+# Game pictures live in a folder beside this repo and never go into git
+Brown-Dust-2-Asset/
 *.tsbuildinfo
 .claude/worktrees/

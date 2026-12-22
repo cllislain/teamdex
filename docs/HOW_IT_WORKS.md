@@ -29,6 +29,17 @@ in `packages/core`, which validates the pack with zod, so a malformed pack fails
   group on one team.
 - **Checks:** game-specific conditions return issues with a severity, so the core never knows game rules.
 
+## Roster and looks
+
+`data/<game>/costumes.json` lists who exists. `loadRoster` checks it and gives every unit a stable id. Looks need no art:
+
+- `identity(character)` turns a character's name into a colour and a 7x7 emblem, the same on all their costumes.
+- `assignObjects` picks the object that stands for a costume from the words in its name, using the pack's rules
+  (`games/brown-dust-2/src/objects.ts`). When nothing fits, or the character already uses that object, the costume shows
+  its initials.
+
+A new release needs one line in the data file and nothing else.
+
 ## Not built yet
 
 The web app (Astro), the scraper, the database and sign-in come in the next milestones. The scraper stays off until
