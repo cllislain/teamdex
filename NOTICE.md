@@ -1,0 +1,8 @@
+# Notices
+
+teamdex is an unofficial fan project. It is not affiliated with, endorsed by or sponsored by any game publisher.
+
+- **Game names, characters, art and trademarks** belong to their owners (for Brown Dust 2: NEOWIZ). This repository
+  never stores game art.
+- **Game data in `data/`** comes from community wikis and keeps the source wiki's license. See `data/LICENSE.md`.
+- **Code** is MIT-licensed. See `LICENSE`.
