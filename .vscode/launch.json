@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "teamdex: write code (live reload)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5179",
+      "webRoot": "${workspaceFolder}/apps/web",
+      "preLaunchTask": "teamdex: live reload"
+    },
+    {
+      "name": "teamdex: use the real app",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/apps/web/dist/server/main.js",
+      "args": ["--open"],
+      "preLaunchTask": "teamdex: build",
+      "console": "integratedTerminal"
+    }
+  ]
+}

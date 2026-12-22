@@ -8,6 +8,7 @@ Start here: docs/HOW_IT_WORKS.md. Continuing work: docs/HANDOFF.md.
 
 ## Commands
 
+- `npm run setup` — once per PC. `npm run dev` — live reload on http://localhost:5179, with its own save file.
 - `npm run check` — types, lint, format and all tests. Must pass before every commit.
 - `npm run format` — fix formatting.
 - `apps/web/checks` — plays through the screen in a browser; run after every change to it (docs/HANDOFF.md).

@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "teamdex: set up", "type": "npm", "script": "setup", "problemMatcher": [] },
+    {
+      "label": "teamdex: live reload",
+      "type": "npm",
+      "script": "dev",
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": { "regexp": "^never$" },
+        "background": { "activeOnStart": true, "beginsPattern": "vite", "endsPattern": "Local:" }
+      }
+    },
+    {
+      "label": "teamdex: check everything",
+      "type": "npm",
+      "script": "check",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": ["$tsc", "$eslint-stylish"]
+    },
+    {
+      "label": "teamdex: build",
+      "type": "npm",
+      "script": "build",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}

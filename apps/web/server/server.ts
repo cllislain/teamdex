@@ -1,6 +1,6 @@
 import { createReadStream } from 'node:fs';
 import { readdir } from 'node:fs/promises';
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import { createServer, type IncomingMessage, type RequestListener, type Server, type ServerResponse } from 'node:http';
 import { extname, join } from 'node:path';
 import { gameIdOfPortrait } from '@teamdex/game-brown-dust-2';
 import { saveSchema, type Start } from '../src/save.ts';
@@ -67,8 +67,8 @@ function sendFile(res: ServerResponse, path: string, cache: string): void {
   });
 }
 
-/** Serves teamdex to this PC only: other machines cannot reach it and other websites cannot use it. */
-export function createTeamdexServer(folders: Folders): Server {
+/** Answers teamdex's requests, from this PC only: other websites cannot use it. */
+export function createHandler(folders: Folders): RequestListener {
   let portraits = new Map<string, string>();
   let saving: Promise<unknown> = Promise.resolve();
 
@@ -121,11 +121,13 @@ export function createTeamdexServer(folders: Folders): Server {
     else res.writeHead(404).end();
   }
 
-  return createServer((req, res) => {
+  return (req, res) => {
     handle(req, res).catch((error: unknown) => {
       console.error(error instanceof Error ? error.message : error);
       if (res.headersSent) res.destroy();
       else sendJson(res, 500, { error: 'teamdex could not read or write its save file.' });
     });
-  });
+  };
 }
+
+export const createTeamdexServer = (folders: Folders): Server => createServer(createHandler(folders));

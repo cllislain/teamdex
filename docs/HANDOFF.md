@@ -43,6 +43,11 @@ every commit updates this file, small jobs, preview UI before building.
   picture. Left out on purpose: your own pictures per unit, trying a release by name (new portraits show up by
   themselves), and the drawn voxel objects (initials show when a portrait is missing).
 
+- 2026-12-23 — Coding setup: `npm run setup`, `npm run dev` with live reload on port 5179 and its own save file
+  (`teamdex-save.dev.json`, copied once from the real one), and VS Code settings, tasks and F5 buttons.
+- Master chose on 2026-12-23: teamdex will go online, only for him, behind a sign-in. The online version shows our own
+  drawings; game portraits stay on his PC. Nothing is hosted yet. CLAUDE.md rule 6 applies: plan it first.
+
 ## Checking the screen
 
 `npm run check` cannot see pixels. After changing the board or the screen, also run the checks in `apps/web/checks`; the

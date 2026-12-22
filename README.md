@@ -12,12 +12,14 @@ Double-click `Start teamdex.cmd`. The first time it builds itself, which needs t
 ## Develop
 
 ```sh
-npm ci
+npm run setup   # once: checks Node, installs the exact packages, builds
+npm run dev     # http://localhost:5179, reloads as you save; uses its own copy of your teams
 npm run check   # types, lint, format and all tests
 npm run build && npm start   # http://localhost:5178
 ```
 
-Requires Node 22 (see `.nvmrc`).
+Requires Node 22 (see `.nvmrc`). In VS Code, press F5 to run it, Ctrl+Shift+B to build, and accept the recommended
+extensions.
 
 ## How it fits together
 
