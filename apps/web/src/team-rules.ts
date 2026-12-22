@@ -10,9 +10,9 @@ export interface Tile {
 export interface RuleUnit extends UnitInfo {
   readonly character: string;
   readonly costume: string;
-  /** null while nobody has checked it. */
-  readonly sp: number | null;
 }
+/** A unit's SP cost, or null while nobody has checked it. */
+export type Cost = (unitId: string) => number | null;
 export type Units<U extends RuleUnit = RuleUnit> = ReadonlyMap<string, U>;
 
 export type Placement =
@@ -20,7 +20,8 @@ export type Placement =
   /** `swap` is where the unit could go instead: onto the same character's other costume. */
   | { readonly ok: false; readonly why: string; readonly swap?: Tile };
 
-export const toTeam = (slots: readonly Slot[]): Team => ({
+export const toTeam = (slots: readonly Slot[], modeId: string): Team => ({
+  modeId,
   slots: slots.map(({ unitId, row, col }) => ({ unitId, position: { row, col } })),
 });
 
@@ -49,7 +50,7 @@ export function place(pack: GamePack, units: Units, team: SavedTeam, unitId: str
     slots = [...team.slots, { unitId, row, col }];
   }
 
-  const errors = validateTeam(pack, toTeam(slots), units).filter((i) => i.severity === 'error');
+  const errors = validateTeam(pack, toTeam(slots, team.modeId), units).filter((i) => i.severity === 'error');
   const [first] = errors;
   if (!first) return { ok: true, team: { ...team, slots, held } };
 
@@ -105,16 +106,16 @@ export interface TurnOne {
 }
 
 /** Whether everyone who acts on turn 1 can pay for it from the shared pool. */
-export function turnOne(pack: GamePack, units: Units, team: SavedTeam): TurnOne {
+export function turnOne(pack: GamePack, units: Units, team: SavedTeam, cost: Cost): TurnOne {
   const start = pack.sharedResource?.start ?? 0;
   const acting = team.slots.flatMap((s) => (team.held.includes(s.unitId) ? [] : (units.get(s.unitId) ?? [])));
-  const spent = acting.reduce((sum, u) => sum + (u.sp ?? 0), 0);
+  const spent = acting.reduce((sum, u) => sum + (cost(u.id) ?? 0), 0);
   const short = Math.max(0, spent - start);
   return {
     start,
     spent,
     short,
-    unknown: acting.filter((u) => u.sp === null),
-    holdBack: short > 0 ? (acting.findLast((u) => (u.sp ?? 0) >= short) ?? null) : null,
+    unknown: acting.filter((u) => cost(u.id) === null),
+    holdBack: short > 0 ? (acting.findLast((u) => (cost(u.id) ?? 0) >= short) ?? null) : null,
   };
 }

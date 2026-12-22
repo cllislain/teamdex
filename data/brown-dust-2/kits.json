@@ -1,23 +1,15 @@
 {
   "source": {
-    "title": "Brown Dust 2 Wiki, costume pages; DotGG guides for elements and levels",
+    "title": "Brown Dust 2 Wiki, costume pages",
     "url": "https://browndust2.miraheze.org/wiki/Costume",
     "license": "CC BY-SA 4.0",
     "checked": "2026-12-22"
-  },
-  "elements": {
-    "fire": ["Liberta", "Levia", "Lathel", "Liatris", "Rubia", "Aquila", "Anastasia", "Elise", "Loen", "Eris"],
-    "water": ["Darian"],
-    "wind": ["Tyr", "Diana", "Venaka", "Nebris"],
-    "light": ["Helena"],
-    "dark": ["Rou", "Valze"]
   },
   "kits": [
     {
       "character": "Liberta",
       "costume": "Dark Saintess",
       "level": 1,
-      "sp": 2,
       "does": ["ATK +35% and crit rate +25% for the team, 4 turns", "Gives back 3 SP"],
       "buffs": ["atk", "crit-rate", "sp"]
     },
@@ -25,7 +17,6 @@
       "character": "Rou",
       "costume": "Red Riding Hood",
       "level": 1,
-      "sp": 4,
       "does": ["Crit rate +40% and crit DMG +150%, 6 turns", "Energy Guard worth 60% of her max HP, 4 turns"],
       "buffs": ["crit-rate", "crit-dmg", "energy-guard"]
     },
@@ -33,7 +24,6 @@
       "character": "Teresse",
       "costume": "Beachside Angel",
       "level": 1,
-      "sp": 2,
       "does": ["Damage boost while the target has 5 chains or fewer"],
       "buffs": ["vulnerability"]
     },
@@ -41,7 +31,6 @@
       "character": "Blade",
       "costume": "Young Lady",
       "level": 0,
-      "sp": 5,
       "does": ["Hits 4 times", "Main target takes more physical damage"],
       "buffs": ["vulnerability"]
     },
@@ -49,7 +38,6 @@
       "character": "Tyr",
       "costume": "Starlight Guardian",
       "level": 1,
-      "sp": 5,
       "does": ["One hit for 700% of ATK in a wide cone", "Her skills cost 2 SP more for 6 turns after"],
       "buffs": []
     },
@@ -57,7 +45,6 @@
       "character": "Darian",
       "costume": "Prophetic Dream",
       "level": 0,
-      "sp": 4,
       "does": ["775% of ATK to the main target, 500% to the rest"],
       "buffs": []
     },
@@ -65,7 +52,6 @@
       "character": "Helena",
       "costume": "B-Rank Idol",
       "level": 3,
-      "sp": 2,
       "does": ["M.ATK +55% and crit rate +25%, 4 turns", "Heals the team every turn"],
       "buffs": ["matk", "crit-rate", "heal"]
     },
@@ -73,7 +59,6 @@
       "character": "Diana",
       "costume": "Adventurer of the Unknown",
       "level": 0,
-      "sp": 3,
       "does": ["Property DMG +100% and crit rate +20% for allies near her, 8 turns"],
       "buffs": ["property-dmg", "crit-rate"]
     }

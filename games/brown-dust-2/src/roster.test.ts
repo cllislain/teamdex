@@ -20,26 +20,4 @@ describe('Brown Dust 2 roster', () => {
     }
     expect(find('helena-sunny-inn-hand')?.gameId).toBe('061003');
   });
-
-  it('gives all 88 characters an emblem of their own', () => {
-    const emblems = new Map(roster.map((u) => [u.character, JSON.stringify(u.emblem)]));
-    expect(emblems.size).toBe(88);
-    expect(new Set(emblems.values()).size).toBe(88);
-  });
-
-  it('draws the same object for costumes that share a name, in different colours', () => {
-    const party = roster.filter((u) => u.costume === 'Pool Party');
-    expect(party.map((u) => u.object)).toEqual(['ball', 'ball', 'ball', 'ball', 'ball']);
-    expect(new Set(party.map((u) => u.tint)).size).toBe(5);
-  });
-
-  it('keeps the narrow rules ahead of the broad ones', () => {
-    expect(find('rou-red-riding-hood')?.object).toBe('hood');
-    expect(find('teresse-beachside-angel')?.object).toBe('shell');
-    expect(find('wilhelmina-frozen-queen')?.object).toBe('flake');
-  });
-
-  it('falls back to initials when no rule fits', () => {
-    expect(find('granhildr-the-void')?.object).toBeNull();
-  });
 });

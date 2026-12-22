@@ -1,5 +1,6 @@
-import type { GamePack } from '@teamdex/core';
-import { newTeam, type Save, type SavedTeam } from './save.ts';
+import { findMode, type GamePack } from '@teamdex/core';
+import { GEAR_SLOTS } from '@teamdex/game-brown-dust-2';
+import { newTeam, type GearPiece, type Save, type SavedTeam } from './save.ts';
 import { place, reorder, takeOff, toggleHold, type Tile, type Units } from './team-rules.ts';
 
 export interface Note {
@@ -12,19 +13,20 @@ export interface State {
   readonly save: Save;
   /** Older versions of the teams, newest last. */
   readonly past: readonly Pick<Save, 'teams' | 'currentId'>[];
-  readonly selected: string | null;
   /** The unit picked up by tap or keyboard, waiting for a tile. */
   readonly carry: string | null;
-  /** The buff whose givers are lifted. */
-  readonly raised: string | null;
   readonly note: Note | null;
 }
 
 export type Action =
   | { readonly type: 'place'; readonly unitId: string; readonly tile: Tile }
-  | { readonly type: 'take-off' | 'hold' | 'select' | 'pick-up' | 'own'; readonly unitId: string }
+  | { readonly type: 'take-off' | 'hold' | 'pick-up' | 'carry'; readonly unitId: string }
+  /** null: the owner does not have it. */
+  | { readonly type: 'own'; readonly unitId: string; readonly level: number | null }
+  | { readonly type: 'note'; readonly unitId: string; readonly text: string }
+  | { readonly type: 'gear'; readonly slug: string; readonly slot: number; readonly piece: GearPiece | null }
+  | { readonly type: 'mode'; readonly modeId: string }
   | { readonly type: 'reorder'; readonly unitId: string; readonly by: -1 | 1 }
-  | { readonly type: 'raise'; readonly buffId: string }
   | { readonly type: 'new-team'; readonly id: string }
   | { readonly type: 'rename-team'; readonly name: string }
   | { readonly type: 'switch-team'; readonly id: string }
@@ -39,10 +41,7 @@ export function currentTeam(save: Save): SavedTeam {
   return team;
 }
 
-export function initialState(save: Save): State {
-  const selected = currentTeam(save).slots.at(-1)?.unitId ?? null;
-  return { save, past: [], selected, carry: null, raised: null, note: null };
-}
+export const initialState = (save: Save): State => ({ save, past: [], carry: null, note: null });
 
 /** A change to the teams that Undo can take back. */
 function change(state: State, next: Partial<Pick<Save, 'teams' | 'currentId'>>): State {
@@ -76,7 +75,7 @@ export const createReducer =
     switch (action.type) {
       case 'place': {
         const result = place(pack, units, team, action.unitId, action.tile);
-        if (result.ok) return { ...changeTeam(state, result.team), selected: action.unitId, carry: null };
+        if (result.ok) return { ...changeTeam(state, result.team), carry: null };
         const costume = units.get(action.unitId)?.costume ?? '';
         const fix = result.swap && { label: `Swap to ${costume}`, unitId: action.unitId, tile: result.swap };
         return { ...state, carry: null, note: { text: result.why, ...(fix && { fix }) } };
@@ -84,27 +83,41 @@ export const createReducer =
       case 'take-off':
         return changeTeam(state, takeOff(team, action.unitId));
       case 'hold':
-        return { ...changeTeam(state, toggleHold(team, action.unitId)), selected: action.unitId };
+        return changeTeam(state, toggleHold(team, action.unitId));
       case 'reorder':
         return changeTeam(state, reorder(team, action.unitId, action.by));
-      case 'select':
-        return { ...state, selected: action.unitId, note: null };
-      case 'pick-up': {
-        const carry = state.carry === action.unitId ? null : action.unitId;
-        return { ...state, selected: action.unitId, carry, note: null };
-      }
-      case 'raise':
-        return { ...state, raised: state.raised === action.buffId ? null : action.buffId };
+      case 'pick-up':
+        return { ...state, carry: state.carry === action.unitId ? null : action.unitId, note: null };
+      case 'carry':
+        return { ...state, carry: action.unitId, note: null };
       case 'own': {
-        const { owned } = state.save;
-        const next = owned.includes(action.unitId)
-          ? owned.filter((id) => id !== action.unitId)
-          : [...owned, action.unitId];
-        return { ...state, save: { ...state.save, owned: next } };
+        const { [action.unitId]: _, ...rest } = state.save.owned;
+        const owned = action.level === null ? rest : { ...rest, [action.unitId]: action.level };
+        return { ...state, save: { ...state.save, owned } };
+      }
+      case 'note': {
+        const { [action.unitId]: _, ...rest } = state.save.notes;
+        const text = action.text.slice(0, 4000);
+        const notes = text.trim() === '' ? rest : { ...rest, [action.unitId]: text };
+        return { ...state, save: { ...state.save, notes } };
+      }
+      case 'gear': {
+        const { [action.slug]: before, ...rest } = state.save.gear;
+        const pieces = GEAR_SLOTS.map((_, i) => (i === action.slot ? action.piece : (before?.[i] ?? null)));
+        const gear = pieces.some((p) => p !== null) ? { ...rest, [action.slug]: pieces } : rest;
+        return { ...state, save: { ...state.save, gear } };
+      }
+      case 'mode': {
+        const field = findMode(pack, action.modeId)?.battlefield;
+        if (!field || action.modeId === team.modeId) return state;
+        // Whoever stands outside the new battlefield leaves the team; Undo brings them back.
+        const slots = team.slots.filter((s) => s.row < field.rows && s.col < field.cols);
+        const held = team.held.filter((id) => slots.some((s) => s.unitId === id));
+        return changeTeam(state, { ...team, modeId: action.modeId, slots, held });
       }
       case 'new-team': {
         const teams = [...state.save.teams, newTeam(action.id, freeName(state.save.teams))];
-        return { ...change(state, { teams, currentId: action.id }), selected: null };
+        return change(state, { teams, currentId: action.id });
       }
       case 'rename-team': {
         const name = action.name.trim().slice(0, 60);
@@ -119,7 +132,7 @@ export const createReducer =
         // The last team is emptied instead, so there is always one to work on.
         const teams = left.length > 0 ? left : [newTeam(team.id, 'My team')];
         const next = change(state, { teams, currentId: teams.at(-1)?.id ?? team.id });
-        return { ...next, selected: null, note: { text: `${team.name} is deleted. Undo brings it back.` } };
+        return { ...next, note: { text: `${team.name} is deleted. Undo brings it back.` } };
       }
       case 'theme':
         return { ...state, save: { ...state.save, theme: action.theme } };

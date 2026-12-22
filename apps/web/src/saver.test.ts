@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { emptySave, type Save } from './save.ts';
 import { Saver, type SaveStatus } from './saver.ts';
 
-const version = (name: string): Save => ({ ...emptySave(), owned: [name] });
+const version = (name: string): Save => ({ ...emptySave(), notes: { a: name } });
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());

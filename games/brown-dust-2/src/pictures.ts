@@ -1,18 +1,25 @@
-import { identity } from '@teamdex/core';
 import type { BrownDust2Unit } from './roster.ts';
 
-/** Where the portraits sit inside a copy of the game's picture files. */
-export const PORTRAIT_FOLDER = ['ui', 'illust', 'illust_inven_char'] as const;
-
 /**
- * The game id in a portrait's file name, or null when it is not a costume a player can field.
+ * The game id in a portrait's or outfit's file name, or null when it is not a costume a player can field.
  * The last two digits count a character's costumes; 90 and up are skins. Ids starting 05 or 7 are not playable.
  */
-export function gameIdOfPortrait(fileName: string): string | null {
-  const id = /^illust_inven_char(\d{6})(?:_\d+)?\.png$/.exec(fileName)?.[1];
+const costumeId = (name: RegExp) => (fileName: string) => {
+  const id = name.exec(fileName)?.[1];
   if (id === undefined || Number(id.slice(4)) >= 90 || /^(?:05|7)/.test(id)) return null;
   return id;
-}
+};
+const plainId = (name: RegExp) => (fileName: string) => name.exec(fileName)?.[1] ?? null;
+
+/** The picture sets teamdex shows, where they sit in a copy of the game's files, and how a file name gives its id. */
+export const PICTURE_SETS = {
+  portrait: { folder: 'ui/illust/illust_inven_char', idOf: costumeId(/^illust_inven_char(\d{6})(?:_\d+)?\.png$/) },
+  outfit: { folder: 'ui/icon/icon_costume', idOf: costumeId(/^icon_costume(\d{6})(?:_\d+)?\.png$/) },
+  gear: { folder: 'ui/icon/icon_equipment', idOf: plainId(/^icon_equipment(\d+)_\d+\.png$/) },
+  element: { folder: 'ui/icon/element', idOf: plainId(/^elementicon(\d)_\d\.png$/) },
+} as const;
+export type PictureSet = keyof typeof PICTURE_SETS;
+export const pictureSets = Object.keys(PICTURE_SETS) as PictureSet[];
 
 /**
  * A stand-in for a portrait the data file does not know yet: a known character's new costume, or someone new.
@@ -30,7 +37,5 @@ export function unitForNewPortrait(gameId: string, roster: readonly BrownDust2Un
     costume,
     stars: known?.stars ?? 5,
     gameId,
-    ...identity(character),
-    object: null,
   };
 }

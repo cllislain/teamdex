@@ -9,12 +9,12 @@ function localServer(): Plugin {
     name: 'teamdex-local-server',
     apply: 'serve',
     async configureServer(server) {
-      const { portraits, saveFile, devSaveFile } = findPlaces(import.meta.dirname);
+      const { pictures, saveFile, devSaveFile } = findPlaces(import.meta.dirname);
       // The first time, development starts from a copy of the real teams. It never writes to them.
       await copyFile(saveFile, devSaveFile, 1 /* COPYFILE_EXCL: keep an existing copy */).catch(() => undefined);
-      const handle = createHandler({ client: '', portraits, saveFile: devSaveFile });
+      const handle = createHandler({ client: '', pictures, saveFile: devSaveFile });
       server.middlewares.use((req, res, next) => {
-        if (/^\/(?:api|portraits)\//.test(req.url ?? '')) handle(req, res);
+        if (/^\/(?:api|pictures)\//.test(req.url ?? '')) handle(req, res);
         else next();
       });
     },

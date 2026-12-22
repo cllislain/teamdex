@@ -47,15 +47,24 @@ every commit updates this file, small jobs, preview UI before building.
   (`teamdex-save.dev.json`, copied once from the real one), and VS Code settings, tasks and F5 buttons.
 - Master chose on 2026-12-23: teamdex will go online, only for him, behind a sign-in. The online version shows our own
   drawings; game portraits stay on his PC. Nothing is hosted yet. CLAUDE.md rule 6 applies: plan it first.
+- 2026-12-23 — The full site: Characters, character pages, Costumes, Gear and Teams, in a plain look. Elements for all 88
+  characters, SP and cooldown for 162 costumes. The save file is now version 2 and reads version 1. The 3D board, the voxel
+  looks and three.js are gone; they are in git history before this commit.
 
-## Checking the screen
+## Checking the pages
 
-`npm run check` cannot see pixels. After changing the board or the screen, also run the checks in `apps/web/checks`; the
-top of `make-page.js` says how. `board.js` plays through everything and compares all 194 portraits, `no-3d.js` covers
-browsers without WebGL, and `look.js` shows any sizes and themes. Then `npm run build`, because `Start teamdex.cmd` runs
-the build that is there.
+`npm run check` cannot see pixels. After changing a page: `npm run build && npm start`, then `npm run check:site` in another
+terminal. It clicks, drags and types through everything in Chrome, at four sizes and in both themes, without touching the
+real save file. `Start teamdex.cmd` runs the build that is there, so build last.
+
+## Known gaps
+
+- Skill texts: 8 of 194 costumes (`kits.json`). The page links to the wiki for the rest.
+- Exclusive gear pictures: 57 of 88 characters. The other files have names that give no id.
+- SP is not known for the three newest Santa costumes and the 3 and 4 star ones.
+- Open question to Master: does SP a skill gives back count in the same turn? The turn 1 check ignores it.
 
 ## Next
 
-- A roster page and a wiki page.
-- Skills and SP for more costumes (`data/brown-dust-2/kits.json`).
+- Skill texts for the costumes Master uses.
+- The online version, only for him: plan it first (CLAUDE.md, rule 6).

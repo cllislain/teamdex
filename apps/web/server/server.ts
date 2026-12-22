@@ -2,15 +2,15 @@ import { createReadStream } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type RequestListener, type Server, type ServerResponse } from 'node:http';
 import { extname, join } from 'node:path';
-import { gameIdOfPortrait } from '@teamdex/game-brown-dust-2';
+import { PICTURE_SETS, pictureSets, type PictureSet } from '@teamdex/game-brown-dust-2';
 import { saveSchema, type Start } from '../src/save.ts';
 import { readSave, writeSave } from './save-file.ts';
 
 export interface Folders {
   /** The built page. */
   readonly client: string;
-  /** The game's portraits. Only ever read. */
-  readonly portraits: string;
+  /** A copy of the game's picture files. Only ever read. */
+  readonly pictures: string;
   readonly saveFile: string;
 }
 
@@ -24,19 +24,28 @@ const TYPES: Readonly<Record<string, string>> = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
 };
+/** Every address the page itself answers. */
+const PAGE = /^\/(?:(?:characters|costumes|gear|teams)(?:\/[a-z0-9-]+)?)?$/;
 const POLICY =
   "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; " +
   "base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
-/** Game id to file. Read again on every page load, so new pictures show up after a refresh. */
-async function findPortraits(folder: string): Promise<Map<string, string>> {
-  const files = await readdir(folder).catch(() => []);
-  return new Map(
-    files.flatMap((file) => {
-      const id = gameIdOfPortrait(file);
-      return id === null ? [] : [[id, join(folder, file)] as const];
+type Pictures = Readonly<Record<PictureSet, ReadonlyMap<string, string>>>;
+
+/** For each picture set, id to file. Read again on every page load, so new pictures show up after a refresh. */
+async function findPictures(root: string): Promise<Pictures> {
+  const sets = await Promise.all(
+    pictureSets.map(async (set) => {
+      const { folder, idOf } = PICTURE_SETS[set];
+      const files = await readdir(join(root, folder)).catch(() => []);
+      const byId = files.flatMap((file) => {
+        const id = idOf(file);
+        return id === null ? [] : [[id, join(root, folder, file)] as const];
+      });
+      return [set, new Map(byId)] as const;
     }),
   );
+  return Object.fromEntries(sets) as unknown as Pictures;
 }
 
 async function readBody(req: IncomingMessage): Promise<string | null> {
@@ -69,12 +78,17 @@ function sendFile(res: ServerResponse, path: string, cache: string): void {
 
 /** Answers teamdex's requests, from this PC only: other websites cannot use it. */
 export function createHandler(folders: Folders): RequestListener {
-  let portraits = new Map<string, string>();
+  let pictures: Pictures | null = null;
   let saving: Promise<unknown> = Promise.resolve();
 
   async function start(res: ServerResponse): Promise<void> {
-    portraits = await findPortraits(folders.portraits);
-    const body: Start = { save: await readSave(folders.saveFile), portraits: [...portraits.keys()] };
+    const found = await findPictures(folders.pictures);
+    pictures = found;
+    const ids = Object.fromEntries(pictureSets.map((set) => [set, [...found[set].keys()]]));
+    const body = {
+      save: await readSave(folders.saveFile),
+      pictures: ids as unknown as Start['pictures'],
+    } satisfies Start;
     sendJson(res, 200, body);
   }
 
@@ -114,10 +128,12 @@ export function createHandler(folders: Folders): RequestListener {
     if (path === '/api/start') return start(res);
 
     const asset = /^\/assets\/([\w-]+(?:\.[\w-]+)+)$/.exec(path)?.[1];
-    const portrait = portraits.get(/^\/portraits\/(\d{6})\.png$/.exec(path)?.[1] ?? '');
-    if (path === '/') sendFile(res, join(folders.client, 'index.html'), 'no-cache');
+    const [, set, id] = /^\/pictures\/([a-z]+)\/(\d{1,6})\.png$/.exec(path) ?? [];
+    if (id !== undefined) pictures ??= await findPictures(folders.pictures);
+    const picture = pictureSets.includes(set as PictureSet) ? pictures?.[set as PictureSet].get(id ?? '') : undefined;
+    if (PAGE.test(path)) sendFile(res, join(folders.client, 'index.html'), 'no-cache');
     else if (asset !== undefined) sendFile(res, join(folders.client, 'assets', asset), 'max-age=31536000, immutable');
-    else if (portrait !== undefined) sendFile(res, portrait, 'no-cache');
+    else if (picture !== undefined) sendFile(res, picture, 'no-cache');
     else res.writeHead(404).end();
   }
 

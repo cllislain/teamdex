@@ -35,6 +35,7 @@ if (!existsSync(join(beside, 'Brown-Dust-2-Asset', 'ui', 'illust', 'illust_inven
   console.log(`\nNo portraits yet, so initials show. In ${beside}, run:`);
   console.log(
     '  git clone --depth 1 --filter=blob:none --sparse https://github.com/myssal/Brown-Dust-2-Asset.git\n' +
-      '  git -C Brown-Dust-2-Asset sparse-checkout set ui/illust/illust_inven_char',
+      '  git -C Brown-Dust-2-Asset sparse-checkout set ' +
+      'ui/illust/illust_inven_char ui/icon/icon_costume ui/icon/icon_equipment ui/icon/element',
   );
 }

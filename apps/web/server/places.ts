@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { PORTRAIT_FOLDER } from '@teamdex/game-brown-dust-2';
 
 export interface Places {
-  readonly portraits: string;
+  /** A copy of the game's picture files. Only ever read. */
+  readonly pictures: string;
   readonly saveFile: string;
   /** Used by `npm run dev`, so trying things out never touches the real teams. */
   readonly devSaveFile: string;
@@ -18,7 +18,7 @@ export function findPlaces(from: string): Places {
   }
   const beside = dirname(repo);
   return {
-    portraits: join(beside, 'Brown-Dust-2-Asset', ...PORTRAIT_FOLDER),
+    pictures: join(beside, 'Brown-Dust-2-Asset'),
     saveFile: join(beside, 'teamdex-save.json'),
     devSaveFile: join(beside, 'teamdex-save.dev.json'),
   };

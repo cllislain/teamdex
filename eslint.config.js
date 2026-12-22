@@ -4,8 +4,12 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['node_modules', '**/dist', 'coverage', 'apps/web/checks', '.claude', '.astro'] },
-  { files: ['**/*.js'], extends: [js.configs.recommended], languageOptions: { globals: { ...globals.node } } },
+  { ignores: ['node_modules', '**/dist', 'coverage', '.claude', '.astro'] },
+  {
+    files: ['**/*.js'],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
   {
     extends: [js.configs.recommended, ...tseslint.configs.strictTypeChecked, ...tseslint.configs.stylisticTypeChecked],
     files: ['**/*.{ts,tsx}'],

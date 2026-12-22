@@ -1,0 +1,1118 @@
+{
+  "sources": [
+    {
+      "title": "GameKee Brown Dust 2 wiki, costume tables, as collected by YuuseiP/GlupyTerminal (2026-11-18)",
+      "url": "https://www.gamekee.com/zsca2/",
+      "covers": "damage type, role, SP and cooldown"
+    },
+    {
+      "title": "The game's own portraits: the glow behind a character has their element's colour",
+      "url": "https://github.com/myssal/Brown-Dust-2-Asset",
+      "covers": "element"
+    }
+  ],
+  "checked": "2026-12-23",
+  "characters": {
+    "Lathel": {
+      "element": "fire",
+      "damage": "physical",
+      "role": "damage",
+      "gear": "103"
+    },
+    "Justia": {
+      "element": "light",
+      "damage": "physical",
+      "role": "damage",
+      "gear": "201"
+    },
+    "Scheherazade": {
+      "element": "water",
+      "damage": "magic",
+      "role": "damage",
+      "gear": "301"
+    },
+    "Gray": {
+      "element": "wind",
+      "damage": "physical",
+      "role": "damage",
+      "gear": "401"
+    },
+    "Rou": {
+      "element": "dark",
+      "damage": "physical",
+      "role": "damage",
+      "gear": "502"
+    },
+    "Olstein": {
+      "element": "wind",
+      "damage": "magic",
+      "role": "damage",
+      "gear": "9604"
+    },
+    "Eclipse": {
+      "element": "dark",
+      "damage": "magic",
+      "role": "damage",
+      "gear": "9007"
+    },
+    "Rubia": {
+      "element": "fire",
+      "damage": "physical",
+      "role": "damage",
+      "gear": "9008"
+    },
+    "Sylvia": {
+      "element": "water",
+      "damage": "physical",
+      "role": "damage",
+      "gear": "9010"
+    },
+    "Teresse": {
+      "element": "water",
+      "damage": "physical",
+      "role": "support",
+      "gear": "9011"
+    },
+    "Liatris": {
+      "element": "fire",
+      "damage": "physical",
+      "role": "damage",
+      "gear": "9012"
+    },
+    "Alec": {
+      "element": "fire",
+      "damage": "physical",
+      "role": "damage",
+      "gear": "9603"
+    },
+    "Celia": {
+      "element": "dark",
+      "damage": "magic",
+      "role": "damage"
+    },
+    "Anastasia": {
+      "element": "fire",
+      "damage": "physical",
+      "role": "damage",
+      "gear": "9605"
+    },
+    "Lecliss": {
+      "element": "wind",
+      "damage": "physical",
+      "role": "support",
+      "gear": "9606"
+    },
+    "Rafina": {
+      "element": "water",
+      "damage": "physical",
+      "role": "damage",
+      "gear": "9607"
+    },
+    "Elise": {
+      "element": "fire",
+      "damage": "physical",
+      "role": "damage",
+      "gear": "9608"
+    },
+    "Helena": {
+      "element": "light",
+      "damage": "magic",
+      "role": "support",
+      "gear": "9610"
+    },
+    "Eleaneer": {
+      "element": "dark",
+      "damage": "physical",
+      "role": "damage",
+      "gear": "9611"
+    },
+    "Seir": {
+      "element": "dark",
+      "damage": "magic",
+      "role": "support",
+      "gear": "9609"
+    },
+    "Angelica": {
+      "element": "light",
+      "damage": "magic",
+      "role": "damage",
+      "gear": "9664"
+    },
+    "Glacia": {
+      "element": "water",
+      "damage": "magic",
+      "role": "support",
+      "gear": "9669"
+    },
+    "Ventana": {
+      "element": "light",
+      "damage": "physical",
+      "role": "damage",
+      "gear": "9670"
+    },
+    "Diana": {
+      "element": "wind",
+      "damage": "magic",
+      "role": "damage",
+      "gear": "9024"
+    },
+    "Zenith": {
+      "element": "wind",
+      "damage": "physical",
+      "role": "support",
+      "gear": "9614"
+    },
+    "Yuri": {
+      "element": "light",
+      "damage": "physical",
+      "role": "damage",
+      "gear": "9651"
+    },
+    "Dalvi": {
+      "element": "wind",
+      "damage": "magic",
+      "role": "damage",
+      "gear": "9672"
+    },
+    "Nartas": {
+      "element": "dark",
+      "damage": "magic",
+      "role": "damage",
+      "gear": "9671"
+    },
+    "Granhildr": {
+      "element": "light",
+      "damage": "physical",
+      "role": "hp",
+      "gear": "9673"
+    },
+    "Refithea": {
+      "element": "light",
+      "damage": "magic",
+      "role": "support",
+      "gear": "9674"
+    },
+    "Loen": {
+      "element": "fire",
+      "damage": "magic",
+      "role": "damage",
+      "gear": "9676"
+    },
+    "Roxy": {
+      "element": "water",
+      "damage": "magic",
+      "role": "damage"
+    },
+    "Eris": {
+      "element": "fire",
+      "damage": "physical",
+      "role": "damage"
+    },
+    "Venaka": {
+      "element": "wind",
+      "damage": "magic",
+      "role": "damage"
+    },
+    "Nebris": {
+      "element": "wind",
+      "damage": "physical",
+      "role": "damage"
+    },
+    "Sacred Justia": {
+      "element": "light",
+      "damage": "physical",
+      "role": "damage"
+    },
+    "Levia": {
+      "element": "fire",
+      "damage": "magic",
+      "role": "damage"
+    },
+    "Morpeah": {
+      "element": "water",
+      "damage": "magic",
+      "role": "damage"
+    },
+    "Michaela": {
+      "element": "light",
+      "damage": "magic",
+      "role": "damage"
+    },
+    "Yomi": {
+      "element": "wind",
+      "damage": "physical",
+      "role": "damage"
+    },
+    "Yozakura": {
+      "element": "wind",
+      "damage": "magic",
+      "role": "damage"
+    },
+    "Hikage": {
+      "element": "wind",
+      "damage": "physical",
+      "role": "damage"
+    },
+    "Yumi": {
+      "element": "water",
+      "damage": "magic",
+      "role": "damage"
+    },
+    "Luvencia": {
+      "element": "dark",
+      "damage": "physical",
+      "role": "damage"
+    },
+    "Liberta": {
+      "element": "fire",
+      "damage": "physical",
+      "role": "hp"
+    },
+    "Blade": {
+      "element": "dark",
+      "damage": "physical",
+      "role": "damage"
+    },
+    "Wilhelmina": {
+      "element": "water",
+      "damage": "physical",
+      "role": "damage"
+    },
+    "Goblin Slayer": {
+      "element": "fire",
+      "damage": "physical",
+      "role": "damage"
+    },
+    "Priestess": {
+      "element": "light",
+      "damage": "magic",
+      "role": "damage"
+    },
+    "High Elf Archer": {
+      "element": "wind",
+      "damage": "physical",
+      "role": "damage"
+    },
+    "Sword Maiden": {
+      "element": "light",
+      "damage": "magic",
+      "role": "damage"
+    },
+    "Olivier": {
+      "element": "light",
+      "damage": "magic",
+      "role": "damage"
+    },
+    "Tyr": {
+      "element": "wind",
+      "damage": "physical",
+      "role": "damage"
+    },
+    "Darian": {
+      "element": "water",
+      "damage": "physical",
+      "role": "damage"
+    },
+    "Sonya": {
+      "element": "dark",
+      "damage": "magic",
+      "role": "damage"
+    },
+    "Granadair": {
+      "element": "water",
+      "damage": "magic",
+      "role": "support"
+    },
+    "Palette": {
+      "element": "dark",
+      "damage": "magic",
+      "role": "damage"
+    },
+    "Mamonir": {
+      "element": "water",
+      "damage": "magic",
+      "role": "hp"
+    },
+    "Ikaruga": {
+      "element": "fire",
+      "damage": "physical",
+      "role": "damage"
+    },
+    "Nekyndalia": {
+      "element": "wind",
+      "damage": "magic",
+      "role": "damage"
+    },
+    "Aquila": {
+      "element": "fire",
+      "damage": "physical",
+      "role": "damage",
+      "gear": "9709"
+    },
+    "Kyouka Uzen": {
+      "element": "light",
+      "damage": "physical",
+      "role": "damage",
+      "gear": "9706"
+    },
+    "Tenka Izumo": {
+      "element": "dark",
+      "damage": "magic",
+      "role": "damage",
+      "gear": "9707"
+    },
+    "Ren Yamashiro": {
+      "element": "light",
+      "damage": "magic",
+      "role": "damage",
+      "gear": "9708"
+    },
+    "Valze": {
+      "element": "dark",
+      "damage": "magic",
+      "role": "damage",
+      "gear": "9710"
+    },
+    "Layla": {
+      "element": "light",
+      "gear": "9030"
+    },
+    "Andrew": {
+      "element": "fire",
+      "gear": "9620"
+    },
+    "Lisianne": {
+      "element": "wind",
+      "gear": "9015"
+    },
+    "Lucrezia": {
+      "element": "dark",
+      "gear": "9602"
+    },
+    "Bernie": {
+      "element": "wind",
+      "gear": "9016"
+    },
+    "Jayden": {
+      "element": "light",
+      "gear": "9627"
+    },
+    "Samay": {
+      "element": "dark",
+      "gear": "9619"
+    },
+    "Kry": {
+      "element": "dark",
+      "gear": "9621"
+    },
+    "Elpis": {
+      "element": "dark",
+      "gear": "9675"
+    },
+    "Ingrid": {
+      "element": "water",
+      "gear": "9630"
+    },
+    "Cynthia": {
+      "element": "water",
+      "gear": "9633"
+    },
+    "Julie": {
+      "element": "wind",
+      "gear": "9634"
+    },
+    "Gynt": {
+      "element": "wind",
+      "gear": "9013"
+    },
+    "Fred": {
+      "element": "wind",
+      "gear": "9014"
+    },
+    "Remnunt": {
+      "element": "water",
+      "gear": "9009"
+    },
+    "Wiggle": {
+      "element": "fire"
+    },
+    "Emma": {
+      "element": "light",
+      "gear": "9628"
+    },
+    "Carlson": {
+      "element": "water",
+      "gear": "9647"
+    },
+    "Lydia": {
+      "element": "water",
+      "gear": "9648"
+    },
+    "Rigenette": {
+      "element": "wind",
+      "gear": "9649"
+    },
+    "Beatrice": {
+      "element": "fire",
+      "gear": "9650"
+    },
+    "Maria": {
+      "element": "dark",
+      "gear": "9625"
+    },
+    "Arines": {
+      "element": "light",
+      "gear": "9626"
+    }
+  },
+  "costumes": {
+    "000101": {
+      "sp": [3, 3, 3, 2, 2, 2, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "000102": {
+      "sp": [4, 4, 4, 3, 3, 3, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "000103": {
+      "sp": [2, 2, 2, 1, 1, 1, 1],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "000104": {
+      "sp": [2, 2, 2, 1, 1, 1, 1],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "000105": {
+      "sp": [3, 3, 3, 2, 2, 2, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "000106": {
+      "sp": [4, 4, 4, 3, 3, 3, 3],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "000201": {
+      "sp": [4, 4, 4, 3, 3, 3, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "000202": {
+      "sp": [3, 3, 3, 2, 2, 2, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "000203": {
+      "sp": [3, 2, 2, 2, 2, 2, 2],
+      "cooldown": [7, 7, 7, 7, 7, 7, 7]
+    },
+    "000204": {
+      "sp": [4, 4, 4, 3, 3, 3, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "000206": {
+      "sp": [2, 2, 2, 1, 1, 1, 1],
+      "cooldown": [7, 7, 7, 7, 7, 7, 7]
+    },
+    "000301": {
+      "sp": [4, 4, 4, 3, 3, 3, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "000303": {
+      "sp": [6, 6, 6, 5, 5, 5, 4],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "000304": {
+      "sp": [4, 4, 4, 3, 3, 3, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "000306": {
+      "sp": [3, 3, 3, 2, 2, 2, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "000401": {
+      "sp": [3, 3, 3, 2, 2, 2, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "000402": {
+      "sp": [3, 3, 3, 2, 2, 2, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "000403": {
+      "sp": [5, 5, 5, 4, 4, 4, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "000406": {
+      "sp": [5, 5, 5, 4, 4, 4, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "000501": {
+      "sp": [2, 2, 2, 1, 1, 1, 1],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "000502": {
+      "sp": [4, 4, 4, 3, 3, 3, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "000504": {
+      "sp": [5, 5, 5, 4, 4, 4, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "000506": {
+      "sp": [5, 5, 5, 5, 5, 5, 4],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "000601": {
+      "sp": [4, 4, 4, 3, 3, 3, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "000604": {
+      "sp": [2, 2, 2, 1, 1, 1, 1],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "000701": {
+      "sp": [4, 4, 4, 3, 3, 3, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "000706": {
+      "sp": [3, 3, 3, 3, 3, 3, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "000707": {
+      "sp": [5, 4, 4, 4, 4, 4, 3],
+      "cooldown": [11, 11, 11, 11, 11, 11, 11]
+    },
+    "000708": {
+      "sp": [5, 4, 4, 4, 4, 4, 4],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "000801": {
+      "sp": [4, 4, 4, 3, 3, 3, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "000804": {
+      "sp": [5, 5, 5, 4, 4, 4, 4],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "000806": {
+      "sp": [3, 2, 2, 2, 2, 2, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "000807": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "001001": {
+      "sp": [4, 4, 4, 3, 3, 3, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "001002": {
+      "sp": [1, 1, 1, 1, 1, 1, 1],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "001004": {
+      "sp": [4, 4, 4, 3, 3, 3, 3],
+      "cooldown": [9, 9, 9, 9, 9, 9, 5]
+    },
+    "001006": {
+      "sp": [5, 4, 4, 4, 4, 4, 4],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "001101": {
+      "sp": [2, 2, 2, 1, 1, 1, 1],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "001106": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "001107": {
+      "sp": [4, 3, 3, 3, 3, 3, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "001201": {
+      "sp": [6, 6, 6, 5, 5, 5, 4],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "001206": {
+      "sp": [4, 4, 4, 3, 3, 3, 3],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "001207": {
+      "sp": [4, 4, 4, 4, 4, 4, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "060301": {
+      "sp": [3, 3, 3, 2, 2, 2, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "060302": {
+      "sp": [4, 4, 4, 3, 3, 3, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "101601": {
+      "sp": [5, 5, 5, 4, 4, 4, 4],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "060402": {
+      "sp": [5, 5, 5, 4, 4, 4, 4],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "060403": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "060501": {
+      "sp": [5, 5, 5, 4, 4, 4, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "060502": {
+      "sp": [4, 4, 4, 3, 3, 3, 3],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "060601": {
+      "sp": [4, 4, 4, 3, 3, 3, 1],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "060602": {
+      "sp": [4, 4, 4, 3, 3, 3, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "060701": {
+      "sp": [4, 4, 4, 3, 3, 3, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "060702": {
+      "sp": [5, 5, 5, 4, 4, 4, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "060706": {
+      "sp": [5, 4, 4, 4, 4, 4, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "060801": {
+      "sp": [5, 5, 5, 4, 4, 4, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "060802": {
+      "sp": [3, 3, 3, 2, 2, 2, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 1]
+    },
+    "060804": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "061001": {
+      "sp": [2, 2, 2, 1, 1, 1, 1],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "061002": {
+      "sp": [3, 3, 3, 2, 2, 2, 1],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "061003": {
+      "sp": [5, 4, 4, 4, 4, 4, 3],
+      "cooldown": [7, 7, 7, 7, 7, 7, 7]
+    },
+    "061101": {
+      "sp": [3, 3, 3, 2, 2, 2, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "061102": {
+      "sp": [5, 5, 5, 4, 4, 4, 3],
+      "cooldown": [3, 3, 3, 3, 3, 3, 5]
+    },
+    "061103": {
+      "sp": [6, 5, 5, 5, 5, 5, 4],
+      "cooldown": [15, 15, 15, 15, 15, 15, 13]
+    },
+    "101101": {
+      "sp": [3, 3, 3, 2, 2, 2, 1],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "101102": {
+      "sp": [2, 2, 2, 1, 1, 1, 1],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "101103": {
+      "sp": [3, 3, 3, 3, 3, 3, 2],
+      "cooldown": [7, 7, 7, 7, 7, 7, 5]
+    },
+    "066401": {
+      "sp": [3, 3, 3, 2, 2, 2, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "066402": {
+      "sp": [5, 5, 5, 4, 4, 4, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "066403": {
+      "sp": [6, 6, 6, 5, 5, 5, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "066902": {
+      "sp": [4, 4, 4, 3, 3, 3, 3],
+      "cooldown": [7, 7, 7, 7, 7, 7, 5]
+    },
+    "066906": {
+      "sp": [3, 2, 2, 2, 2, 2, 2],
+      "cooldown": [3, 3, 3, 3, 3, 3, 1]
+    },
+    "066907": {
+      "sp": [5, 4, 4, 4, 4, 4, 3],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "067002": {
+      "sp": [5, 5, 5, 4, 4, 4, 3],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "067003": {
+      "sp": [5, 5, 5, 5, 5, 5, 4],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "067004": {
+      "sp": [3, 2, 2, 2, 2, 2, 2],
+      "cooldown": [7, 7, 7, 7, 7, 7, 7]
+    },
+    "002401": {
+      "sp": [3, 3, 3, 2, 2, 2, 2],
+      "cooldown": [9, 9, 9, 9, 9, 9, 7]
+    },
+    "002403": {
+      "sp": [5, 5, 5, 5, 5, 5, 3],
+      "cooldown": [15, 15, 15, 15, 15, 15, 15]
+    },
+    "002406": {
+      "sp": [2, 1, 1, 1, 1, 1, 1],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "061402": {
+      "sp": [2, 2, 2, 1, 1, 1, 0],
+      "cooldown": [1, 1, 1, 1, 1, 1, 1]
+    },
+    "061404": {
+      "sp": [4, 3, 3, 3, 3, 3, 2],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "065102": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "065103": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "061302": {
+      "sp": [5, 4, 4, 4, 4, 4, 3],
+      "cooldown": [7, 7, 7, 7, 7, 7, 7]
+    },
+    "061305": {
+      "sp": [5, 4, 4, 4, 4, 4, 4],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "061306": {
+      "sp": [7, 6, 6, 6, 6, 6, 5],
+      "cooldown": [9, 9, 9, 9, 9, 9, 9]
+    },
+    "065802": {
+      "sp": [5, 5, 5, 5, 5, 5, 4],
+      "cooldown": [1, 1, 1, 1, 1, 1, 1]
+    },
+    "067101": {
+      "sp": [4, 4, 4, 4, 4, 4, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "067102": {
+      "sp": [6, 6, 6, 6, 6, 6, 5],
+      "cooldown": [7, 7, 5, 5, 5, 5, 5]
+    },
+    "067103": {
+      "sp": [6, 5, 5, 5, 5, 5, 5],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "067104": {
+      "sp": [5, 4, 4, 4, 4, 4, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "066801": {
+      "sp": [3, 2, 2, 2, 2, 2, 2],
+      "cooldown": [7, 7, 7, 7, 7, 7, 5]
+    },
+    "066802": {
+      "sp": [3, 2, 2, 2, 2, 2, 2],
+      "cooldown": [1, 1, 1, 1, 1, 1, 1]
+    },
+    "066803": {
+      "sp": [7, 6, 6, 6, 6, 6, 6],
+      "cooldown": [7, 7, 7, 7, 7, 7, 7]
+    },
+    "003201": {
+      "sp": [5, 5, 5, 5, 5, 5, 5],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "003202": {
+      "sp": [5, 4, 4, 4, 4, 4, 4],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "003203": {
+      "sp": [7, 6, 6, 6, 6, 6, 6],
+      "cooldown": [9, 9, 9, 9, 9, 9, 9]
+    },
+    "020101": {
+      "sp": [7, 6, 6, 6, 6, 6, 6],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "020102": {
+      "sp": [2, 1, 1, 1, 1, 1, 1],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "020001": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "020002": {
+      "sp": [6, 5, 5, 5, 5, 5, 4],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "067201": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "067202": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "067203": {
+      "sp": [5, 4, 4, 4, 4, 4, 3],
+      "cooldown": [7, 7, 7, 7, 7, 7, 7]
+    },
+    "003301": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "003302": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "003303": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [7, 7, 7, 7, 7, 7, 5]
+    },
+    "003501": {
+      "sp": [6, 5, 5, 5, 5, 5, 5],
+      "cooldown": [3, 3, 3, 3, 1, 1, 1]
+    },
+    "067301": {
+      "sp": [5, 4, 4, 4, 4, 4, 4],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "067302": {
+      "sp": [5, 4, 4, 4, 4, 4, 4],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "067303": {
+      "sp": [5, 4, 4, 4, 4, 4, 4],
+      "cooldown": [3, 3, 3, 3, 3, 3, 1]
+    },
+    "003401": {
+      "sp": [6, 6, 6, 6, 6, 6, 5],
+      "cooldown": [3, 3, 3, 3, 3, 3, 1]
+    },
+    "003402": {
+      "sp": [3, 3, 3, 3, 3, 3, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "003403": {
+      "sp": [3, 2, 2, 2, 2, 2, 1],
+      "cooldown": [1, 1, 1, 1, 1, 1, 1]
+    },
+    "067401": {
+      "sp": [5, 4, 4, 4, 4, 4, 4],
+      "cooldown": [1, 1, 1, 1, 1, 1, 1]
+    },
+    "067402": {
+      "sp": [3, 2, 2, 2, 2, 2, 2],
+      "cooldown": [7, 7, 7, 7, 7, 7, 3]
+    },
+    "067403": {
+      "sp": [4, 3, 3, 3, 3, 3, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "020201": {
+      "sp": [7, 7, 7, 7, 7, 7, 6],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "020301": {
+      "sp": [5, 4, 4, 4, 4, 4, 4],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "020501": {
+      "sp": [5, 4, 4, 4, 4, 4, 3],
+      "cooldown": [3, 3, 3, 3, 1, 1, 1]
+    },
+    "020401": {
+      "sp": [5, 4, 4, 4, 4, 4, 3],
+      "cooldown": [1, 1, 1, 1, 1, 1, 1]
+    },
+    "067502": {
+      "sp": [6, 5, 5, 5, 5, 5, 4],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "067503": {
+      "sp": [5, 4, 4, 4, 4, 4, 4],
+      "cooldown": [5, 5, 5, 5, 5, 5, 3]
+    },
+    "067504": {
+      "sp": [6, 5, 5, 5, 5, 5, 5],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "003801": {
+      "sp": [3, 2, 2, 2, 2, 2, 1],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "003802": {
+      "sp": [3, 2, 2, 2, 2, 2, 2],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "003803": {
+      "sp": [2, 1, 1, 1, 1, 1, 1],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "003701": {
+      "sp": [4, 4, 4, 4, 4, 4, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "003702": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "003703": {
+      "sp": [5, 4, 4, 4, 4, 4, 4],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "067601": {
+      "sp": [5, 4, 4, 4, 4, 4, 3],
+      "cooldown": [3, 3, 3, 3, 1, 1, 1]
+    },
+    "067603": {
+      "sp": [5, 4, 4, 4, 4, 4, 4],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "067604": {
+      "sp": [5, 4, 4, 4, 4, 4, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "020601": {
+      "sp": [5, 4, 4, 4, 4, 4, 4],
+      "cooldown": [1, 1, 1, 1, 1, 1, 1]
+    },
+    "020701": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [1, 1, 1, 1, 1, 1, 1]
+    },
+    "020801": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [1, 1, 1, 1, 1, 1, 1]
+    },
+    "020901": {
+      "sp": [6, 5, 5, 3, 5, 5, 5],
+      "cooldown": [3, 3, 3, 5, 3, 3, 3]
+    },
+    "003601": {
+      "sp": [3, 2, 2, 2, 2, 2, 2],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "003602": {
+      "sp": [2, 1, 1, 1, 1, 1, 1],
+      "cooldown": [9, 9, 9, 9, 9, 9, 9]
+    },
+    "003603": {
+      "sp": [2, 1, 1, 1, 1, 1, 1],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "003604": {
+      "sp": [6, 5, 5, 5, 5, 5, 4],
+      "cooldown": [15, 15, 15, 15, 15, 15, 13]
+    },
+    "004101": {
+      "sp": [6, 5, 5, 5, 5, 5, 4],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "004102": {
+      "sp": [4, 4, 4, 4, 4, 4, 4],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "004001": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "004002": {
+      "sp": [7, 6, 6, 6, 6, 6, 6],
+      "cooldown": [17, 17, 17, 17, 17, 17, 15]
+    },
+    "003901": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "003902": {
+      "sp": [5, 4, 4, 4, 4, 4, 4],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "067701": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "067702": {
+      "sp": [2, 1, 1, 1, 1, 1, 1],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "004201": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "004202": {
+      "sp": [5, 4, 4, 4, 4, 4, 4],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "067801": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [7, 7, 7, 7, 7, 7, 7]
+    },
+    "067803": {
+      "sp": [3, 2, 2, 2, 2, 2, 2],
+      "cooldown": [7, 7, 7, 7, 7, 7, 7]
+    },
+    "021001": {
+      "sp": [6, 5, 5, 5, 5, 5, 4],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "004301": {
+      "sp": [4, 3, 3, 3, 3, 3, 3],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "004302": {
+      "sp": [6, 5, 5, 5, 5, 5, 5],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "067901": {
+      "sp": [5, 4, 4, 4, 4, 4, 4],
+      "cooldown": [9, 9, 9, 9, 9, 9, 9]
+    },
+    "067902": {
+      "sp": [5, 4, 4, 4, 4, 4, 4],
+      "cooldown": [5, 5, 5, 5, 5, 5, 5]
+    },
+    "021101": {
+      "sp": [5, 4, 4, 4, 4, 4, 4],
+      "cooldown": [9, 9, 7, 7, 7, 7, 7]
+    },
+    "021201": {
+      "sp": [6, 5, 5, 5, 5, 5, 5],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    },
+    "021301": {
+      "sp": [5, 4, 4, 4, 4, 4, 3],
+      "cooldown": [1, 1, 1, 1, 1, 1, 1]
+    },
+    "068001": {
+      "sp": [5, 5, 5, 5, 5, 5, 5],
+      "cooldown": [3, 3, 3, 3, 3, 3, 3]
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { brownDust2 as pack } from '@teamdex/game-brown-dust-2';
 import { useState, type Dispatch } from 'react';
 import type { SavedTeam } from '../save.ts';
 import type { Action } from '../state.ts';
@@ -5,24 +6,21 @@ import type { Action } from '../state.ts';
 interface Props {
   readonly teams: readonly SavedTeam[];
   readonly team: SavedTeam;
+  readonly canUndo: boolean;
   readonly dispatch: Dispatch<Action>;
 }
 
 /** Which team is open, and what can be done with it. */
-export function TeamBar({ teams, team, dispatch }: Props) {
+export function TeamBar({ teams, team, canUndo, dispatch }: Props) {
   const [name, setName] = useState<string | null>(null);
-
   if (name !== null) {
-    const finish = (keep: boolean) => {
-      if (keep) dispatch({ type: 'rename-team', name });
-      setName(null);
-    };
     return (
       <form
         className="team-bar"
         onSubmit={(e) => {
           e.preventDefault();
-          finish(true);
+          dispatch({ type: 'rename-team', name });
+          setName(null);
         }}
       >
         <input
@@ -35,14 +33,10 @@ export function TeamBar({ teams, team, dispatch }: Props) {
             setName(e.target.value);
           }}
           onKeyDown={(e) => {
-            if (e.key !== 'Escape') return;
-            e.stopPropagation();
-            finish(false);
+            if (e.key === 'Escape') setName(null);
           }}
         />
-        <button type="submit" className="btn">
-          Save name
-        </button>
+        <button type="submit">Save name</button>
       </form>
     );
   }
@@ -62,18 +56,21 @@ export function TeamBar({ teams, team, dispatch }: Props) {
           </option>
         ))}
       </select>
-      <button
-        type="button"
-        className="btn"
-        onClick={() => {
-          setName(team.name);
+      <select
+        aria-label="Content"
+        value={team.modeId}
+        onChange={(e) => {
+          dispatch({ type: 'mode', modeId: e.target.value });
         }}
       >
-        Rename
-      </button>
+        {pack.modes.map((m) => (
+          <option key={m.id} value={m.id}>
+            {m.name} ({m.teamSize} units)
+          </option>
+        ))}
+      </select>
       <button
         type="button"
-        className="btn"
         onClick={() => {
           dispatch({ type: 'new-team', id: crypto.randomUUID() });
         }}
@@ -82,12 +79,28 @@ export function TeamBar({ teams, team, dispatch }: Props) {
       </button>
       <button
         type="button"
-        className="btn"
+        onClick={() => {
+          setName(team.name);
+        }}
+      >
+        Rename
+      </button>
+      <button
+        type="button"
         onClick={() => {
           dispatch({ type: 'delete-team' });
         }}
       >
         Delete
+      </button>
+      <button
+        type="button"
+        disabled={!canUndo}
+        onClick={() => {
+          dispatch({ type: 'undo' });
+        }}
+      >
+        Undo
       </button>
     </div>
   );

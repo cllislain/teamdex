@@ -29,16 +29,21 @@ in `packages/core`, which validates the pack with zod, so a malformed pack fails
   group on one team.
 - **Checks:** game-specific conditions return issues with a severity, so the core never knows game rules.
 
-## Roster and looks
+## Brown Dust 2 data
 
-`data/<game>/costumes.json` lists who exists. `loadRoster` checks it and gives every unit a stable id. Looks need no art:
+- `costumes.json`: who exists, with the game's own id for every costume. `loadRoster` checks it.
+- `attributes.json`: element, damage type and role per character; SP and cooldown per costume level (+0 to +5, then full
+  potential); and the picture number of their exclusive gear. Damage type is missing for most 3 and 4 star characters.
+- `kits.json`: what a skill does and which buffs it gives, typed in by hand. Only a few costumes so far.
 
-- `identity(character)` turns a character's name into a colour and a 7x7 emblem, the same on all their costumes.
-- `assignObjects` picks the object that stands for a costume from the words in its name, using the pack's rules
-  (`games/brown-dust-2/src/objects.ts`). When nothing fits, or the character already uses that object, the costume shows
-  its initials.
+Pictures come in four sets (`games/brown-dust-2/src/pictures.ts`): portraits, outfits, gear and elements, found by the id in
+their file name.
 
-A new release needs one line in the data file and nothing else.
+## The pages
+
+`apps/web/src/pages`: Characters (the first page), one character, Costumes, Gear and Teams. Filters live in the address, so
+Back and bookmarks keep them. The save file holds owned costumes with their level, notes, gear per character and teams;
+`save.ts` also reads the older kind.
 
 ## The local server
 
@@ -47,12 +52,12 @@ A new release needs one line in the data file and nothing else.
 - It listens on 127.0.0.1 and refuses any other host name, so neither the network nor another website can reach it.
 - Every answer carries a strict Content Security Policy: only its own files run.
 - A save must come from the page itself, is checked against `apps/web/src/save.ts`, and is written in one step.
-- The portrait folder is read again on every page load. A portrait the data file does not know becomes a stand-in unit
+- The picture folders are read again on every page load. A portrait the data file does not know becomes a stand-in unit
   (`unitForNewPortrait` in the pack), so a `git pull` in the picture folder is enough to use a new costume.
 
 `npm run build` bundles the server into one file, so running teamdex needs Node and nothing else.
 
 ## Not built yet
 
-The roster and wiki pages and the scraper. The scraper stays off until the Brown Dust 2 wiki's admins have been asked,
+Skill texts for most costumes, and the scraper that would fill them in. It stays off until the Brown Dust 2 wiki's admins have been asked,
 because its robots.txt disallows the API path.

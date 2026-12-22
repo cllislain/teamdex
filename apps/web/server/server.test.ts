@@ -4,6 +4,7 @@ import { request, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { PICTURE_SETS } from '@teamdex/game-brown-dust-2';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { emptySave, startSchema } from '../src/save.ts';
 import { createTeamdexServer } from './server.ts';
@@ -12,17 +13,19 @@ let dir: string;
 let server: Server;
 let port: number;
 let saveFile: string;
+let portraits: string;
 
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'teamdex-'));
   saveFile = join(dir, 'save.json');
   await mkdir(join(dir, 'client', 'assets'), { recursive: true });
-  await mkdir(join(dir, 'portraits'));
+  portraits = join(dir, 'files', PICTURE_SETS.portrait.folder);
+  await mkdir(portraits, { recursive: true });
   await writeFile(join(dir, 'client', 'index.html'), '<title>teamdex</title>');
   await writeFile(join(dir, 'client', 'assets', 'app-1.js'), 'run()');
-  await writeFile(join(dir, 'portraits', 'illust_inven_char000101_1.png'), 'picture');
-  await writeFile(join(dir, 'portraits', 'illust_inven_char000296_174.png'), 'skin');
-  server = createTeamdexServer({ client: join(dir, 'client'), portraits: join(dir, 'portraits'), saveFile });
+  await writeFile(join(portraits, 'illust_inven_char000101_1.png'), 'picture');
+  await writeFile(join(portraits, 'illust_inven_char000296_174.png'), 'skin');
+  server = createTeamdexServer({ client: join(dir, 'client'), pictures: join(dir, 'files'), saveFile });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   port = (server.address() as AddressInfo).port;
@@ -67,20 +70,24 @@ describe('the local server', () => {
     expect(await ask('/assets/app-1.js')).toMatchObject({ status: 200, body: 'run()' });
   });
 
+  it.each(['/characters', '/characters/tyr', '/costumes', '/gear', '/teams'])('opens the page at %s', async (path) => {
+    expect((await ask(path)).body).toBe('<title>teamdex</title>');
+  });
+
   it('serves portraits, and finds new ones on the next page load', async () => {
     const start = startSchema.parse(JSON.parse((await ask('/api/start')).body));
-    expect(start).toEqual({ save: null, portraits: ['000101'] });
-    expect(await ask('/portraits/000101.png')).toMatchObject({ status: 200, body: 'picture' });
-    expect((await ask('/portraits/000296.png')).status).toBe(404);
+    expect(start).toEqual({ save: null, pictures: { portrait: ['000101'], outfit: [], gear: [], element: [] } });
+    expect(await ask('/pictures/portrait/000101.png')).toMatchObject({ status: 200, body: 'picture' });
+    expect((await ask('/pictures/portrait/000296.png')).status).toBe(404);
 
-    await writeFile(join(dir, 'portraits', 'illust_inven_char000102_2.png'), 'new');
+    await writeFile(join(portraits, 'illust_inven_char000102_2.png'), 'new');
     await ask('/api/start');
-    expect(await ask('/portraits/000102.png')).toMatchObject({ status: 200, body: 'new' });
+    expect(await ask('/pictures/portrait/000102.png')).toMatchObject({ status: 200, body: 'new' });
   });
 
   it('works without a portrait folder', async () => {
-    await rm(join(dir, 'portraits'), { recursive: true });
-    expect(startSchema.parse(JSON.parse((await ask('/api/start')).body)).portraits).toEqual([]);
+    await rm(portraits, { recursive: true });
+    expect(startSchema.parse(JSON.parse((await ask('/api/start')).body)).pictures.portrait).toEqual([]);
   });
 
   it.each([
@@ -88,7 +95,9 @@ describe('the local server', () => {
     '/assets/../../save.json',
     '/assets/..%2f..%2fsave.json',
     '/save.json',
-    '/portraits/x.png',
+    '/pictures/portrait/x.png',
+    '/pictures/other/000101.png',
+    '/characters/../save.json',
   ])('gives nothing away for %s', async (path) => {
     await put(JSON.stringify(emptySave()));
     expect((await ask(path)).status).toBe(404);
@@ -108,7 +117,7 @@ describe('the local server', () => {
   });
 
   it('keeps the last of many quick saves', async () => {
-    const saves = Array.from({ length: 12 }, (_, i) => ({ ...emptySave(), owned: [`unit-${i}`] }));
+    const saves = Array.from({ length: 12 }, (_, i) => ({ ...emptySave(), owned: { [`unit-${i}`]: 0 } }));
     for (const save of saves.slice(0, -1)) void put(JSON.stringify(save));
     await new Promise((resolve) => setTimeout(resolve, 30));
     await put(JSON.stringify(saves.at(-1)));
@@ -130,5 +139,36 @@ describe('the local server', () => {
     expect((await ask('/api/start')).status).toBe(500);
     expect((await put(JSON.stringify(emptySave()))).status).toBe(500);
     expect(await readFile(saveFile, 'utf8')).toBe('{ broken');
+  });
+});
+
+describe('an older save file', () => {
+  it('is read as the new kind, and kept as it was until something changes', async () => {
+    const team = {
+      id: 'a',
+      name: 'A',
+      slots: [{ unitId: 'tyr-starlight-guardian', row: 0, col: 0 }],
+      held: [],
+    };
+    const old = {
+      version: 1,
+      theme: 'dark',
+      owned: ['tyr-starlight-guardian', 'rou-stray-cat'],
+      teams: [team],
+      currentId: 'a',
+    };
+    await writeFile(saveFile, JSON.stringify(old));
+    const { save } = startSchema.parse(JSON.parse((await ask('/api/start')).body));
+    expect(save).toEqual({
+      ...emptySave(),
+      theme: 'dark',
+      // Tyr's level is the one her hand-checked numbers were for.
+      owned: { 'tyr-starlight-guardian': 1, 'rou-stray-cat': 0 },
+      teams: [{ ...team, modeId: 'standard' }],
+      currentId: 'a',
+    });
+    expect(JSON.parse(await readFile(saveFile, 'utf8'))).toEqual(old);
+    await put(JSON.stringify(save));
+    expect(JSON.parse(await readFile(`${saveFile}.bak`, 'utf8'))).toEqual(old);
   });
 });

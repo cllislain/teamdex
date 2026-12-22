@@ -11,3 +11,7 @@ wherever the data appears. Adaptations of this data must be shared under the sam
 ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
 
 Game names, characters and art belong to their publishers and are not licensed here.
+
+`brown-dust-2/attributes.json` is not CC BY-SA: its numbers are facts collected by GameKee's fan wiki
+(https://www.gamekee.com/zsca2/), whose texts belong to GameKee and their authors. Keep that credit, and ask them before
+publishing the file.

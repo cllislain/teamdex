@@ -2,7 +2,7 @@
 
 teamdex is a personal wiki and team builder for team-based games, starting with Brown Dust 2.
 Game data is scraped from community wikis into reviewed files in `data/`; each game is a game pack in `games/`.
-It runs only on the owner's PC (decided 2026-12-22): React 19 and three.js built with Vite, a small Node server on
+It runs on the owner's PC; an online version only for him comes later (2026-12-23): React 19 built with Vite, a small Node server on
 127.0.0.1, and one JSON save file beside the repo. No hosting, database or sign-in.
 Start here: docs/HOW_IT_WORKS.md. Continuing work: docs/HANDOFF.md.
 
@@ -11,7 +11,7 @@ Start here: docs/HOW_IT_WORKS.md. Continuing work: docs/HANDOFF.md.
 - `npm run setup` — once per PC. `npm run dev` — live reload on http://localhost:5179, with its own save file.
 - `npm run check` — types, lint, format and all tests. Must pass before every commit.
 - `npm run format` — fix formatting.
-- `apps/web/checks` — plays through the screen in a browser; run after every change to it (docs/HANDOFF.md).
+- `npm run check:site` — uses the running app in a real Chrome; run after every change to a page (docs/HANDOFF.md).
 - `npm run build`, then `npm start` — the app on http://localhost:5178.
 
 ## How to work with the owner
@@ -39,6 +39,8 @@ Start here: docs/HOW_IT_WORKS.md. Continuing work: docs/HANDOFF.md.
 
 ## Product rules
 
+- Plain and dense, like a game database: real pictures, tables, filters. No landing page, slogans, big headlines, 3D props or
+  decoration. The owner rejected all of those as looking AI-made (2026-12-23).
 - Mobile first (390), then tablet (768–1194), then desktop (1440). Check all three.
 - Every element follows the theme tokens; exceptions need `/* theme-ok: why */`; a test enforces it.
 - Check every UI change in every theme, light and dark. Text 4.5:1 contrast, hover included.

@@ -6,5 +6,3 @@ export { buffCoverage } from './coverage.ts';
 export type { CategoryCoverage, Coverage } from './coverage.ts';
 export { loadRoster, slugify } from './roster.ts';
 export type { RosterSource, RosterUnit } from './roster.ts';
-export { assignObjects, identity } from './looks.ts';
-export type { Identity, ObjectRule } from './looks.ts';

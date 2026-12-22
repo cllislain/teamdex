@@ -1,5 +1,5 @@
 import { copyFile, readFile, rename, writeFile } from 'node:fs/promises';
-import { saveSchema, type Save } from '../src/save.ts';
+import { anySaveSchema, type Save } from '../src/save.ts';
 
 const isMissing = (error: unknown): boolean => error instanceof Error && 'code' in error && error.code === 'ENOENT';
 
@@ -12,7 +12,7 @@ export async function readSave(path: string): Promise<Save | null> {
     if (isMissing(error)) return null;
     throw error;
   }
-  return saveSchema.parse(JSON.parse(text));
+  return anySaveSchema.parse(JSON.parse(text));
 }
 
 /**

@@ -1,11 +1,11 @@
 import { brownDust2 } from '@teamdex/game-brown-dust-2';
 import { describe, expect, it } from 'vitest';
-import { emptySave, saveSchema, type Save } from './save.ts';
+import { emptySave, saveSchema, type GearPiece, type Save } from './save.ts';
 import { createReducer, currentTeam, initialState, type Action, type State } from './state.ts';
 import { turnOne } from './team-rules.ts';
-import { buildUnits } from './units.ts';
+import { buildUnits, spOf } from './units.ts';
 
-const units = new Map(buildUnits([]).map((u) => [u.id, u]));
+const units = new Map(buildUnits({ portrait: [], outfit: [], gear: [], element: [] }).map((u) => [u.id, u]));
 const reduce = createReducer(brownDust2, units);
 const LIBERTA = 'liberta-dark-saintess';
 const ROU = 'rou-red-riding-hood';
@@ -21,6 +21,7 @@ const nuke: Save = {
     {
       id: 'nuke',
       name: 'Physical nuke',
+      modeId: 'standard',
       slots: [
         { unitId: LIBERTA, row: 2, col: 1 },
         { unitId: ROU, row: 2, col: 2 },
@@ -120,16 +121,26 @@ describe('order, holding and undo', () => {
 });
 
 describe('turn 1', () => {
-  const check = (s: State) => turnOne(brownDust2, units, team(s));
+  const at = (owned: Save['owned']) => (s: State) =>
+    turnOne(brownDust2, units, team(s), (id) => {
+      const unit = units.get(id);
+      return unit ? spOf(unit, owned) : null;
+    });
+  const mine = { [LIBERTA]: 1, [ROU]: 1, [TERESSE]: 1, [BLADE]: 0, [TYR]: 1 };
 
   it('finds a shortage and who to hold back', () => {
-    expect(check(run([]))).toMatchObject({ spent: 18, start: 15, short: 3, holdBack: { id: TYR } });
-    expect(check(run([{ type: 'hold', unitId: TYR }]))).toMatchObject({ spent: 13, short: 0, holdBack: null });
+    expect(at(mine)(run([]))).toMatchObject({ spent: 19, start: 15, short: 4, holdBack: { id: TYR } });
+    expect(at(mine)(run([{ type: 'hold', unitId: TYR }]))).toMatchObject({ spent: 14, short: 0, holdBack: null });
+  });
+
+  it('counts the cost at the level the owner has', () => {
+    expect(at({})(run([])).spent).toBe(3 + 4 + 4 + 5 + 6);
   });
 
   it('names the units whose cost is not known instead of counting them as free', () => {
-    const s = run([{ type: 'take-off', unitId: ROU }, placeAt(CAT, 2, 2)]);
-    expect(check(s).unknown.map((u) => u.id)).toEqual([CAT]);
+    const santa = 'valze-dominant-santa';
+    const s = run([{ type: 'take-off', unitId: ROU }, placeAt(santa, 2, 2)]);
+    expect(at(mine)(s).unknown.map((u) => u.id)).toEqual([santa]);
   });
 });
 
@@ -159,7 +170,7 @@ describe('several teams', () => {
   });
 });
 
-describe('picking up, owning and theme', () => {
+describe('picking up, owning, notes, gear and theme', () => {
   it('puts a unit back down when it is picked up twice', () => {
     expect(run([{ type: 'pick-up', unitId: TYR }]).carry).toBe(TYR);
     expect(
@@ -170,14 +181,45 @@ describe('picking up, owning and theme', () => {
     ).toBeNull();
   });
 
-  it('marks a unit as owned and back, and remembers the theme', () => {
-    expect(run([{ type: 'own', unitId: CAT }]).save.owned).toEqual([CAT]);
-    expect(
-      run([
-        { type: 'own', unitId: CAT },
-        { type: 'own', unitId: CAT },
-      ]).save.owned,
-    ).toEqual([]);
+  it('remembers a level, and forgets the costume again', () => {
+    expect(run([{ type: 'own', unitId: CAT, level: 5 }]).save.owned).toEqual({ [CAT]: 5 });
+    const gone = run([
+      { type: 'own', unitId: CAT, level: 5 },
+      { type: 'own', unitId: CAT, level: null },
+    ]);
+    expect(gone.save.owned).toEqual({});
+  });
+
+  it('keeps notes, and drops empty ones', () => {
+    expect(run([{ type: 'note', unitId: CAT, text: 'Main' }]).save.notes).toEqual({ [CAT]: 'Main' });
+    expect(run([{ type: 'note', unitId: CAT, text: '  ' }]).save.notes).toEqual({});
+  });
+
+  it('keeps gear per slot, and drops a character who wears nothing', () => {
+    const piece: GearPiece = { grade: 'UR', level: 9, main: 'ATK', subs: [{ stat: 'ATK%', rank: 'S' }, null, null] };
+    const on = run([{ type: 'gear', slug: 'tyr', slot: 1, piece }]);
+    expect(on.save.gear).toEqual({ tyr: [null, piece, null, null, null] });
+    expect(run([{ type: 'gear', slug: 'tyr', slot: 1, piece: null }], on).save.gear).toEqual({});
+  });
+
+  it('remembers the theme', () => {
     expect(run([{ type: 'theme', theme: 'dark' }]).save.theme).toBe('dark');
+  });
+});
+
+describe('Guild Raid', () => {
+  const raid = run([{ type: 'mode', modeId: 'guild-raid' }]);
+
+  it('has room for seven on a bigger board', () => {
+    const s = run([placeAt(DARIAN, 4, 4), placeAt('diana-anti-dystopia', 3, 0)], raid);
+    expect(team(s).slots).toHaveLength(7);
+    expect(run([placeAt('helena-top-idol', 0, 0)], s).note?.text).toMatch(/team is full/);
+  });
+
+  it('takes off whoever no longer fits when going back, and Undo returns them', () => {
+    const far = run([placeAt(DARIAN, 4, 4), { type: 'hold', unitId: DARIAN }], raid);
+    const back = run([{ type: 'mode', modeId: 'standard' }], far);
+    expect(order(back)).not.toContain(DARIAN);
+    expect(order(run([{ type: 'undo' }], back))).toContain(DARIAN);
   });
 });

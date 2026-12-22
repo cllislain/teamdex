@@ -1,18 +1,16 @@
 import { brownDust2 as pack } from '@teamdex/game-brown-dust-2';
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react';
-import { flushSync } from 'react-dom';
 import { sendSave } from './api.ts';
-import { Board, type BoardEvents } from './board/board.ts';
-import type { View } from './board/stage.ts';
-import type { Save } from './save.ts';
+import { CharacterPage } from './pages/CharacterPage.tsx';
+import { Characters } from './pages/Characters.tsx';
+import { Costumes } from './pages/Costumes.tsx';
+import { Gear } from './pages/Gear.tsx';
+import { Teams } from './pages/Teams.tsx';
+import { Link, useAddress } from './router.tsx';
+import type { Save, Start } from './save.ts';
 import { Saver, type SaveStatus } from './saver.ts';
-import { createReducer, currentTeam, initialState } from './state.ts';
-import { place } from './team-rules.ts';
-import { BoardArea } from './ui/BoardArea.tsx';
-import { Panel } from './ui/Panel.tsx';
-import { TeamBar } from './ui/TeamBar.tsx';
-import { Tray } from './ui/Tray.tsx';
-import type { AppUnit } from './units.ts';
+import { createReducer, initialState } from './state.ts';
+import { buildCharacters, type Unit } from './units.ts';
 
 const darkSystem = matchMedia('(prefers-color-scheme: dark)');
 const watchSystem = (changed: () => void) => {
@@ -22,6 +20,13 @@ const watchSystem = (changed: () => void) => {
   };
 };
 
+const PAGES = [
+  ['characters', 'Characters'],
+  ['costumes', 'Costumes'],
+  ['gear', 'Gear'],
+  ['teams', 'Teams'],
+] as const;
+
 const STATUS: Readonly<Record<SaveStatus, string>> = {
   saved: 'Saved',
   saving: 'Saving',
@@ -30,28 +35,30 @@ const STATUS: Readonly<Record<SaveStatus, string>> = {
 
 interface Props {
   readonly save: Save;
-  readonly units: readonly AppUnit[];
+  readonly units: readonly Unit[];
+  readonly pictures: Start['pictures'];
   /** Units in the save that no longer exist. */
   readonly lost: readonly string[];
 }
 
-export function App({ save, units, lost }: Props) {
+export function App({ save, units, pictures, lost }: Props) {
   const byId = useMemo(() => new Map(units.map((u) => [u.id, u])), [units]);
+  const characters = useMemo(() => buildCharacters(units, pictures), [units, pictures]);
   const reducer = useMemo(() => createReducer(pack, byId), [byId]);
   const [state, dispatch] = useReducer(reducer, null, () => ({
     ...initialState(save),
     note: lost.length > 0 ? { text: `Left out, because nobody knows them any more: ${lost.join(', ')}.` } : null,
   }));
-  const [board] = useState(() => Board.create());
-  const [view, setView] = useState<View>('desk');
-  const [dragging, setDragging] = useState<string | null>(null);
   const [status, setStatus] = useState<SaveStatus>('saved');
   const [saver] = useState(() => new Saver(sendSave, setStatus));
   const firstSave = useRef(state.save);
+  const { path } = useAddress();
+  const [page = 'characters', slug] = path.split('/').filter(Boolean);
+  const character = page === 'characters' && slug !== undefined ? characters.find((c) => c.slug === slug) : undefined;
 
   const systemDark = useSyncExternalStore(watchSystem, () => darkSystem.matches);
   const theme = state.save.theme ?? (systemDark ? 'dark' : 'light');
-  const team = currentTeam(state.save);
+  const other = theme === 'dark' ? 'light' : 'dark';
 
   useEffect(() => {
     if (state.save !== firstSave.current) saver.change(state.save);
@@ -71,35 +78,16 @@ export function App({ save, units, lost }: Props) {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
-  useLayoutEffect(() => {
-    const events: BoardEvents = {
-      // The board needs the new team before it sends the dropped piece to its place.
-      place: (unitId, tile) => {
-        flushSync(() => {
-          dispatch({ type: 'place', unitId, tile });
-        });
-      },
-      takeOff: (unitId) => {
-        flushSync(() => {
-          dispatch({ type: 'take-off', unitId });
-        });
-      },
-      select: (unitId) => {
-        dispatch({ type: 'select', unitId });
-      },
-      canPlace: (unitId, tile) => place(pack, byId, team, unitId, tile).ok,
-      dragging: (unitId) => {
-        setDragging(unitId);
-        if (unitId !== null) dispatch({ type: 'dismiss' });
-      },
-    };
-    board?.update({ team, units: byId, carry: state.carry, raised: state.raised, view, theme }, events);
-  }, [board, byId, state.carry, state.raised, team, theme, view]);
+  useEffect(() => {
+    const title = character?.name ?? PAGES.find(([id]) => id === page)?.[1];
+    document.title = title === undefined ? 'teamdex' : `${title} - teamdex`;
+  }, [character, page]);
 
   useEffect(() => {
+    if (page !== 'teams') return;
     const keyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !board?.cancelDrag()) dispatch({ type: 'dismiss' });
-      const typing = e.target instanceof HTMLInputElement;
+      if (e.key === 'Escape') dispatch({ type: 'dismiss' });
+      const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key === 'z' && !typing) {
         e.preventDefault();
         dispatch({ type: 'undo' });
@@ -109,23 +97,42 @@ export function App({ save, units, lost }: Props) {
     return () => {
       removeEventListener('keydown', keyDown);
     };
-  }, [board]);
+  }, [page]);
 
-  const other = theme === 'dark' ? 'light' : 'dark';
+  const { owned, gear } = state.save;
+  const open = () => {
+    if (character) {
+      return <CharacterPage key={character.slug} character={character} save={state.save} dispatch={dispatch} />;
+    }
+    if (slug === undefined && page === 'characters') return <Characters characters={characters} owned={owned} />;
+    if (slug === undefined && page === 'costumes') return <Costumes units={units} owned={owned} dispatch={dispatch} />;
+    if (slug === undefined && page === 'gear') return <Gear characters={characters} gear={gear} />;
+    if (slug === undefined && page === 'teams') {
+      return <Teams state={state} units={units} byId={byId} dispatch={dispatch} />;
+    }
+    return (
+      <main>
+        <h1>Not found</h1>
+        <p>
+          There is no page here. <Link to="/characters">See all characters</Link>
+        </p>
+      </main>
+    );
+  };
+
   return (
-    <div className={`app${dragging === null ? '' : ' dragging'}`}>
-      <header className="top">
-        <h1 className="brand">
-          <svg viewBox="0 0 24 26" aria-hidden="true">
-            <path
-              className="body"
-              d="M12 1c5 0 8 3.500 8 8 0 3-1.200 5-2.600 6.500L18 21h4v4H2v-4h4l.6-5.500C5.200 14 4 12 4 9c0-4.500 3-8 8-8z"
-            />
-            <circle className="dot" cx="12" cy="9" r="4" />
-          </svg>
+    <>
+      <header>
+        <Link to="/characters" className="brand">
           teamdex
-        </h1>
-        <span className="game">{pack.name}</span>
+        </Link>
+        <nav aria-label="Pages">
+          {PAGES.map(([id, name]) => (
+            <Link key={id} to={`/${id}`} aria-current={page === id ? 'page' : undefined}>
+              {name}
+            </Link>
+          ))}
+        </nav>
         <span className={status === 'failed' ? 'status bad' : 'status'} role="status">
           {STATUS[status]}
         </span>
@@ -139,58 +146,18 @@ export function App({ save, units, lost }: Props) {
           {other === 'dark' ? 'Dark' : 'Light'}
         </button>
       </header>
-      <main>
-        <section className="stage" aria-label="Team mat">
-          <div className="head">
-            <TeamBar key={team.id} teams={state.save.teams} team={team} dispatch={dispatch} />
-            {board && (
-              <div className="seg" role="group" aria-label="View">
-                {(['desk', 'top'] as const).map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    aria-pressed={view === option}
-                    onClick={() => {
-                      setView(option);
-                    }}
-                  >
-                    {option === 'desk' ? 'Desk' : 'Flat'}
-                  </button>
-                ))}
-              </div>
-            )}
-            <button
-              type="button"
-              className="btn"
-              disabled={state.past.length === 0}
-              onClick={() => {
-                dispatch({ type: 'undo' });
-              }}
-            >
-              Undo
-            </button>
-          </div>
-          <BoardArea
-            board={board}
-            team={team}
-            units={byId}
-            carry={state.carry}
-            dragging={dragging}
-            flat={view === 'top'}
-            note={state.note}
-            dispatch={dispatch}
-          />
-        </section>
-        <Tray
-          board={board}
-          units={units}
-          owned={state.save.owned}
-          team={team}
-          carry={state.carry}
-          dispatch={dispatch}
-        />
-        <Panel state={state} team={team} units={byId} dispatch={dispatch} />
-      </main>
-    </div>
+      {open()}
+      <footer>
+        Unofficial fan project. Brown Dust 2 belongs to NEOWIZ. Costume list and skills from the{' '}
+        <a href="https://browndust2.miraheze.org/" target="_blank" rel="noreferrer">
+          Brown Dust 2 Wiki
+        </a>{' '}
+        (CC BY-SA 4.0). SP, cooldown, damage type and role from{' '}
+        <a href="https://www.gamekee.com/zsca2/" target="_blank" rel="noreferrer">
+          GameKee
+        </a>
+        .
+      </footer>
+    </>
   );
 }

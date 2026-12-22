@@ -37,18 +37,16 @@ describe('theme', () => {
   });
 
   it.each([
-    ['ink', 'ground'],
-    ['ink', 'surface'],
-    ['ink', 'sunk'],
-    ['muted', 'ground'],
-    ['muted', 'surface'],
-    ['muted', 'sunk'],
-    ['bad', 'surface'],
-    ['bad', 'ground'],
-    ['on-accent', 'accent'],
-    ['ground', 'ink'],
-    ['note-action', 'ink'],
-    ['on-mat', 'tag'],
+    ['text', 'page'],
+    ['text', 'panel'],
+    ['muted', 'page'],
+    ['muted', 'panel'],
+    ['muted', 'art'],
+    ['link', 'page'],
+    ['link', 'panel'],
+    ['on-link', 'link'],
+    ['star', 'page'],
+    ['bad', 'page'],
   ])('%s on %s is readable in both themes', (text, back) => {
     for (const theme of [light, dark]) {
       expect(contrast(token(text, theme), token(back, theme))).toBeGreaterThanOrEqual(4.5);
