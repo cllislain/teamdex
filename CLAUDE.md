@@ -1,15 +1,16 @@
 # teamdex — notes for coding agents
 
-teamdex is an open-source (MIT) personal wiki and team builder for team-based games, starting with Brown Dust 2.
+teamdex is a personal wiki and team builder for team-based games, starting with Brown Dust 2.
 Game data is scraped from community wikis into reviewed files in `data/`; each game is a game pack in `games/`.
-Planned stack: Astro with React 19 islands, TypeScript, zod, zustand, CSS Modules; Postgres for player data only;
-Better Auth; Cloudflare Workers for the public instance, Docker Compose for self-hosting.
+It runs only on the owner's PC (decided 2026-12-22): React 19 and three.js built with Vite, a small Node server on
+127.0.0.1, and one JSON save file beside the repo. No hosting, database or sign-in.
 Start here: docs/HOW_IT_WORKS.md. Continuing work: docs/HANDOFF.md.
 
 ## Commands
 
 - `npm run check` — types, lint, format and all tests. Must pass before every commit.
 - `npm run format` — fix formatting.
+- `npm run build`, then `npm start` — the app on http://localhost:5178.
 
 ## How to work with the owner
 
@@ -22,13 +23,12 @@ Start here: docs/HOW_IT_WORKS.md. Continuing work: docs/HANDOFF.md.
 
 1. Never type or commit secrets; the owner adds them. Never create accounts or accept terms for the owner.
 2. Ask before publishing, redeploying, webhooks, downloads, deleting, or submitting forms.
-3. Player data is protected by forced row-level security, not end-to-end encryption (decided). Every API call runs in
-   one transaction with `SET LOCAL ROLE app_user` and `set_config('app.user_id', …, true)`; the app role is never a
-   superuser, table owner or BYPASSRLS role. Player-data reads never go through a query cache.
+3. Player data lives in `teamdex-save.json` beside the repo. Check it with zod on both sides, write it in one step, and
+   never replace a file that cannot be read. The server answers 127.0.0.1 only, checks the Host header, and checks the
+   Origin of every write.
 4. Strict CSP, no outside scripts. No localStorage (lint-enforced; sessionStorage for per-tab conveniences).
 5. Outside data (scraped wiki content, game packs, user Markdown) is untrusted: validate with zod, render as text.
-6. Database: row-level security on every table; every change is a migration with a PGlite test run as a
-   non-superuser role.
+6. If teamdex is ever hosted, stop and plan first: forced row-level security, sign-in, and no game art (rule 9).
 7. Packages: exact versions at least two weeks old, audited, code read. Prefer small own code over big plugins with
    real power.
 8. Game data keeps its source license (CC BY-SA for Brown Dust 2) and always carries attribution.

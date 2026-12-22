@@ -14,3 +14,6 @@ test-results
 Brown-Dust-2-Asset/
 *.tsbuildinfo
 .claude/worktrees/
+
+# Saved teams live beside this repo too
+teamdex-save.json*

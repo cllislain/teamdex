@@ -1,12 +1,11 @@
 # How teamdex works
 
-teamdex has two kinds of data, and the design follows from keeping them apart.
+teamdex runs on one PC, for one person. It has three kinds of data, and the design follows from keeping them apart.
 
-1. **Game data** (units, costumes, skills, buffs) is the same for every player and changes only when a game patches.
-   A scheduled scraper reads the game's community wiki through the MediaWiki API, writes normalized JSON into
-   `data/<game>/`, and opens a pull request. A maintainer reviews the diff; merged data builds into static pages.
-2. **Player data** (roster, teams, notes) is private. It lives in Postgres behind a small API, protected by forced
-   row-level security.
+1. **Game data** (units, costumes, skills, buffs) is in `data/<game>/`, checked by hand and committed.
+2. **Player data** (teams, owned units, theme) is one file, `teamdex-save.json`, beside the repo. The version before the
+   last save is kept as `teamdex-save.json.bak`.
+3. **Game pictures** are read from `Brown-Dust-2-Asset`, also beside the repo. They are never copied or committed.
 
 ## Repository layout
 
@@ -14,7 +13,8 @@ teamdex has two kinds of data, and the design follows from keeping them apart.
 | --------------- | ------------------------------------------------------------------------------- |
 | `packages/core` | The game-agnostic core: the game pack contract, team validation, buff coverage. |
 | `games/<game>`  | One game pack per game: its rules, content modes and buff categories.           |
-| `data/<game>`   | Scraped, reviewed game data (CC BY-SA, see `data/LICENSE.md`). Empty for now.   |
+| `data/<game>`   | Checked game data (CC BY-SA, see `data/LICENSE.md`).                            |
+| `apps/web`      | The app: the page (`src`) and the local server that runs it (`server`).         |
 | `tests/repo`    | Repository-wide checks, such as file names that clash on Mac and Windows.       |
 | `docs`          | This file and the handoff notes.                                                |
 
@@ -40,7 +40,19 @@ in `packages/core`, which validates the pack with zod, so a malformed pack fails
 
 A new release needs one line in the data file and nothing else.
 
+## The local server
+
+`apps/web/server` serves the built page, the portraits and the save file on http://localhost:5178, to this PC only.
+
+- It listens on 127.0.0.1 and refuses any other host name, so neither the network nor another website can reach it.
+- Every answer carries a strict Content Security Policy: only its own files run.
+- A save must come from the page itself, is checked against `apps/web/src/save.ts`, and is written in one step.
+- The portrait folder is read again on every page load. A portrait the data file does not know becomes a stand-in unit
+  (`unitForNewPortrait` in the pack), so a `git pull` in the picture folder is enough to use a new costume.
+
+`npm run build` bundles the server into one file, so running teamdex needs Node and nothing else.
+
 ## Not built yet
 
-The web app (Astro), the scraper, the database and sign-in come in the next milestones. The scraper stays off until
-the Brown Dust 2 wiki's admins have been asked, because its robots.txt disallows the API path.
+The roster and wiki pages and the scraper. The scraper stays off until the Brown Dust 2 wiki's admins have been asked,
+because its robots.txt disallows the API path.

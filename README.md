@@ -3,13 +3,14 @@
 A personal wiki and team builder for team-based games. Game data comes from community wikis through
 **game packs**, so any game can be added without changing the core. Brown Dust 2 is the first pack.
 
-**Status:** early foundations. Nothing is deployed yet.
+**Status:** private, for one person, running on one PC.
 
 ## Develop
 
 ```sh
 npm ci
 npm run check   # types, lint, format and all tests
+npm run build && npm start   # http://localhost:5178
 ```
 
 Requires Node 22 (see `.nvmrc`).

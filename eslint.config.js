@@ -1,16 +1,17 @@
 import js from '@eslint/js';
+import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['node_modules', 'dist', 'coverage', '.claude', '.astro'] },
+  { ignores: ['node_modules', '**/dist', 'coverage', '.claude', '.astro'] },
   { files: ['**/*.js'], extends: [js.configs.recommended], languageOptions: { globals: { ...globals.node } } },
   {
     extends: [js.configs.recommended, ...tseslint.configs.strictTypeChecked, ...tseslint.configs.stylisticTypeChecked],
     files: ['**/*.{ts,tsx}'],
     languageOptions: {
       ecmaVersion: 2023,
-      globals: { ...globals.node },
+      globals: { ...globals.node, ...globals.browser },
       parserOptions: {
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
@@ -45,4 +46,5 @@ export default tseslint.config(
       ],
     },
   },
+  { files: ['apps/**/*.{ts,tsx}'], extends: [reactHooks.configs.flat.recommended] },
 );

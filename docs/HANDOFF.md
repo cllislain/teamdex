@@ -33,9 +33,11 @@ every commit updates this file, small jobs, preview UI before building.
 - 2026-12-22 — Skills, SP and elements for the eight costumes checked so far (`kits.json`), and the rules that read a
   portrait's file name and make a stand-in for one the data does not know yet. 12 tests.
 
+- 2026-12-22 — teamdex runs only on Master's PC: no hosted site, database or sign-in. The local server and the save file
+  (`apps/web/server`), 13 tests.
+
 ## Next
 
-- Build the team builder from the preview.
-- Decide whether the private version runs only on his PC, which would drop the hosted database and sign-in.
-- First-milestone spike: Workers CPU per request, row-level security through Hyperdrive with caching off, PGlite tests
-  as a non-superuser role.
+- The team builder screen, from the preview (`Claude outputs/preview-3d`).
+- A roster page and a wiki page.
+- Skills and SP for more costumes (`data/brown-dust-2/kits.json`).
