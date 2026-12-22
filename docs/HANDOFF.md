@@ -57,6 +57,9 @@ every commit updates this file, small jobs, preview UI before building.
 terminal. It clicks, drags and types through everything in Chrome, at four sizes and in both themes, without touching the
 real save file. `Start teamdex.cmd` runs the build that is there, so build last.
 
+`check:site` once wrote its own team into the real save file: the save an app sends while its page closes got past the
+test's guard. It now silences that save and fails if the real file changed.
+
 ## Known gaps
 
 - Skill texts: 8 of 194 costumes (`kits.json`). The page links to the wiki for the rest.

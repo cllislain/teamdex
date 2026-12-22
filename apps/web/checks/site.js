@@ -13,6 +13,9 @@ const browser = await chromium.launch({
   args: CHROME_ARGS?.split(' ') ?? [],
 });
 
+const realSave = async () => JSON.stringify((await (await fetch(`${HOME}/api/start`)).json()).save);
+const before = await realSave();
+
 let failed = 0;
 const ok = (name, pass, detail = '') => {
   if (!pass) failed++;
@@ -55,6 +58,10 @@ const startingSave = () => ({
 /** A new visitor with a save of their own. */
 async function visit(options) {
   const context = await browser.newContext(options);
+  // The app's last save, sent while a page closes, gets past the route below. So a closing page keeps quiet here.
+  await context.addInitScript(() => {
+    addEventListener('pagehide', (e) => e.stopImmediatePropagation(), true);
+  });
   const page = await context.newPage();
   const state = { save: startingSave(), saving: true, errors: [] };
   page.on('console', (m) => m.type() === 'error' && state.errors.push(m.text()));
@@ -358,5 +365,6 @@ for (const [width, height] of [
 }
 
 await browser.close();
+ok('the real save file is as it was', (await realSave()) === before);
 console.log(failed === 0 ? 'All good.' : `${failed} failed.`);
 process.exitCode = failed === 0 ? 0 : 1;
