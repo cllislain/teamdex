@@ -9,972 +9,1166 @@
     {
       "character": "Lathel",
       "costume": "Herb Tracker",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000101"
     },
     {
       "character": "Lathel",
       "costume": "Lonely Survivor",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000102"
     },
     {
       "character": "Lathel",
       "costume": "Homunculus",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000103"
     },
     {
       "character": "Lathel",
       "costume": "Dark Knight",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000104"
     },
     {
       "character": "Lathel",
       "costume": "Promise of Vengeance",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000105"
     },
     {
       "character": "Lathel",
       "costume": "Pool Party",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000106"
     },
     {
       "character": "Justia",
       "costume": "Knight of Blood",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000201"
     },
     {
       "character": "Justia",
       "costume": "White Reaper",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000202"
     },
     {
       "character": "Justia",
       "costume": "Blood Glutton",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000203"
     },
     {
       "character": "Justia",
       "costume": "Kendo Club",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000204"
     },
     {
       "character": "Justia",
       "costume": "Pool Party",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000206"
     },
     {
       "character": "Scheherazade",
       "costume": "The Lapis Witch",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000301"
     },
     {
       "character": "Scheherazade",
       "costume": "The Magic School Professor",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000303"
     },
     {
       "character": "Scheherazade",
       "costume": "Code Name S",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000304"
     },
     {
       "character": "Scheherazade",
       "costume": "Pool Party",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000306"
     },
     {
       "character": "Gray",
       "costume": "The Sharpshooter of the Mist",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000401"
     },
     {
       "character": "Gray",
       "costume": "B-Rank Manager",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000402"
     },
     {
       "character": "Gray",
       "costume": "Vanguard",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000403"
     },
     {
       "character": "Gray",
       "costume": "Pool Party",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000406"
     },
     {
       "character": "Rou",
       "costume": "White Cat",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000501"
     },
     {
       "character": "Rou",
       "costume": "Red Riding Hood",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000502"
     },
     {
       "character": "Rou",
       "costume": "Nature's Claw",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000504"
     },
     {
       "character": "Rou",
       "costume": "Stray Cat",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000506"
     },
     {
       "character": "Olstein",
       "costume": "The Fiend Scholar",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000601"
     },
     {
       "character": "Olstein",
       "costume": "Sage of Blue Clouds",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000604"
     },
     {
       "character": "Eclipse",
       "costume": "Dimension Witch",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000701"
     },
     {
       "character": "Eclipse",
       "costume": "Nightmare Bunny",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000706"
     },
     {
       "character": "Eclipse",
       "costume": "Beach Vacation",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000707"
     },
     {
       "character": "Eclipse",
       "costume": "Dream Bride",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000708"
     },
     {
       "character": "Rubia",
       "costume": "Thorn of the Desert",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000801"
     },
     {
       "character": "Rubia",
       "costume": "The Empress of the Ocean",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000804"
     },
     {
       "character": "Rubia",
       "costume": "Maid Name C",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000806"
     },
     {
       "character": "Rubia",
       "costume": "Maid Bikini",
-      "stars": 5
+      "stars": 5,
+      "gameId": "000807"
     },
     {
       "character": "Sylvia",
       "costume": "Desert Flower",
-      "stars": 5
+      "stars": 5,
+      "gameId": "001001"
     },
     {
       "character": "Sylvia",
       "costume": "The Sword Queen",
-      "stars": 5
+      "stars": 5,
+      "gameId": "001002"
     },
     {
       "character": "Sylvia",
       "costume": "Admiral",
-      "stars": 5
+      "stars": 5,
+      "gameId": "001004"
     },
     {
       "character": "Sylvia",
       "costume": "Bikini Agent",
-      "stars": 5
+      "stars": 5,
+      "gameId": "001006"
     },
     {
       "character": "Teresse",
       "costume": "Angel of Destruction",
-      "stars": 5
+      "stars": 5,
+      "gameId": "001101"
     },
     {
       "character": "Teresse",
       "costume": "Medical Club",
-      "stars": 5
+      "stars": 5,
+      "gameId": "001106"
     },
     {
       "character": "Teresse",
       "costume": "Beachside Angel",
-      "stars": 5
+      "stars": 5,
+      "gameId": "001107"
     },
     {
       "character": "Liatris",
       "costume": "Rodev's Star",
-      "stars": 5
+      "stars": 5,
+      "gameId": "001201"
     },
     {
       "character": "Liatris",
       "costume": "Neon Stalker",
-      "stars": 5
+      "stars": 5,
+      "gameId": "001206"
     },
     {
       "character": "Liatris",
       "costume": "Maid Name R",
-      "stars": 5
+      "stars": 5,
+      "gameId": "001207"
     },
     {
       "character": "Alec",
       "costume": "The Destruction",
-      "stars": 5
+      "stars": 5,
+      "gameId": "060301"
     },
     {
       "character": "Alec",
       "costume": "Sword Breaker",
-      "stars": 5
+      "stars": 5,
+      "gameId": "060302"
     },
     {
       "character": "Celia",
       "costume": "The Curse",
-      "stars": 5
+      "stars": 5,
+      "gameId": "101601"
     },
     {
       "character": "Celia",
       "costume": "Descendant of the Great Witch",
-      "stars": 5
+      "stars": 5,
+      "gameId": "060402"
     },
     {
       "character": "Celia",
       "costume": "Masquerade Bunny",
-      "stars": 5
+      "stars": 5,
+      "gameId": "060403"
     },
     {
       "character": "Anastasia",
       "costume": "Gentle Maid",
-      "stars": 5
+      "stars": 5,
+      "gameId": "060501"
     },
     {
       "character": "Anastasia",
       "costume": "Fire Graffiti",
-      "stars": 5
+      "stars": 5,
+      "gameId": "060502"
     },
     {
       "character": "Lecliss",
       "costume": "Killer Doll",
-      "stars": 5
+      "stars": 5,
+      "gameId": "060601"
     },
     {
       "character": "Lecliss",
       "costume": "Android Queen",
-      "stars": 5
+      "stars": 5,
+      "gameId": "060602"
     },
     {
       "character": "Rafina",
       "costume": "Steel Engine",
-      "stars": 5
+      "stars": 5,
+      "gameId": "060701"
     },
     {
       "character": "Rafina",
       "costume": "Code Name A",
-      "stars": 5
+      "stars": 5,
+      "gameId": "060702"
     },
     {
       "character": "Rafina",
       "costume": "Game Club",
-      "stars": 5
+      "stars": 5,
+      "gameId": "060706"
     },
     {
       "character": "Elise",
       "costume": "Lovely Lady",
-      "stars": 5
+      "stars": 5,
+      "gameId": "060801"
     },
     {
       "character": "Elise",
       "costume": "Code Name O",
-      "stars": 5
+      "stars": 5,
+      "gameId": "060802"
     },
     {
       "character": "Elise",
       "costume": "Naive Lady",
-      "stars": 5
+      "stars": 5,
+      "gameId": "060804"
     },
     {
       "character": "Helena",
       "costume": "Top Idol",
-      "stars": 5
+      "stars": 5,
+      "gameId": "061001"
     },
     {
       "character": "Helena",
       "costume": "B-Rank Idol",
-      "stars": 5
+      "stars": 5,
+      "gameId": "061002"
     },
     {
       "character": "Helena",
       "costume": "Sunny Inn Hand",
-      "stars": 5
+      "stars": 5,
+      "gameId": "061003"
     },
     {
       "character": "Eleaneer",
       "costume": "Piercing Magic Bow",
-      "stars": 5
+      "stars": 5,
+      "gameId": "061101"
     },
     {
       "character": "Eleaneer",
       "costume": "B-Rank Idol",
-      "stars": 5
+      "stars": 5,
+      "gameId": "061102"
     },
     {
       "character": "Eleaneer",
       "costume": "Shadow Bunny",
-      "stars": 5
+      "stars": 5,
+      "gameId": "061103"
     },
     {
       "character": "Seir",
       "costume": "Demon's Daughter",
-      "stars": 5
+      "stars": 5,
+      "gameId": "101101"
     },
     {
       "character": "Seir",
       "costume": "B-Rank Idol",
-      "stars": 5
+      "stars": 5,
+      "gameId": "101102"
     },
     {
       "character": "Seir",
       "costume": "New Hire",
-      "stars": 5
+      "stars": 5,
+      "gameId": "101103"
     },
     {
       "character": "Angelica",
       "costume": "The Fallen",
-      "stars": 5
+      "stars": 5,
+      "gameId": "066401"
     },
     {
       "character": "Angelica",
       "costume": "Pool Party",
-      "stars": 5
+      "stars": 5,
+      "gameId": "066402"
     },
     {
       "character": "Angelica",
       "costume": "Neon Savior",
-      "stars": 5
+      "stars": 5,
+      "gameId": "066403"
     },
     {
       "character": "Glacia",
       "costume": "Alice",
-      "stars": 5
+      "stars": 5,
+      "gameId": "066902"
     },
     {
       "character": "Glacia",
       "costume": "Disciplinary Committee",
-      "stars": 5
+      "stars": 5,
+      "gameId": "066906"
     },
     {
       "character": "Glacia",
       "costume": "Heavenly Guardian Successor",
-      "stars": 5
+      "stars": 5,
+      "gameId": "066907"
     },
     {
       "character": "Ventana",
       "costume": "Snow White",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067002"
     },
     {
       "character": "Ventana",
       "costume": "Comeback Idol",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067003"
     },
     {
       "character": "Ventana",
       "costume": "Onsen Practitioner",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067004"
     },
     {
       "character": "Diana",
       "costume": "Adventurer of the Unknown",
-      "stars": 5
+      "stars": 5,
+      "gameId": "002401"
     },
     {
       "character": "Diana",
       "costume": "Magical Innovator",
-      "stars": 5
+      "stars": 5,
+      "gameId": "002403"
     },
     {
       "character": "Diana",
       "costume": "Anti-dystopia",
-      "stars": 5
+      "stars": 5,
+      "gameId": "002406"
     },
     {
       "character": "Zenith",
       "costume": "Robin Hood",
-      "stars": 5
+      "stars": 5,
+      "gameId": "061402"
     },
     {
       "character": "Zenith",
       "costume": "Poolside Guardian",
-      "stars": 5
+      "stars": 5,
+      "gameId": "061404"
     },
     {
       "character": "Yuri",
       "costume": "Whitebolt",
-      "stars": 5
+      "stars": 5,
+      "gameId": "065102"
     },
     {
       "character": "Yuri",
       "costume": "Comeback Idol",
-      "stars": 5
+      "stars": 5,
+      "gameId": "065103"
     },
     {
       "character": "Dalvi",
       "costume": "Bright Moon",
-      "stars": 5
+      "stars": 5,
+      "gameId": "061302"
     },
     {
       "character": "Dalvi",
       "costume": "Summer Vacation",
-      "stars": 5
+      "stars": 5,
+      "gameId": "061305"
     },
     {
       "character": "Dalvi",
       "costume": "Tricky Lover",
-      "stars": 5
+      "stars": 5,
+      "gameId": "061306"
     },
     {
       "character": "Nartas",
       "costume": "Anonymous Sage",
-      "stars": 5
+      "stars": 5,
+      "gameId": "065802"
     },
     {
       "character": "Granhildr",
       "costume": "The Void",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067101"
     },
     {
       "character": "Granhildr",
       "costume": "Comeback Idol",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067102"
     },
     {
       "character": "Granhildr",
       "costume": "Boo Ghost",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067103"
     },
     {
       "character": "Granhildr",
       "costume": "Combat Medic",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067104"
     },
     {
       "character": "Refithea",
       "costume": "The Gluttonous",
-      "stars": 5
+      "stars": 5,
+      "gameId": "066801"
     },
     {
       "character": "Refithea",
       "costume": "Pure White Blessing",
-      "stars": 5
+      "stars": 5,
+      "gameId": "066802"
     },
     {
       "character": "Refithea",
       "costume": "Poolside Fairy",
-      "stars": 5
+      "stars": 5,
+      "gameId": "066803"
     },
     {
       "character": "Loen",
       "costume": "Last Hope",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003201"
     },
     {
       "character": "Loen",
       "costume": "Track and Field Team",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003202"
     },
     {
       "character": "Loen",
       "costume": "Celebrity Bunny",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003203"
     },
     {
       "character": "Roxy",
       "costume": "Respected Master",
-      "stars": 5
+      "stars": 5,
+      "gameId": "020101"
     },
     {
       "character": "Roxy",
       "costume": "Emerging Desire",
-      "stars": 5
+      "stars": 5,
+      "gameId": "020102"
     },
     {
       "character": "Eris",
       "costume": "Esteemed Adventurer",
-      "stars": 5
+      "stars": 5,
+      "gameId": "020001"
     },
     {
       "character": "Eris",
       "costume": "Your Very Own Cat",
-      "stars": 5
+      "stars": 5,
+      "gameId": "020002"
     },
     {
       "character": "Venaka",
       "costume": "DJ",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067201"
     },
     {
       "character": "Venaka",
       "costume": "Wind Dancer",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067202"
     },
     {
       "character": "Venaka",
       "costume": "Cheers to Victory",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067203"
     },
     {
       "character": "Nebris",
       "costume": "Labyrinth Gatekeeper",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003301"
     },
     {
       "character": "Nebris",
       "costume": "Laid-back Lifeguard",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003302"
     },
     {
       "character": "Nebris",
       "costume": "New Hire",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003303"
     },
     {
       "character": "Sacred Justia",
       "costume": "Reclaimed Destiny",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003501"
     },
     {
       "character": "Sacred Justia",
       "costume": "Pure Santa",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003502"
     },
     {
       "character": "Levia",
       "costume": "Track and Field Captain",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067301"
     },
     {
       "character": "Levia",
       "costume": "Night of Jealousy",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067302"
     },
     {
       "character": "Levia",
       "costume": "Overheat",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067303"
     },
     {
       "character": "Morpeah",
       "costume": "Beach Vacation",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003401"
     },
     {
       "character": "Morpeah",
       "costume": "Daydream Bunny",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003402"
     },
     {
       "character": "Morpeah",
       "costume": "Apostle",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003403"
     },
     {
       "character": "Michaela",
       "costume": "Beachside Justice",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067401"
     },
     {
       "character": "Michaela",
       "costume": "Queen of Signatures",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067402"
     },
     {
       "character": "Michaela",
       "costume": "Acting Archbishop",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067403"
     },
     {
       "character": "Yomi",
       "costume": "Gentle Destroyer",
-      "stars": 5
+      "stars": 5,
+      "gameId": "020201"
     },
     {
       "character": "Yozakura",
       "costume": "Fist of Conviction",
-      "stars": 5
+      "stars": 5,
+      "gameId": "020301"
     },
     {
       "character": "Hikage",
       "costume": "Kind Ruthlessness",
-      "stars": 5
+      "stars": 5,
+      "gameId": "020501"
     },
     {
       "character": "Yumi",
       "costume": "Dancing Snowflake",
-      "stars": 5
+      "stars": 5,
+      "gameId": "020401"
     },
     {
       "character": "Luvencia",
       "costume": "Deal Snatcher",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067502"
     },
     {
       "character": "Luvencia",
       "costume": "Wild Dog",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067503"
     },
     {
       "character": "Luvencia",
       "costume": "Ocean Vanguard",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067504"
     },
     {
       "character": "Liberta",
       "costume": "Dark Saintess",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003801"
     },
     {
       "character": "Liberta",
       "costume": "Onsen Manager",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003802"
     },
     {
       "character": "Liberta",
       "costume": "Miracle Rose",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003803"
     },
     {
       "character": "Blade",
       "costume": "Apostle",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003701"
     },
     {
       "character": "Blade",
       "costume": "Onsen Swordfighter",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003702"
     },
     {
       "character": "Blade",
       "costume": "Young Lady",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003703"
     },
     {
       "character": "Wilhelmina",
       "costume": "Iron Monarch",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067601"
     },
     {
       "character": "Wilhelmina",
       "costume": "Water Park Queen",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067603"
     },
     {
       "character": "Wilhelmina",
       "costume": "Frozen Queen",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067604"
     },
     {
       "character": "Goblin Slayer",
       "costume": "Orcbolg",
-      "stars": 5
+      "stars": 5,
+      "gameId": "020601"
     },
     {
       "character": "Priestess",
       "costume": "Earth Mother Believer",
-      "stars": 5
+      "stars": 5,
+      "gameId": "020701"
     },
     {
       "character": "High Elf Archer",
       "costume": "Daughter of Starwind",
-      "stars": 5
+      "stars": 5,
+      "gameId": "020801"
     },
     {
       "character": "Sword Maiden",
       "costume": "Supreme God Archbishop",
-      "stars": 5
+      "stars": 5,
+      "gameId": "020901"
     },
     {
       "character": "Olivier",
       "costume": "Faithful Wings",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003601"
     },
     {
       "character": "Olivier",
       "costume": "Apostle",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003602"
     },
     {
       "character": "Olivier",
       "costume": "Fallen Wings",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003603"
     },
     {
       "character": "Olivier",
       "costume": "Retired Legend",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003604"
     },
     {
       "character": "Tyr",
       "costume": "Starlight Guardian",
-      "stars": 5
+      "stars": 5,
+      "gameId": "004101"
     },
     {
       "character": "Tyr",
       "costume": "Innocent Bunny",
-      "stars": 5
+      "stars": 5,
+      "gameId": "004102"
     },
     {
       "character": "Darian",
       "costume": "Prophetic Dream",
-      "stars": 5
+      "stars": 5,
+      "gameId": "004001"
     },
     {
       "character": "Darian",
       "costume": "Bittersweet Bunny",
-      "stars": 5
+      "stars": 5,
+      "gameId": "004002"
     },
     {
       "character": "Sonya",
       "costume": "Shadowed Dream",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003901"
     },
     {
       "character": "Sonya",
       "costume": "Little Pumpkin Girl",
-      "stars": 5
+      "stars": 5,
+      "gameId": "003902"
     },
     {
       "character": "Granadair",
       "costume": "Shrine Maiden of Purification",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067701"
     },
     {
       "character": "Granadair",
       "costume": "Queen of Gluttis",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067702"
     },
     {
       "character": "Palette",
       "costume": "Shattered Dream",
-      "stars": 5
+      "stars": 5,
+      "gameId": "004201"
     },
     {
       "character": "Palette",
       "costume": "Miracle Violet",
-      "stars": 5
+      "stars": 5,
+      "gameId": "004202"
     },
     {
       "character": "Mamonir",
       "costume": "Night of Death",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067801"
     },
     {
       "character": "Mamonir",
       "costume": "Miracle Marine",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067803"
     },
     {
       "character": "Mamonir",
       "costume": "Miracle Santa",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067804"
     },
     {
       "character": "Ikaruga",
       "costume": "Noble Flame",
-      "stars": 5
+      "stars": 5,
+      "gameId": "021001"
     },
     {
       "character": "Nekyndalia",
       "costume": "Deadeye",
-      "stars": 5
+      "stars": 5,
+      "gameId": "004301"
     },
     {
       "character": "Nekyndalia",
       "costume": "Unraveling Mummy",
-      "stars": 5
+      "stars": 5,
+      "gameId": "004302"
     },
     {
       "character": "Aquila",
       "costume": "Savage Warrior",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067901"
     },
     {
       "character": "Aquila",
       "costume": "Sealed Desires",
-      "stars": 5
+      "stars": 5,
+      "gameId": "067902"
     },
     {
       "character": "Kyouka Uzen",
       "costume": "Eternal Chains",
-      "stars": 5
+      "stars": 5,
+      "gameId": "021101"
     },
     {
       "character": "Tenka Izumo",
       "costume": "Ame-no-Mitori",
-      "stars": 5
+      "stars": 5,
+      "gameId": "021201"
     },
     {
       "character": "Ren Yamashiro",
       "costume": "Lord of the Cosmos",
-      "stars": 5
+      "stars": 5,
+      "gameId": "021301"
     },
     {
       "character": "Valze",
       "costume": "Night of Betrayal",
-      "stars": 5
+      "stars": 5,
+      "gameId": "068001"
     },
     {
       "character": "Valze",
       "costume": "Dominant Santa",
-      "stars": 5
+      "stars": 5,
+      "gameId": "068002"
     },
     {
       "character": "Layla",
       "costume": "Anvil of Creation",
-      "stars": 4
+      "stars": 4,
+      "gameId": "003001"
     },
     {
       "character": "Andrew",
       "costume": "Loyal Butler",
-      "stars": 4
+      "stars": 4,
+      "gameId": "062001"
     },
     {
       "character": "Andrew",
       "costume": "Specialist",
-      "stars": 4
+      "stars": 4,
+      "gameId": "062002"
     },
     {
       "character": "Lisianne",
       "costume": "Wandering Priest",
-      "stars": 4
+      "stars": 4,
+      "gameId": "100301"
     },
     {
       "character": "Lucrezia",
       "costume": "Seductive Wings",
-      "stars": 4
+      "stars": 4,
+      "gameId": "100601"
     },
     {
       "character": "Bernie",
       "costume": "Righteous Raider Girl",
-      "stars": 4
+      "stars": 4,
+      "gameId": "100801"
     },
     {
       "character": "Jayden",
       "costume": "Beautiful Girl Devotee",
-      "stars": 4
+      "stars": 4,
+      "gameId": "101201"
     },
     {
       "character": "Jayden",
       "costume": "Manga Research Club",
-      "stars": 4
+      "stars": 4,
+      "gameId": "101202"
     },
     {
       "character": "Samay",
       "costume": "Kind Liberator",
-      "stars": 4
+      "stars": 4,
+      "gameId": "101401"
     },
     {
       "character": "Samay",
       "costume": "Kind Student",
-      "stars": 4
+      "stars": 4,
+      "gameId": "101402"
     },
     {
       "character": "Kry",
       "costume": "Liberated Marauder",
-      "stars": 4
+      "stars": 4,
+      "gameId": "101501"
     },
     {
       "character": "Kry",
       "costume": "Violent Student",
-      "stars": 4
+      "stars": 4,
+      "gameId": "101502"
     },
     {
       "character": "Elpis",
       "costume": "Hand of Salvation",
-      "stars": 4
+      "stars": 4,
+      "gameId": "003101"
     },
     {
       "character": "Ingrid",
       "costume": "Kardis' Bullet",
-      "stars": 3
+      "stars": 3,
+      "gameId": "063001"
     },
     {
       "character": "Cynthia",
       "costume": "Warmth within the Severe Cold",
-      "stars": 3
+      "stars": 3,
+      "gameId": "063301"
     },
     {
       "character": "Julie",
       "costume": "Healer",
-      "stars": 3
+      "stars": 3,
+      "gameId": "063401"
     },
     {
       "character": "Gynt",
       "costume": "Lugo Hunter",
-      "stars": 3
+      "stars": 3,
+      "gameId": "100101"
     },
     {
       "character": "Fred",
       "costume": "Lugo Defense Force",
-      "stars": 3
+      "stars": 3,
+      "gameId": "100201"
     },
     {
       "character": "Remnunt",
       "costume": "Combat Doctor",
-      "stars": 3
+      "stars": 3,
+      "gameId": "100401"
     },
     {
       "character": "Wiggle",
       "costume": "Bomb Fanatic",
-      "stars": 3
+      "stars": 3,
+      "gameId": "100501"
     },
     {
       "character": "Wiggle",
       "costume": "Bomb in the Hoodie",
-      "stars": 3
+      "stars": 3,
+      "gameId": "100502"
     },
     {
       "character": "Emma",
       "costume": "Haggard Delinquent",
-      "stars": 3
+      "stars": 3,
+      "gameId": "101301"
     },
     {
       "character": "Emma",
       "costume": "School Queen",
-      "stars": 3
+      "stars": 3,
+      "gameId": "101302"
     },
     {
       "character": "Carlson",
       "costume": "The Mercenary Knight",
-      "stars": 3
+      "stars": 3,
+      "gameId": "103201"
     },
     {
       "character": "Lydia",
       "costume": "Apprentice Spearman",
-      "stars": 3
+      "stars": 3,
+      "gameId": "103301"
     },
     {
       "character": "Rigenette",
       "costume": "Little Hunter",
-      "stars": 3
+      "stars": 3,
+      "gameId": "103401"
     },
     {
       "character": "Beatrice",
       "costume": "The Mighty Warrior of the Tribe",
-      "stars": 3
+      "stars": 3,
+      "gameId": "103501"
     },
     {
       "character": "Maria",
       "costume": "Archmage",
-      "stars": 3
+      "stars": 3,
+      "gameId": "103601"
     },
     {
       "character": "Arines",
       "costume": "Priest of Vitality",
-      "stars": 3
+      "stars": 3,
+      "gameId": "103701"
     }
   ]
 }

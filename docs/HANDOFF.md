@@ -28,10 +28,12 @@ every commit updates this file, small jobs, preview UI before building.
 - 2026-12-22 — Game pack core and the Brown Dust 2 pack, 27 tests.
 - 2026-12-22 — Full Brown Dust 2 roster with looks made from names, 15 tests. The look itself was agreed in the 3D
   preview (`Claude outputs/preview-3d`).
+- 2026-12-22 — Every costume has its game id (`gameId`), matched to the picture folder's file names. The first four
+  digits belong to one character (Celia has two such groups). Costume numbers from 90 up in the picture folder are skins, which the roster leaves out.
 
 ## Next
 
-- Match the picture folder's files to units, then build the team builder from the preview.
+- Build the team builder from the preview.
 - Decide whether the private version runs only on his PC, which would drop the hosted database and sign-in.
 - First-milestone spike: Workers CPU per request, row-level security through Hyperdrive with caching off, PGlite tests
   as a non-superuser role.

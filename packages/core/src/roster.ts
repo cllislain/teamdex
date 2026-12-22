@@ -10,6 +10,8 @@ const entrySchema = z.object({
   character: z.string().min(1),
   costume: z.string().min(1),
   stars: z.number().int().min(1).max(6),
+  /** The game's own id for the costume, used to find its picture. */
+  gameId: z.string().min(1).optional(),
 });
 
 const rosterFileSchema = z.object({
@@ -33,19 +35,25 @@ export interface RosterUnit {
   readonly character: string;
   readonly costume: string;
   readonly stars: number;
+  readonly gameId?: string | undefined;
 }
 
 /** Checks a roster data file and gives every unit a stable id. Throws when the file is malformed or lists a unit twice. */
 export function loadRoster(file: unknown): { source: RosterSource; units: RosterUnit[] } {
   const { source, units } = rosterFileSchema.parse(file);
   const seen = new Set<string>();
+  const seenGameIds = new Set<string>();
   return {
     source,
-    units: units.map(({ character, costume, stars }) => {
+    units: units.map(({ character, costume, stars, gameId }) => {
       const id = slugify(`${character} ${costume}`);
       if (id === '' || seen.has(id)) throw new Error(`The roster lists ${character} (${costume}) twice.`);
       seen.add(id);
-      return { id, name: `${character} (${costume})`, groupId: slugify(character), character, costume, stars };
+      if (gameId !== undefined) {
+        if (seenGameIds.has(gameId)) throw new Error(`Two units in the roster share the game id ${gameId}.`);
+        seenGameIds.add(gameId);
+      }
+      return { id, name: `${character} (${costume})`, groupId: slugify(character), character, costume, stars, gameId };
     }),
   };
 }

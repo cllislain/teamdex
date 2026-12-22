@@ -10,6 +10,17 @@ describe('Brown Dust 2 roster', () => {
     expect(rosterSource.license).toBe('CC BY-SA 4.0');
   });
 
+  it('has a six-digit game id for every costume, whose first four digits belong to one character', () => {
+    const owner = new Map<string, string>();
+    for (const u of roster) {
+      expect(u.gameId, u.name).toMatch(/^\d{6}$/);
+      const prefix = u.gameId?.slice(0, 4) ?? '';
+      expect(owner.get(prefix) ?? u.character).toBe(u.character);
+      owner.set(prefix, u.character);
+    }
+    expect(find('helena-sunny-inn-hand')?.gameId).toBe('061003');
+  });
+
   it('gives all 88 characters an emblem of their own', () => {
     const emblems = new Map(roster.map((u) => [u.character, JSON.stringify(u.emblem)]));
     expect(emblems.size).toBe(88);

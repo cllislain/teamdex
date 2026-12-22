@@ -36,6 +36,12 @@ describe('loadRoster', () => {
     );
   });
 
+  it('keeps the game id, and refuses the same one twice', () => {
+    const unit = (character: string, gameId: string) => ({ character, costume: 'Knight', stars: 5, gameId });
+    expect(loadRoster(file([unit('Ava', '000101')])).units[0]?.gameId).toBe('000101');
+    expect(() => loadRoster(file([unit('Ava', '000101'), unit('Bo', '000101')]))).toThrow('share the game id 000101');
+  });
+
   it('refuses a unit without a costume, and a file without a source', () => {
     expect(() => loadRoster(file([{ character: 'Ava', costume: '', stars: 5 }]))).toThrow();
     expect(() => loadRoster({ units: [{ character: 'Ava', costume: 'Knight', stars: 5 }] })).toThrow();
