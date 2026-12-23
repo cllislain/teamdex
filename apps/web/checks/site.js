@@ -132,7 +132,7 @@ if (wants('home')) {
   const now = page.getByRole('region', { name: 'This team' });
   const title = () => now.getByRole('heading').innerText();
   const root = (name) => page.evaluate((n) => document.documentElement.dataset[n], name);
-  ok('every team is on the shelf', (await shelf.getByRole('button').count()) === 3);
+  ok('the shelf holds the other teams, and room for a new one', (await shelf.getByRole('button').count()) === 2);
   ok('the open team is on show', (await title()) === 'Physical nuke' && (await now.locator('.party li').count()) === 5);
   ok('its element sets the plastic', (await root('accent')) === 'wind', await root('accent'));
   await page.keyboard.press('ArrowRight');
@@ -140,6 +140,27 @@ if (wants('home')) {
   ok('an arrow key picks the next one', (await title()).startsWith('Valze'), await title());
   ok('the plastic follows', (await root('accent')) === 'dark');
   ok('it says when turn 1 costs too much', (await now.innerText()).includes('17 of 15 SP on turn 1, 2 short'));
+  ok('Enter can go on from there', await button('Open team', now).evaluate((e) => e === document.activeElement));
+  ok('the one before is back on the shelf', await button('Physical nuke', shelf).isVisible());
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(100);
+  ok('after the last comes the first', (await title()) === 'Physical nuke', await title());
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('r');
+  const formation = page.getByRole('list', { name: 'Formation' });
+  ok('R turns the cartridge over', (await formation.innerText()).includes('Valze, row 2 from the enemy, column 2'));
+  await button('Formation', now).click();
+  ok('and back', (await formation.count()) === 0);
+  await button('Physical nuke', shelf).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Put in the bin' }).click();
+  await page.waitForTimeout(100);
+  ok(
+    'a right click can bin another team',
+    (await title()).startsWith('Valze') && (await shelf.getByRole('button').count()) === 1,
+  );
+  await button('Undo', page.locator('.toast')).click();
+  await page.waitForTimeout(100);
+  ok('and Undo brings it back', (await shelf.getByRole('button').count()) === 2);
   await button('Physical nuke', shelf).click();
   await saved();
   ok('a click picks one too, and it is saved', state.save.currentId === 'nuke');
@@ -160,8 +181,11 @@ if (wants('home')) {
   ok('and home shows it', (await picture()).endsWith('/1002.png'), await picture());
   await button('New team', shelf).click();
   await page.keyboard.press('Alt+d');
-  ok('a new team is a new cartridge', (await shelf.getByRole('button').count()) === 4);
+  ok('a new team takes the stage', (await shelf.getByRole('button').count()) === 3);
   ok('an empty team offers to be built', await button('Build team', now).isVisible());
+  await button('Physical nuke', shelf).click();
+  await now.getByRole('link', { name: 'Tyr' }).click();
+  ok('a face opens its character', await win('Tyr').isVisible());
   ok('no errors at home', state.errors.length === 0, state.errors.slice(0, 3).join(' | '));
   await context.close();
 }
@@ -380,6 +404,10 @@ if (wants('apps')) {
   await tile(1, 1).focus();
   await page.keyboard.press('Enter');
   ok('the keyboard can place her too', (await who(1, 1)).startsWith('Tyr'));
+  await teams.getByRole('button', { name: /Heal$/ }).click();
+  const healers = await teams.locator('.pool .tile').count();
+  ok('a missing buff shows who gives it', healers > 0 && healers < 60, String(healers));
+  await button('Clear filters', teams).click();
   await button('Copy', teams).click();
   await button('Delete', teams).click();
   await saved();

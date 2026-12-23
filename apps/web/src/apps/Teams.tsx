@@ -1,3 +1,4 @@
+import { brownDust2 as pack } from '@teamdex/game-brown-dust-2';
 import { createPortal } from 'react-dom';
 import { useTeamdex } from '../context.ts';
 import { play } from '../desk/sound.ts';
@@ -8,7 +9,7 @@ import { AttributeFilters, ClearFilters, passes, SearchBox } from '../ui/Filters
 import { ElementIcon, Portrait } from '../ui/Picture.tsx';
 import { Ghost } from '../ui/Ghost.tsx';
 import { TeamBar } from '../ui/TeamBar.tsx';
-import { TeamPanel } from '../ui/TeamPanel.tsx';
+import { TeamExtras, TeamPanel } from '../ui/TeamPanel.tsx';
 import { useDrag, type Drag } from '../ui/useDrag.ts';
 import { matches, spOf } from '../units.ts';
 
@@ -37,10 +38,16 @@ function Pool({ drag }: { drag: Drag }) {
   const { state, save, units, dispatch } = useTeamdex();
   const { query } = useQuery();
   const onTeam = new Set(currentTeam(save).slots.map((s) => s.unitId));
-  const found = units.filter((u) => passes(query, u) && matches(query.get('q') ?? '', `${u.character} ${u.costume}`));
+  const gives = pack.buffCategories.find((b) => b.id === query.get('gives'));
+  const found = units.filter(
+    (u) =>
+      passes(query, u) &&
+      (!gives || u.skill?.gives?.includes(gives.id) === true) &&
+      matches(query.get('q') ?? '', `${u.character} ${u.costume}`),
+  );
   return (
     <section className="pool" aria-labelledby="pool">
-      <h3 id="pool">Costumes</h3>
+      <h3 id="pool">{gives ? `Costumes that give ${gives.name}` : 'Costumes'}</h3>
       <div className="filters">
         <SearchBox label="Name or costume" />
         <AttributeFilters />
@@ -99,7 +106,7 @@ export function Teams() {
     <div className={lifted ? 'app is-dragging' : 'app'}>
       <TeamBar key={team.id} teams={save.teams} team={team} canUndo={state.past.length > 0} />
       <div className="team-layout">
-        <div>
+        <div className="field">
           <BoardView team={team} units={byId} carry={state.carry} drag={drag} dispatch={dispatch} />
           <div className="hint" role="status">
             <Hint />
@@ -107,6 +114,7 @@ export function Teams() {
         </div>
         <Pool drag={drag} />
         <TeamPanel team={team} />
+        <TeamExtras team={team} />
       </div>
       {lifted && createPortal(<Ghost unit={lifted} from={drag.from} />, document.body)}
     </div>

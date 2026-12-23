@@ -10,13 +10,14 @@ import {
 } from 'three';
 import { Backdrop } from './backdrop.ts';
 import { drawn } from './card.ts';
-import { CARTRIDGE, dropCartridge, makeCartridge, type Label } from './cartridge.ts';
+import { CARTRIDGE, dropCartridge, makeCartridge, printBack, type Back, type Label } from './cartridge.ts';
 import type { Place } from './places.ts';
 import { ease, Stage } from './stage.ts';
 
 export interface HomeTeam {
   readonly id: string;
   readonly label: Label;
+  readonly back: Back;
 }
 /** Where things are on the page. The cartridges stand wherever the page leaves room for them. */
 export interface Spots {
@@ -36,6 +37,7 @@ interface Entry {
   readonly body: Group;
   readonly shadow: Mesh<PlaneGeometry, MeshBasicMaterial>;
   readonly key: string;
+  hasBack: boolean;
   readonly now: Pose;
   /** Seconds until it may move, so they arrive one after another. */
   wait: number;
@@ -58,6 +60,7 @@ export class HomeScene {
   private teams: readonly HomeTeam[] = [];
   private chosen = '';
   private seated = false;
+  private turned = false;
   /** Seconds since it started going in. */
   private going = 0;
   private landed = true;
@@ -109,6 +112,10 @@ export class HomeScene {
     this.going = 0;
     this.landed = !seated;
     this.backdrop.setDim(seated ? 0.65 : 1);
+  }
+  /** Shows the back of the chosen one. */
+  setTurned(turned: boolean): void {
+    this.turned = turned;
   }
   setCalm(calm: boolean): void {
     this.calm = calm;
@@ -163,7 +170,7 @@ export class HomeScene {
           y: stage.top + stage.height / 2 + Math.sin(time * 0.9) * 7 * sway,
           size,
           rx: aim.y * 0.22 * sway,
-          ry: (aim.x * 0.42 - 0.16 + Math.sin(time * 0.55) * 0.09) * sway,
+          ry: (this.turned ? Math.PI : 0) + (aim.x * 0.42 - 0.16 + Math.sin(time * 0.55) * 0.09) * sway,
           rz: Math.sin(time * 0.43) * 0.012 * sway,
         };
       }
@@ -201,7 +208,7 @@ export class HomeScene {
         this.drop(team.id);
         return;
       }
-      const key = JSON.stringify(team.label);
+      const key = JSON.stringify([team.label, team.back]);
       let entry = this.entries.get(team.id);
       if (entry && entry.key !== key) {
         const { now } = entry;
@@ -225,6 +232,10 @@ export class HomeScene {
       body.visible = true;
       shadow.visible = true;
       const isChosen = team.id === this.chosen;
+      if (isChosen && this.turned && !entry.hasBack) {
+        printBack(body, team.back, team.label.shell);
+        entry.hasBack = true;
+      }
       const speed = this.calm ? 60 : isChosen && this.seated && this.going > 0.34 ? 20 : 8.5;
       for (const k of ['x', 'y', 'size', 'rx', 'ry', 'rz'] as const) now[k] = ease(now[k], goal[k], speed, step);
       const depth = isChosen ? 220 : 0;
@@ -251,7 +262,7 @@ export class HomeScene {
       new PlaneGeometry(1, 1),
       new MeshBasicMaterial({ map: this.blot, transparent: true, depthWrite: false }),
     );
-    const entry: Entry = { body, shadow, key, now: { ...now }, wait };
+    const entry: Entry = { body, shadow, key, hasBack: false, now: { ...now }, wait };
     this.stage.scene.add(shadow, body);
     this.entries.set(team.id, entry);
     return entry;

@@ -1,8 +1,11 @@
+import { findMode } from '@teamdex/core';
 import { brownDust2 as pack, ELEMENTS } from '@teamdex/game-brown-dust-2';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useTeamdex } from '../context.ts';
 import { leadOf } from '../lead.ts';
 import type { SavedTeam } from '../save.ts';
+import { Link, PlaceContext } from '../router.tsx';
+import type { Back } from '../scene/cartridge.ts';
 import type { HomeScene, HomeTeam, Spots } from '../scene/home.ts';
 import { pictureAt, placeOf } from '../scene/places.ts';
 import { currentTeam } from '../state.ts';
@@ -32,12 +35,66 @@ function describe(team: SavedTeam, units: ReadonlyMap<string, Unit>) {
   return { lead, element, place: placeOf(team.place, lead?.id, element) };
 }
 
-/** The console's home screen: every team is a cartridge on the shelf. */
+/** Where everybody stands and when they act, for the back of the cartridge. */
+function backOf(team: SavedTeam, units: ReadonlyMap<string, Unit>): Back {
+  const { rows, cols } = findMode(pack, team.modeId)?.battlefield ?? { rows: 3, cols: 4 };
+  const acting = team.slots.filter((s) => !team.held.includes(s.unitId));
+  const sp = turnOneOf(team, units);
+  return {
+    rows,
+    cols,
+    foot: `${sp.spent} of ${sp.start} SP on turn 1`,
+    members: team.slots.flatMap((slot) => {
+      const unit = units.get(slot.unitId);
+      if (!unit) return [];
+      const { row, col } = slot;
+      const cost = `${spOf(unit) ?? '?'} SP`;
+      return [{ row, col, turn: acting.indexOf(slot) + 1, name: unit.character, cost, portrait: unit.portrait }];
+    }),
+  };
+}
+const turnOneOf = (team: SavedTeam, units: ReadonlyMap<string, Unit>) =>
+  turnOne(pack, units, team, (id) => {
+    const unit = units.get(id);
+    return unit ? spOf(unit) : null;
+  });
+
+/** The back of the cartridge as a page: read aloud with 3D, and shown without it. */
+const Formation = ({ back: { rows, cols, members }, hidden }: { back: Back; hidden: boolean }) => (
+  <ol
+    className={hidden ? 'formation unseen' : 'formation'}
+    aria-label="Formation"
+    style={{ gridTemplate: `repeat(${rows}, minmax(0, 1fr)) / repeat(${cols}, minmax(0, 1fr))` }}
+  >
+    {!hidden &&
+      Array.from({ length: rows * cols }, (_, i) => (
+        <li
+          key={`free ${i}`}
+          className="free"
+          style={{ gridArea: `${Math.floor(i / cols) + 1} / ${(i % cols) + 1}` }}
+          aria-hidden="true"
+        />
+      ))}
+    {members.map((m) => (
+      <li key={m.name} style={{ gridArea: `${m.row + 1} / ${m.col + 1}` }}>
+        {!hidden && m.portrait !== null && <img src={m.portrait} alt="" />}
+        <b>{m.turn > 0 ? m.turn : '–'}</b>
+        <span className="unseen">
+          {m.name}, row {m.row + 1} from the enemy, column {m.col + 1}
+        </span>
+      </li>
+    ))}
+  </ol>
+);
+
+/** The console's home screen: the open team's cartridge on show, the others on the shelf. */
 export function Home({ slot, calm, flat, lit, seated, covered, shells }: Props) {
   const { save, byId, dispatch, open } = useTeamdex();
   const canvas = useRef<HTMLCanvasElement>(null);
   const shelf = useRef<HTMLUListElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLButtonElement>(null);
+  const main = useRef<HTMLButtonElement>(null);
+  const [turned, setTurned] = useState<string | null>(null);
   const [scene, setScene] = useState<HomeScene | null>(null);
   const [broken, setBroken] = useState(false);
   const team = currentTeam(save);
@@ -50,6 +107,7 @@ export function Home({ slot, calm, flat, lit, seated, covered, shells }: Props) 
         const magic = lead?.attributes?.damage === 'magic';
         return {
           id: t.id,
+          back: backOf(t, byId),
           label: {
             title: t.name,
             line: lead ? `${lead.character}, ${magic ? 'magic' : 'physical'}` : 'Empty',
@@ -129,38 +187,58 @@ export function Home({ slot, calm, flat, lit, seated, covered, shells }: Props) 
     };
   }, [scene]);
 
-  // The chosen cartridge stays in sight on a long shelf.
-  useLayoutEffect(() => {
-    shelf.current
-      ?.querySelector(`[data-team="${CSS.escape(team.id)}"]`)
-      ?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  const at = save.teams.indexOf(team);
+  const isTurned = turned === team.id && team.slots.length > 0;
+  useEffect(() => {
+    scene?.setTurned(isTurned);
+  }, [scene, isTurned]);
+  const turn = useCallback(() => {
+    play('tick');
+    setTurned((t) => (t === team.id ? null : team.id));
   }, [team.id]);
 
+  // Whoever chooses with the keyboard can go on with Enter. The next cartridge stays in sight on a long shelf.
+  const byKey = useRef(false);
+  const nextId = save.teams[(at + 1) % save.teams.length]?.id ?? '';
+  useLayoutEffect(() => {
+    shelf.current
+      ?.querySelector(`[data-team="${CSS.escape(nextId)}"]`)
+      ?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    if (byKey.current) main.current?.focus({ preventScroll: true });
+    byKey.current = false;
+  }, [team.id, nextId]);
+  const choose = useCallback(
+    (id: string, keyboard: boolean) => {
+      play('tick');
+      byKey.current = keyboard;
+      dispatch({ type: 'switch-team', id });
+    },
+    [dispatch],
+  );
+
   // ---- keys ----
-  const at = save.teams.indexOf(team);
   useEffect(() => {
     if (seated || !lit) return;
     const key = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.altKey || e.metaKey) return;
-      if (document.querySelector('.start, .context')) return;
+      if (e.ctrlKey || e.altKey || e.metaKey || document.querySelector('.start, .context')) return;
       const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-      const next = by === undefined ? undefined : save.teams[at + by];
-      if (!next) return;
+      const { teams: all } = save;
+      const next = by === undefined ? undefined : all[(at + by + all.length) % all.length];
+      if (next && next !== team) choose(next.id, true);
+      else if (e.key === 'Enter' && e.target === document.body) open('/teams');
+      else if (e.key.toLowerCase() === 'f' && team.slots.length > 0) open('/battle');
+      else if (e.key.toLowerCase() === 'r' && team.slots.length > 0) turn();
+      else return;
       e.preventDefault();
-      play('tick');
-      dispatch({ type: 'switch-team', id: next.id });
-      shelf.current?.querySelector<HTMLElement>(`[data-team="${CSS.escape(next.id)}"]`)?.focus({ preventScroll: true });
     };
     addEventListener('keydown', key);
     return () => {
       removeEventListener('keydown', key);
     };
-  }, [seated, lit, save.teams, at, dispatch]);
+  }, [seated, lit, save, at, team, choose, open, turn]);
 
-  const sp = turnOne(pack, byId, team, (id) => {
-    const unit = byId.get(id);
-    return unit ? spOf(unit) : null;
-  });
+  const sp = turnOneOf(team, byId);
+  const back = backOf(team, byId);
   const gives = [...new Set(team.slots.flatMap((s) => byId.get(s.unitId)?.skill?.gives ?? []))];
   const is3d = !flat && !broken;
   return (
@@ -176,22 +254,26 @@ export function Home({ slot, calm, flat, lit, seated, covered, shells }: Props) 
           <section className="feature" key={team.id} aria-label="This team">
             <h2>{team.name}</h2>
             {team.slots.length > 0 ? (
-              <ol className="party">
-                {team.slots.map((s, i) => {
-                  const unit = byId.get(s.unitId);
-                  return (
-                    unit && (
-                      <li key={s.unitId}>
-                        <span className="art" data-element={unit.attributes?.element}>
-                          <Portrait unit={unit} />
-                          <b>{i + 1}</b>
-                        </span>
-                        {unit.character}
-                      </li>
-                    )
-                  );
-                })}
-              </ol>
+              <PlaceContext value={{ to: '/', navigate: open, open }}>
+                <ol className="party">
+                  {team.slots.map((s, i) => {
+                    const unit = byId.get(s.unitId);
+                    return (
+                      unit && (
+                        <li key={s.unitId}>
+                          <Link to={`/characters/${unit.slug}?costume=${unit.id}`} title={unit.name}>
+                            <span className="art" data-element={unit.attributes?.element}>
+                              <Portrait unit={unit} />
+                              <b>{i + 1}</b>
+                            </span>
+                            {unit.character}
+                          </Link>
+                        </li>
+                      )
+                    );
+                  })}
+                </ol>
+              </PlaceContext>
             ) : (
               <p>Nobody on it yet.</p>
             )}
@@ -205,6 +287,7 @@ export function Home({ slot, calm, flat, lit, seated, covered, shells }: Props) 
             )}
             <p className="acts">
               <button
+                ref={main}
                 type="button"
                 className="main"
                 onClick={() => {
@@ -223,13 +306,30 @@ export function Home({ slot, calm, flat, lit, seated, covered, shells }: Props) 
                   Fight
                 </button>
               )}
+              {team.slots.length > 0 && (
+                <button type="button" aria-pressed={isTurned} onClick={turn}>
+                  Formation
+                </button>
+              )}
             </p>
           </section>
-          <div className="stage" ref={stage}>
-            {!is3d && leader && <Portrait unit={leader} />}
+          <div className="stage" data-team={team.id}>
+            <button
+              ref={stage}
+              type="button"
+              aria-label="Turn the cartridge over"
+              aria-pressed={isTurned}
+              disabled={team.slots.length === 0}
+              onClick={turn}
+            >
+              {!is3d && !isTurned && leader && <Portrait unit={leader} />}
+            </button>
+            {isTurned && <Formation back={back} hidden={is3d} />}
           </div>
           <ul className="shelf" ref={shelf} aria-label="Shelf">
             {save.teams.map((t) => {
+              // The open one is on show, so it is not on the shelf.
+              if (t === team) return null;
               const { lead, element } = describe(t, byId);
               return (
                 <li key={t.id}>
@@ -237,20 +337,14 @@ export function Home({ slot, calm, flat, lit, seated, covered, shells }: Props) 
                     type="button"
                     data-team={t.id}
                     data-element={element}
-                    aria-pressed={t.id === team.id}
                     onPointerEnter={() => scene?.setHot(t.id)}
                     onPointerLeave={() => scene?.setHot(null)}
-                    onClick={() => {
-                      if (t.id === team.id) {
-                        open('/teams');
-                        return;
-                      }
-                      play('tick');
-                      dispatch({ type: 'switch-team', id: t.id });
+                    onClick={(e) => {
+                      choose(t.id, e.detail === 0);
                     }}
                   >
                     {!is3d && lead && <Portrait unit={lead} />}
-                    <span>{t.name}</span>
+                    <span key={team.id}>{t.name}</span>
                   </button>
                 </li>
               );
@@ -269,6 +363,27 @@ export function Home({ slot, calm, flat, lit, seated, covered, shells }: Props) 
               </button>
             </li>
           </ul>
+          <p className="keys" aria-hidden="true">
+            {save.teams.length > 1 && (
+              <span>
+                <kbd>←</kbd>
+                <kbd>→</kbd> Choose
+              </span>
+            )}
+            <span>
+              <kbd>Enter</kbd> Open
+            </span>
+            {team.slots.length > 0 && (
+              <>
+                <span>
+                  <kbd>F</kbd> Fight
+                </span>
+                <span>
+                  <kbd>R</kbd> Turn over
+                </span>
+              </>
+            )}
+          </p>
         </>
       )}
     </div>

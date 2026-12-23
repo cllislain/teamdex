@@ -8,6 +8,8 @@ export interface Note {
   readonly text: string;
   /** Offers to put the unit on this tile instead. */
   readonly fix?: { readonly label: string; readonly unitId: string; readonly tile: Tile };
+  /** Offers to take the last change back. */
+  readonly undo?: true;
 }
 
 export interface State {
@@ -47,7 +49,9 @@ export type Action =
   /** A whole other save, from a backup. */
   | { readonly type: 'load'; readonly save: Save }
   | { readonly type: 'say'; readonly text: string }
-  | { readonly type: 'delete-team' | 'undo' | 'dismiss' };
+  /** Without an id, the open team. */
+  | { readonly type: 'delete-team'; readonly id?: string }
+  | { readonly type: 'undo' | 'dismiss' };
 
 type OwnPart = 'theme' | 'stats' | 'fight' | 'tiers' | 'tasks' | 'codes' | 'files' | 'pulls' | 'best' | 'bin';
 
@@ -152,13 +156,16 @@ export const createReducer =
         return { ...initialState({ ...state.save, currentId: action.id }), past: state.past };
       }
       case 'delete-team': {
-        const left = state.save.teams.filter((t) => t.id !== team.id);
+        const gone = state.save.teams.find((t) => t.id === (action.id ?? team.id));
+        if (!gone) return state;
+        const left = state.save.teams.filter((t) => t !== gone);
         // The last team is emptied instead, so there is always one to work on.
-        const teams = left.length > 0 ? left : [newTeam(team.id, 'My team')];
+        const teams = left.length > 0 ? left : [newTeam(gone.id, 'My team')];
         // An empty team leaves nothing to bring back.
-        const bin = team.slots.length > 0 ? [team, ...state.save.bin.filter((t) => t.id !== team.id)] : state.save.bin;
-        const next = change(state, { teams, currentId: teams.at(-1)?.id ?? team.id, bin: bin.slice(0, 50) });
-        return { ...next, note: { text: `${team.name} is in the bin. Undo brings it back.` } };
+        const bin = gone.slots.length > 0 ? [gone, ...state.save.bin.filter((t) => t.id !== gone.id)] : state.save.bin;
+        const currentId = gone === team ? (teams.at(-1)?.id ?? team.id) : team.id;
+        const next = change(state, { teams, currentId, bin: bin.slice(0, 50) });
+        return { ...next, note: { text: `${gone.name} is in the bin.`, undo: true } };
       }
       case 'restore-team': {
         const back = state.save.bin.find((t) => t.id === action.id);

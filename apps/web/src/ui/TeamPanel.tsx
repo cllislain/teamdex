@@ -1,7 +1,7 @@
 import { buffCoverage } from '@teamdex/core';
 import { brownDust2 as pack } from '@teamdex/game-brown-dust-2';
 import { useTeamdex } from '../context.ts';
-import { Link } from '../router.tsx';
+import { Link, useQuery } from '../router.tsx';
 import type { SavedTeam } from '../save.ts';
 import type { Action } from '../state.ts';
 import { toTeam, turnOne } from '../team-rules.ts';
@@ -102,6 +102,8 @@ function Order({ team }: Props) {
 
 function Coverage({ team }: Props) {
   const { byId: units } = useTeamdex();
+  const { query, setQuery } = useQuery();
+  const wanted = query.get('gives');
   const given = new Map([...units.values()].map((u) => [u.id, u.skill?.gives ?? []]));
   const known = team.slots.filter((s) => units.get(s.unitId)?.skill);
   if (known.length === 0) return null;
@@ -122,7 +124,26 @@ function Coverage({ team }: Props) {
           ))}
         </tbody>
       </table>
-      {gaps.length > 0 && <p className="muted">Missing: {gaps.map((g) => g.name).join(', ')}.</p>}
+      {gaps.length > 0 && (
+        <>
+          <p className="muted">Missing. Pick one to see who gives it.</p>
+          <div className="row gaps">
+            {gaps.map(({ categoryId: id, name }) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={wanted === id}
+                onClick={() => {
+                  setQuery({ gives: wanted === id ? null : id });
+                  document.getElementById('pool')?.scrollIntoView({ block: 'nearest' });
+                }}
+              >
+                <Buffs ids={[id]} /> {name}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       {unchecked > 0 && (
         <p className="muted">
           {unchecked} not counted, because {unchecked === 1 ? 'its skill is' : 'their skills are'} not listed anywhere
@@ -138,6 +159,13 @@ export function TeamPanel(props: Props) {
     <aside className="team-panel" aria-label="Team check">
       <TurnOne {...props} />
       <Order {...props} />
+    </aside>
+  );
+}
+
+export function TeamExtras(props: Props) {
+  return (
+    <aside className="team-extras" aria-label="Buffs and place">
       <Coverage {...props} />
       <PlacePicker {...props} />
     </aside>

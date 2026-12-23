@@ -42,9 +42,12 @@ const DAMAGE: readonly (readonly [string, string])[] = [
   ['Damage over time', 'Lands at the end of every turn, yours and the enemy’s: a bleed of 6 turns lands six times.'],
 ];
 const KEYS: readonly (readonly [string, string])[] = [
-  ['Ctrl K', 'Start menu and search'],
+  ['Left and right', 'At home: choose a team'],
+  ['Enter, F, R', 'At home: open the team, fight, turn its cartridge over'],
+  ['Right-click a cartridge', 'Open, fight, copy, or put it in the bin'],
+  ['Ctrl K', 'All apps and search'],
   ['Alt W', 'Close the window on top'],
-  ['Alt D', 'Show the desktop'],
+  ['Alt D', 'Go home'],
   ['Alt with an arrow', 'Snap the window left or right, fill the screen, or let it go'],
   ['Double-click a title', 'Fill the screen, or back'],
   ['Ctrl Z', 'Undo the last change to your teams'],
@@ -53,7 +56,7 @@ const KEYS: readonly (readonly [string, string])[] = [
 ];
 const PAGES = { turns: TURNS, damage: DAMAGE, keys: KEYS } as const;
 
-/** The rules of the game in short, and of this computer. */
+/** The rules of the game in short, and of this console. */
 export function Guide() {
   const { query } = useQuery();
   const page = (Object.keys(PAGES) as (keyof typeof PAGES)[]).find((p) => p === query.get('page')) ?? 'turns';

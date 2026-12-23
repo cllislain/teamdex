@@ -25,6 +25,22 @@ export interface Label {
   readonly emblem: string | null;
 }
 
+/** What is printed on the back: who stands where, and who acts when. */
+export interface Back {
+  readonly rows: number;
+  readonly cols: number;
+  readonly members: readonly {
+    readonly row: number;
+    readonly col: number;
+    /** 0 while they wait until turn 3. */
+    readonly turn: number;
+    readonly name: string;
+    readonly cost: string;
+    readonly portrait: string | null;
+  }[];
+  readonly foot: string;
+}
+
 /** One unit wide and 0.74 tall, lip included. */
 export const CARTRIDGE = { w: 1, h: 0.74, d: 0.13 } as const;
 const PAPER = '#e9e6df';
@@ -115,6 +131,70 @@ function paint(pen: CanvasRenderingContext2D, label: Label, art: readonly (HTMLI
   if (emblem) pen.drawImage(emblem, 40, h - 84, 72, 72);
 }
 
+function paintBack(
+  pen: CanvasRenderingContext2D,
+  back: Back,
+  shell: string,
+  art: readonly (HTMLImageElement | null)[],
+) {
+  const { w, h } = LABEL;
+  const { rows, cols, members, foot } = back;
+  pen.textBaseline = 'alphabetic';
+  pen.fillStyle = PAPER;
+  pen.fillRect(0, 0, w, h);
+  pen.fillStyle = shell;
+  pen.fillRect(44, 40, 584, 46);
+  pen.fillRect(0, h - 84, w, 84);
+  pen.fillStyle = '#ffffff';
+  pen.font = `600 27px ${TEXT}`;
+  pen.textAlign = 'center';
+  pen.fillText('Enemy side', 336, 72);
+  pen.textAlign = 'left';
+  pen.font = `600 33px ${TEXT}`;
+  pen.fillText(foot, 46, h - 31);
+
+  const step = Math.min(592 / cols, 482 / rows);
+  const left = 336 - (step * cols - 8) / 2;
+  const box = (row: number, col: number) => [left + col * step, 104 + row * step, step - 8, step - 8] as const;
+  pen.fillStyle = '#d3cec4';
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      pen.beginPath();
+      pen.roundRect(...box(row, col), 12);
+      pen.fill();
+    }
+  }
+  members.forEach(({ row, col, turn, name, cost }, i) => {
+    const [x, y, size] = box(row, col);
+    const picture = art[i];
+    pen.save();
+    pen.beginPath();
+    pen.roundRect(x, y, size, size, 12);
+    pen.clip();
+    if (picture) pen.drawImage(picture, x, y, size, size);
+    pen.fillStyle = shell;
+    pen.fillRect(x, y, 40, 40);
+    pen.restore();
+    const mark = turn > 0 ? String(turn) : '–';
+    pen.fillStyle = '#ffffff';
+    pen.font = `800 28px ${TEXT}`;
+    pen.textAlign = 'center';
+    pen.fillText(mark, x + 20, y + 30);
+    // The same number again in the list, so a face and a name find each other.
+    const line = 82 + i * 66;
+    pen.fillStyle = shell;
+    pen.fillText(mark, 684, line);
+    pen.fillStyle = INK;
+    pen.font = `700 32px ${TEXT}`;
+    pen.textAlign = 'left';
+    pen.fillText(name, 716, line, 180);
+    pen.font = `500 28px ${TEXT}`;
+    pen.textAlign = 'right';
+    pen.fillText(turn > 0 ? cost : 'turn 3', 982, line);
+    pen.textAlign = 'left';
+  });
+}
+
 function outline(): Shape {
   const { w, h } = CARTRIDGE;
   const [x, top, bottom, lip, step, r] = [w / 2, h / 2, -h / 2, 0.075, 0.05, 0.035];
@@ -150,6 +230,37 @@ const shell = (): ExtrudeGeometry => {
 const ridge = new PlaneGeometry(0.028, 0.012);
 const back = new PlaneGeometry(0.8, 0.5);
 
+/** A sheet of label paper: printed at once, and again when its pictures are there. */
+function printed(
+  urls: readonly (string | null)[],
+  print: (pen: CanvasRenderingContext2D, art: readonly (HTMLImageElement | null)[]) => void,
+): Mesh {
+  const sheet = document.createElement('canvas');
+  sheet.width = LABEL.w;
+  sheet.height = LABEL.h;
+  const pen = sheet.getContext('2d');
+  const map = new CanvasTexture(sheet);
+  map.colorSpace = SRGBColorSpace;
+  map.anisotropy = 8;
+  if (pen) {
+    print(pen, []);
+    void Promise.all(urls.map(image)).then((art) => {
+      print(pen, art);
+      map.needsUpdate = true;
+    });
+  }
+  return new Mesh(
+    new PlaneGeometry(0.872, 0.586),
+    new MeshPhysicalMaterial({
+      map,
+      roughness: 0.9,
+      specularIntensity: 0.25,
+      clearcoat: 0.16,
+      clearcoatRoughness: 0.2,
+    }),
+  );
+}
+
 /** A game cartridge: coloured plastic, grip ridges, and a printed label. */
 export function makeCartridge(label: Label): Group {
   const cartridge = new Group();
@@ -171,38 +282,28 @@ export function makeCartridge(label: Label): Group {
   }
   const plate = new Mesh(back, dark);
   plate.rotation.y = Math.PI;
-  plate.position.z = -front;
+  plate.position.set(0, 0.052, -front);
   cartridge.add(plate);
 
-  const sheet = document.createElement('canvas');
-  sheet.width = LABEL.w;
-  sheet.height = LABEL.h;
-  const pen = sheet.getContext('2d');
-  const map = new CanvasTexture(sheet);
-  map.colorSpace = SRGBColorSpace;
-  map.anisotropy = 8;
-  if (pen) {
-    paint(pen, label, []);
-    void Promise.all([label.place, label.portrait, label.emblem].map(image)).then((art) => {
-      paint(pen, label, art);
-      map.needsUpdate = true;
-    });
-  }
-  const paper = new Mesh(
-    new PlaneGeometry(0.872, 0.586),
-    new MeshPhysicalMaterial({
-      map,
-      roughness: 0.9,
-      specularIntensity: 0.25,
-      clearcoat: 0.16,
-      clearcoatRoughness: 0.2,
-    }),
-  );
+  const paper = printed([label.place, label.portrait, label.emblem], (pen, art) => {
+    paint(pen, label, art);
+  });
   paper.position.set(0, 0.052, front);
   const rim = new Mesh(new PlaneGeometry(0.888, 0.602), dark);
   rim.position.set(0, 0.052, front - 0.0005);
   cartridge.add(rim, paper);
   return cartridge;
+}
+
+/** Prints the back. Only done for a cartridge somebody turns over. */
+export function printBack(cartridge: Group, back: Back, shell: string): void {
+  const art = back.members.map((m) => m.portrait);
+  const paper = printed(art, (pen, pictures) => {
+    paintBack(pen, back, shell, pictures);
+  });
+  paper.rotation.y = Math.PI;
+  paper.position.set(0, 0.052, -CARTRIDGE.d / 2 - 0.003);
+  cartridge.add(paper);
 }
 
 /** Frees one cartridge. The plastic's shape is shared by all of them, so it stays. */

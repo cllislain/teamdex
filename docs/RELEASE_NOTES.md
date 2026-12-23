@@ -1,5 +1,14 @@
 # Release notes
 
+## 2026-12-23, late night
+
+- The cartridge on show leaves the shelf, so there is no empty box any more.
+- Turn a cartridge over (click it, press R, or use Formation) to see who stands where, who acts when, and what it costs.
+- Home works from the keyboard: arrows to choose, Enter to open, F to fight, R to turn over. The keys are on the screen.
+- Right-click a cartridge to open, fight, copy or bin it. The message after a delete has an Undo button.
+- Click a face at home to open that character.
+- Teams: pick a buff you are missing to see who gives it. Buffs and Place moved under the board.
+
 ## 2026-12-23, night
 
 - teamdex is now a games console. Every team is a cartridge on the shelf, with its own label. Pick one with the arrow keys; open an

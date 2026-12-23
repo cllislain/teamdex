@@ -115,7 +115,9 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
   const systemDark = useDarkSystem();
   const [on, setOn] = useState(true);
   const [menu, setMenu] = useState(false);
-  const [context, setContext] = useState<{ readonly x: number; readonly y: number } | null>(null);
+  const [context, setContext] = useState<{ readonly x: number; readonly y: number; readonly team?: string } | null>(
+    null,
+  );
   const [snap, setSnap] = useState<'full' | 'left' | 'right' | null>(null);
 
   const { labels } = save.desk;
@@ -262,7 +264,43 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
   );
   const calm = still || save.desk.scene === 'calm';
   const fix = note?.fix;
-  const contextItems: readonly (readonly [string, Sign, () => void])[] = [
+  const pick = (id: string) => {
+    dispatch({ type: 'switch-team', id });
+  };
+  const teamItems = (id: string): readonly (readonly [string, Sign, () => void])[] => [
+    [
+      'Open team',
+      'teams',
+      () => {
+        pick(id);
+        open('/teams');
+      },
+    ],
+    [
+      'Fight',
+      'battle',
+      () => {
+        pick(id);
+        open('/battle');
+      },
+    ],
+    [
+      'Make a copy',
+      'files',
+      () => {
+        pick(id);
+        dispatch({ type: 'copy-team', id: crypto.randomUUID() });
+      },
+    ],
+    [
+      'Put in the bin',
+      'bin',
+      () => {
+        dispatch({ type: 'delete-team', id });
+      },
+    ],
+  ];
+  const deskItems: readonly (readonly [string, Sign, () => void])[] = [
     [
       'Open teams',
       'teams',
@@ -325,7 +363,12 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
           // Windows and the console keep the browser's own menu, for copying text and links.
           if (!on || (e.target as Element).closest('.window, .console, .start')) return;
           e.preventDefault();
-          setContext({ x: Math.min(e.clientX, innerWidth - 236), y: Math.min(e.clientY, innerHeight - 270) });
+          const id = (e.target as Element).closest<HTMLElement>('[data-team]')?.dataset.team;
+          setContext({
+            x: Math.min(e.clientX, innerWidth - 236),
+            y: Math.min(e.clientY, innerHeight - 270),
+            ...(id !== undefined && { team: id }),
+          });
         }}
       >
         {colours.steel !== undefined && (
@@ -387,6 +430,16 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
                     {fix.label}
                   </button>
                 )}
+                {note.undo && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      dispatch({ type: 'undo' });
+                    }}
+                  >
+                    Undo
+                  </button>
+                )}
                 <button
                   type="button"
                   className="quiet"
@@ -411,7 +464,7 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
             )}
             {context && (
               <ul className="context" role="menu" style={{ left: context.x, top: context.y }}>
-                {contextItems.map(([name, sign, run]) => (
+                {(context.team === undefined ? deskItems : teamItems(context.team)).map(([name, sign, run]) => (
                   <li key={name} role="none">
                     <button
                       type="button"

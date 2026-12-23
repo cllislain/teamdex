@@ -234,6 +234,16 @@ describe('the desktop', () => {
     expect(run([{ type: 'undo' }], gone).save.bin).toEqual([]);
   });
 
+  it('can bin a team that is not open, and stays where it is', () => {
+    const two = run([
+      { type: 'new-team', id: 'b' },
+      { type: 'delete-team', id: 'nuke' },
+    ]);
+    expect([team(two).id, two.save.teams.length, two.save.bin[0]?.id]).toEqual(['b', 1, 'nuke']);
+    expect(two.note?.undo).toBe(true);
+    expect(run([{ type: 'delete-team', id: 'gone' }], two)).toBe(two);
+  });
+
   it('makes teams from a line-up and copies them', () => {
     const slots = [{ unitId: TYR, row: 1, col: 1 }];
     const made = run([{ type: 'new-team', id: 'x', name: 'Physical nuke', slots }]);

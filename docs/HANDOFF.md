@@ -65,6 +65,10 @@ every commit updates this file, small jobs, preview UI before building.
   gone: 19 apps. Fonts are Reddit Sans and Dela Gothic One, so `npm run setup` is needed once before `npm run dev`. Two more picture
   folders are read: `ui/icon/bufficon` and `ui/idcard/bg/background` (about 100 MB).
 
+- 2026-12-23 — Home and Teams, after Master's review of the console ("i like how it look now"). His one complaint was the empty box
+  on the shelf, so the shelf now leaves out the open team. The back of a cartridge (`printBack` in `scene/cartridge.ts`) is only
+  painted when somebody turns it over; `Formation` in `Home.tsx` says the same to screen readers and stands in without 3D.
+
 ## Checking the pages
 
 `npm run check` cannot see pixels. After changing a page: `npm run build && npm start`, then `npm run check:site` in another
