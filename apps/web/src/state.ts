@@ -11,6 +11,8 @@ export interface Note {
   readonly fix?: { readonly label: string; readonly unitId: string; readonly tile: Tile };
   /** Offers to take the last change back. */
   readonly undo?: true;
+  /** Offers to open an address. */
+  readonly go?: { readonly label: string; readonly to: string };
 }
 
 export interface State {
@@ -59,7 +61,7 @@ export type Action =
   | { readonly type: 'windows'; readonly change: (windows: Windows) => Windows }
   /** A whole other save, from a backup. */
   | { readonly type: 'load'; readonly save: Save }
-  | { readonly type: 'say'; readonly text: string }
+  | { readonly type: 'say'; readonly text: string; readonly go?: Note['go'] }
   /** Without an id, the open team. */
   | { readonly type: 'delete-team'; readonly id?: string }
   | { readonly type: 'undo' | 'dismiss' };
@@ -272,7 +274,7 @@ export const createReducer =
           note: { text: 'The backup is loaded.', undo: true },
         };
       case 'say':
-        return { ...state, note: { text: action.text } };
+        return { ...state, note: { text: action.text, ...(action.go && { go: action.go }) } };
       case 'undo': {
         const last = state.past.at(-1);
         if (!last) return state;

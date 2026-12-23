@@ -1,10 +1,24 @@
-import { useMemo, useEffect, useRef, type Dispatch, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type Dispatch, type PointerEvent, type ReactNode } from 'react';
 import { PlaceContext, type Place } from '../router.tsx';
 import type { SavedWindow } from '../save.ts';
 import type { Action } from '../state.ts';
 import { Icon, type Sign } from './icons.tsx';
 import { play } from './sound.ts';
-import { boxOf, close, focus, hide, moveTo, navigate, put, resize, snapAt, type Box, type Size } from './windows.ts';
+import {
+  boxOf,
+  close,
+  focus,
+  hide,
+  moveTo,
+  navigate,
+  put,
+  keyOf,
+  resize,
+  snapAt,
+  turnTo,
+  type Box,
+  type Size,
+} from './windows.ts';
 
 interface Props {
   readonly window: SavedWindow;
@@ -18,7 +32,13 @@ interface Props {
   /** Where the window would snap to if it were let go now. */
   readonly onSnap: (place: 'full' | 'left' | 'right' | null) => void;
   readonly children: ReactNode;
+  /** The booklet that belongs to this window now, and its address. */
+  readonly booklet: ReactNode;
+  readonly book: string | null;
 }
+
+/** How far a booklet sticks out. */
+const BOOK = 424;
 
 const EDGES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'] as const;
 
@@ -43,11 +63,42 @@ function follow(
   addEventListener('pointercancel', onEnd);
 }
 
-export function Window({ window, title, sign, isTop, desk, phone, dispatch, open, onSnap, children }: Props) {
+export function Window({
+  window,
+  title,
+  sign,
+  isTop,
+  desk,
+  phone,
+  dispatch,
+  open,
+  onSnap,
+  children,
+  booklet,
+  book,
+}: Props) {
   const frame = useRef<HTMLElement>(null);
   const { key, to } = window;
   const place = phone ? 'full' : window.place;
-  const box = boxOf({ ...window, place }, desk);
+  const own = boxOf({ ...window, place }, desk);
+  // The window steps aside for its booklet. Without the room for that, the booklet lies on top of it.
+  const step = Math.max(0, own.x + own.w + BOOK - desk.w);
+  const isBeside = place !== 'full' && own.x >= step;
+  // On top of a wide window, the page underneath gets narrower, so nothing is hidden.
+  const makesRoom = book !== null && !isBeside && own.w >= 960;
+  const shift = book !== null && isBeside ? step : 0;
+  const box = { ...own, x: own.x - shift };
+
+  const lastShift = useRef(0);
+  useLayoutEffect(() => {
+    const by = shift - lastShift.current;
+    lastShift.current = shift;
+    if (by === 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    frame.current?.animate(
+      { transform: [`translateX(${by}px)`, 'none'] },
+      { duration: 320, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+    );
+  }, [shift]);
 
   useEffect(() => {
     const now = document.activeElement;
@@ -114,10 +165,14 @@ export function Window({ window, title, sign, isTop, desk, phone, dispatch, open
       to,
       open,
       navigate: (next) => {
-        dispatch({ type: 'windows', change: (w) => navigate(w, key, next) });
+        dispatch({
+          type: 'windows',
+          change: (w) => (keyOf(next) === key ? navigate(w, key, next) : turnTo(w, key, next)),
+        });
       },
+      book,
     }),
-    [to, open, key, dispatch],
+    [to, open, key, dispatch, book],
   );
   const act = (sound: 'close' | 'tick', change: (w: Parameters<typeof hide>[0]) => ReturnType<typeof hide>) => () => {
     play(sound);
@@ -128,7 +183,7 @@ export function Window({ window, title, sign, isTop, desk, phone, dispatch, open
   return (
     <section
       ref={frame}
-      className={`window ${place}${isTop ? ' top' : ''}`}
+      className={`window ${place}${isTop ? ' top' : ''}${makesRoom ? ' makes-room' : ''}`}
       style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
       hidden={window.hidden}
       role="dialog"
@@ -191,6 +246,7 @@ export function Window({ window, title, sign, isTop, desk, phone, dispatch, open
       <div className="window-body">
         <PlaceContext value={inside}>{children}</PlaceContext>
       </div>
+      {booklet && <div className={isBeside ? 'booklet-slot beside' : 'booklet-slot over'}>{booklet}</div>}
       {place === 'free' &&
         !phone &&
         EDGES.map((edge) => (

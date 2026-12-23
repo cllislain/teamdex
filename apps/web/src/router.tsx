@@ -8,6 +8,8 @@ export interface Place {
   readonly navigate: (to: string) => void;
   /** Opens an address in the window it belongs to. */
   readonly open: (to: string) => void;
+  /** The address in the booklet beside this window, if one is open. */
+  readonly book?: string | null;
 }
 
 export const PlaceContext = createContext<Place | null>(null);

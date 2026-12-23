@@ -2460,12 +2460,20 @@ select.has {
 .show-step.after {
   right: 14px;
 }
-.show-name {
-  justify-content: space-between;
+.show-open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
-.show-name strong {
-  display: block;
-  font-size: 1.125rem;
+.show-open:active:not(:disabled) {
+  transform: none;
+}
+.show-open:focus-visible {
+  outline-offset: -6px;
 }
 .memory {
   display: grid;
@@ -3028,4 +3036,343 @@ select.has {
 .chip,
 .spot {
   -webkit-touch-callout: none;
+}
+
+/* ---- many at once ---- */
+.minis-all {
+  display: grid;
+  gap: 16px;
+}
+.minis-all h3 {
+  margin-bottom: 8px;
+}
+.minis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+  gap: 14px 12px;
+}
+.minis[data-size='s'] {
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 9px;
+}
+.minis[data-size='l'] {
+  grid-template-columns: repeat(auto-fill, minmax(214px, 1fr));
+}
+.minis li {
+  min-width: 0;
+  /* Skips the work for those that are scrolled away. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 190px;
+}
+/* A small cartridge: plastic all round, more of it at the foot. */
+.mini {
+  display: grid;
+  gap: 0;
+  align-content: start;
+  justify-content: stretch;
+  width: 100%;
+  height: 100%;
+  padding: 6px 6px 13px;
+  border: 0;
+  border-radius: 12px 12px 7px 7px;
+  background: var(--plastic, var(--shell-steel)) var(--gloss);
+  text-align: left;
+}
+.mini[data-element='fire'] {
+  --plastic: var(--shell-fire);
+}
+.mini[data-element='water'] {
+  --plastic: var(--shell-water);
+}
+.mini[data-element='wind'] {
+  --plastic: var(--shell-wind);
+}
+.mini[data-element='light'] {
+  --plastic: var(--shell-light);
+}
+.mini[data-element='dark'] {
+  --plastic: var(--shell-dark);
+}
+.mini > .art {
+  border-radius: 7px 7px 0 0;
+}
+.mini-label {
+  display: grid;
+  align-content: start;
+  min-height: 64px;
+  padding: 6px 8px;
+  border-radius: 0 0 5px 5px;
+  background: var(--panel);
+  color: var(--text);
+  line-height: 1.2;
+}
+.mini-label strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.minis[data-size='s'] .mini-label strong {
+  -webkit-line-clamp: 1;
+  overflow-wrap: anywhere;
+}
+.mini-label small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mini-label small {
+  color: var(--muted);
+  font-weight: 400;
+}
+.minis[data-size='s'] .mini {
+  padding: 4px 4px 8px;
+}
+.minis[data-size='s'] .mini-label {
+  min-height: 0;
+  padding: 3px 5px 4px;
+  font-size: 0.75rem;
+}
+.minis[data-size='s'] .mini-label small {
+  display: none;
+}
+@media (hover: hover) {
+  .mini {
+    transition: transform 160ms var(--out);
+  }
+  .mini:hover {
+    transform: translateY(-4px);
+  }
+}
+.up-close {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+}
+.strip {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  margin: 0 -16px;
+  padding: 4px 16px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.strip li {
+  flex: none;
+}
+.strip .chip {
+  width: 52px;
+  height: 52px;
+}
+.lineups.many {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+}
+.lineup.compact {
+  align-content: space-between;
+  padding: 11px 12px;
+  contain-intrinsic-size: auto 150px;
+}
+.lineup.compact h3 {
+  font-size: 1rem;
+}
+.lineup.compact .lineup-members {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.lineup.compact .level {
+  padding: 0 5px 1px;
+  font-size: 0.75rem;
+}
+.lineup.compact strong {
+  font-size: 1.0625rem;
+}
+
+.mini.is-open {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- the booklet ---- */
+.booklet-slot {
+  position: absolute;
+  width: 420px;
+}
+/* Behind its window, and out to the side. */
+.booklet-slot.beside {
+  left: calc(100% - 4px);
+  top: 44px;
+  bottom: 12px;
+  z-index: -1;
+  animation: slide-out 380ms var(--out);
+}
+.booklet-slot.over {
+  right: 7px;
+  top: 42px;
+  bottom: 7px;
+  z-index: 3;
+  max-width: calc(100% - 14px);
+  animation: slide-in 320ms var(--out);
+}
+.window.makes-room .window-body {
+  margin-right: 426px;
+}
+.booklet-slot.home-side {
+  right: 0;
+  top: 18px;
+  bottom: calc(var(--bar) + 18px);
+  z-index: 12;
+  max-width: 100vw;
+  animation: slide-in 380ms var(--out);
+}
+@keyframes slide-out {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(104%);
+  }
+}
+/* Paper with a few more pages under it, held by two staples. */
+.booklet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 3px 12px 12px 3px;
+  outline: 0;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow:
+    inset 13px 0 12px -12px color-mix(in srgb, var(--shade) 55%, transparent),
+    3px 3px 0 -1px var(--raised),
+    4px 4px 0 -1px var(--line),
+    7px 7px 0 -2px var(--raised),
+    8px 8px 0 -2px var(--line),
+    0 22px 54px color-mix(in srgb, var(--shade) 55%, transparent);
+  perspective: 1500px;
+}
+.booklet::before,
+.booklet::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  z-index: 2;
+  width: 4px;
+  height: 30px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--white), var(--muted));
+}
+.booklet::before {
+  top: 22%;
+}
+.booklet::after {
+  bottom: 22%;
+}
+.booklet > header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 8px 7px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--shell) var(--gloss);
+  color: var(--white);
+}
+.booklet > header h2 {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.booklet > header h2 span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.booklet > header .quiet {
+  color: var(--white);
+}
+.booklet-page {
+  flex: 1;
+  min-height: 0;
+  padding-left: 6px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--panel);
+  container: window / inline-size;
+  scrollbar-color: var(--line) transparent; /* theme-ok: no colour */
+  transform-origin: 0 50%;
+  animation: turn-page 460ms var(--out);
+}
+@keyframes turn-page {
+  from {
+    opacity: 0.3;
+    transform: rotateY(-68deg);
+  }
+}
+.phone .booklet-slot {
+  inset: 50px 0 0;
+  width: 100%;
+  max-width: none;
+}
+.phone .booklet-slot.home-side {
+  inset: 60px 0 var(--bar);
+}
+
+/* A booklet is narrow, so the pictures get small and the skill comes first. */
+.booklet-page .profile {
+  gap: 14px;
+}
+.booklet-page .profile-card {
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 6px 14px;
+}
+.booklet-page .profile-card .big {
+  grid-row: span 3;
+}
+.booklet-page .turn-page button {
+  min-height: 32px;
+}
+.booklet-page .profile-card dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+.booklet-page .profile-card dl > div {
+  gap: 6px;
+}
+.booklet-page .profile-main {
+  gap: 14px;
+}
+.booklet-page .costume-picker {
+  display: flex;
+  overflow-x: auto;
+  padding: 3px;
+}
+.booklet-page .costume-picker button {
+  flex: 0 0 60px;
+  padding: 0;
+}
+.booklet-page .costume-picker button > .art {
+  margin: 0;
+}
+.booklet-page .costume-picker button > :not(.art) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.booklet-page .costume-picker button[aria-pressed='true'] {
+  outline: 3px solid var(--accent);
+}
+.desk:has(.home-side) .keys {
+  visibility: hidden;
 }

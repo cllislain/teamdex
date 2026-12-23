@@ -2,7 +2,6 @@ import { DAMAGE, ELEMENTS, LEVELS, lineups, ROLES, type CostumeNumbers } from '@
 import { useState } from 'react';
 import { useTeamdex } from '../context.ts';
 import { Icon } from '../desk/icons.tsx';
-import { turnTo } from '../desk/windows.ts';
 import { Link, usePlace, useQuery } from '../router.tsx';
 import { currentTeam } from '../state.ts';
 import { GearEditor } from '../ui/GearEditor.tsx';
@@ -71,11 +70,10 @@ function Costume({ unit }: { unit: Unit }) {
           className="main"
           title={currentTeam(save).name}
           onClick={() => {
-            if (!isHere) dispatch({ type: 'join', unitId: unit.id });
-            open('/teams');
+            dispatch({ type: isHere ? 'take-off' : 'join', unitId: unit.id });
           }}
         >
-          {isHere ? 'On the open team' : 'Add to team'}
+          {isHere ? 'Take off the team' : 'Add to team'}
         </button>
       </div>
       <div className="row my-level">
@@ -152,7 +150,7 @@ function Costume({ unit }: { unit: Unit }) {
 
 export function CharacterPage() {
   const { characters, save, dispatch } = useTeamdex();
-  const { to } = usePlace();
+  const { to, navigate } = usePlace();
   const { query, setQuery } = useQuery();
   const slug = to.split('?')[0]?.split('/')[2];
   const character = characters.find((c) => c.slug === slug);
@@ -164,7 +162,7 @@ export function CharacterPage() {
   const turn = (by: -1 | 1) => () => {
     const next = characters[(at + by + characters.length) % characters.length];
     if (!next) return;
-    dispatch({ type: 'windows', change: (w) => turnTo(w, `characters/${character.slug}`, `/characters/${next.slug}`) });
+    navigate(`/characters/${next.slug}`);
   };
   const facts = [
     ['Element', attributes ? ELEMENTS[attributes.element].name : 'Not known yet'],
@@ -216,6 +214,7 @@ export function CharacterPage() {
               key={u.id}
               type="button"
               data-costume={u.id}
+              title={u.costume}
               aria-pressed={u.id === unit.id}
               onClick={() => {
                 setQuery({ costume: u.id });

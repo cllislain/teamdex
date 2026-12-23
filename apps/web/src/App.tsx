@@ -18,6 +18,7 @@ import {
 import { sendSave } from './api.ts';
 import { TeamdexContext, type Teamdex } from './context.ts';
 import { APPS, resolve } from './desk/apps.tsx';
+import { Booklet, isPage } from './desk/Booklet.tsx';
 import { Home } from './desk/Home.tsx';
 import { Icon, Mark } from './desk/icons.tsx';
 import { play, setVolume } from './desk/sound.ts';
@@ -134,6 +135,8 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
   const [on, setOn] = useState(true);
   const [menu, setMenu] = useState(false);
   const [context, setContext] = useState<MenuAt | null>(null);
+  /** The open booklet, and the window it belongs to. null is the home screen. */
+  const [book, setBook] = useState<{ readonly at: string | null; readonly to: string } | null>(null);
   const [snap, setSnap] = useState<'full' | 'left' | 'right' | null>(null);
 
   const { labels, glass = !solidSystem() } = save.desk;
@@ -192,15 +195,29 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
     },
     [characters, save, desk, spots],
   );
+  const showNow = (to: string) => {
+    if (!isPage(to)) {
+      open(to);
+      return;
+    }
+    if (!resolve(to, { characters, save })) {
+      dispatch({ type: 'say', text: `There is nothing at ${to}.` });
+      return;
+    }
+    play('open');
+    setBook({ at: top?.key ?? null, to });
+  };
   const openNow = useRef(open);
+  const show = useRef(showNow);
   useEffect(() => {
     openNow.current = open;
-  }, [open]);
+    show.current = showNow;
+  });
   // The same function for good, so handing it on redraws nothing.
   const openAnything = useCallback((to: string) => {
     // A moment later, so what was only just made can be opened too.
     setTimeout(() => {
-      openNow.current(to);
+      show.current(to);
     });
   }, []);
   const address = top?.to ?? '/';
@@ -235,6 +252,8 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
         e.preventDefault();
         setMenu((m) => !m);
       } else if (e.key === 'Escape') {
+        // One thing at a time: a menu first, then the booklet.
+        if (!document.querySelector('.start, .context')) setBook(null);
         setMenu(false);
         setContext(null);
         dispatch({ type: 'dismiss' });
@@ -310,7 +329,28 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
   const later = useDeferredValue(value);
   const calm = still || save.desk.scene === 'calm';
   const fix = note?.fix;
-  const tools = { save, dispatch, open };
+  const tools = { save, dispatch, open: openAnything };
+  const page = book ? resolve(book.to, { characters, save }) : null;
+  const turnBook = useCallback((to: string) => {
+    setBook((b) => b && { ...b, to });
+  }, []);
+  const booklet = book && page && (
+    <Booklet
+      to={book.to}
+      page={page}
+      open={openAnything}
+      onTurn={turnBook}
+      onClose={() => {
+        play('close');
+        setBook(null);
+      }}
+      onPopOut={() => {
+        setBook(null);
+        open(book.to);
+      }}
+    />
+  );
+  const isAtHome = book?.at === null && !top;
   const pins = save.desk.pins ?? APPS.filter((a) => a.pinned).map((a) => a.id);
   const pinned = pins.flatMap((id) => APPS.find((a) => a.id === id) ?? []);
   const change = (what: (w: windows.Windows) => windows.Windows) => {
@@ -493,6 +533,8 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
                         dispatch={dispatch}
                         open={openAnything}
                         onSnap={setSnap}
+                        booklet={book?.at === w.key ? booklet : null}
+                        book={page && book?.at === w.key ? book.to : null}
                       >
                         <Safe>
                           <Suspense fallback={<p className="app muted">Loading</p>}>
@@ -510,6 +552,7 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
                 })}
             </main>
 
+            {isAtHome && booklet && <div className="booklet-slot home-side">{booklet}</div>}
             {note && (
               <div className="toast" role="status">
                 <span>{note.text}</span>
@@ -521,6 +564,17 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
                     }}
                   >
                     {fix.label}
+                  </button>
+                )}
+                {note.go && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      dispatch({ type: 'dismiss' });
+                      if (note.go) open(note.go.to);
+                    }}
+                  >
+                    {note.go.label}
                   </button>
                 )}
                 {note.undo && (

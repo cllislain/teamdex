@@ -94,6 +94,15 @@ every commit updates this file, small jobs, preview UI before building.
   `teamdex-backups` beside the save), `state.past` holds any part of the save (`set` with `say` can be undone). New optional
   save fields: `desk.spots`, `desk.pins`. `open` from the context waits a moment, so what was only just made can be opened.
 
+- 2026-12-23 — Grids, after "for things like this, they should also have grid view". Rule: a long list never shows one thing at a time
+  only, and never stops early without a way on. `ui/View.tsx` keeps Grid or Details per app in `desk.views`; in the gallery a card
+  in the address means up close. He asked whether the asset repo updates the app: it does for pictures after a `git pull`; names,
+  skills and SP are in `data/` and only change by hand.
+
+- 2026-12-24 — Booklets, after "there are things that doesn't have to be like when clicked, should open another window". `desk/Booklet.tsx`:
+  `open` from the context shows addresses about one thing (`isPage`: a character, a note) beside the window on top, or at home. A link
+  from outside, and "Open in a window", still make a window. `Window.tsx` steps aside for it, or puts it on top when there is no room.
+
 ## Checking the pages
 
 `npm run check` cannot see pixels. After changing a page: `npm run build && npm start`, then `npm run check:site` in another

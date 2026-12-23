@@ -24,6 +24,9 @@ export interface Label {
   readonly place: string | null;
   readonly portrait: string | null;
   readonly emblem: string | null;
+  /** For a cartridge that has to say everything itself: the numbers, and what the skill does. */
+  readonly facts?: string;
+  readonly about?: readonly string[];
 }
 
 /** What is printed on the back: who stands where, and who acts when. */
@@ -67,9 +70,9 @@ const image = (url: string | null): Promise<HTMLImageElement | null> =>
   url === null ? Promise.resolve(null) : images.get(url);
 
 /** Breaks a title over lines and picks the biggest size that fits. */
-function fitTitle(pen: CanvasRenderingContext2D, title: string, width: number, height: number) {
+function fitTitle(pen: CanvasRenderingContext2D, title: string, width: number, height: number, most = 108) {
   const words = title.split(' ');
-  for (let size = 108; size > 30; size -= 6) {
+  for (let size = most; size > 30; size -= 6) {
     pen.font = `${size}px ${TITLE}`;
     const lines: string[] = [];
     for (const word of words) {
@@ -82,6 +85,29 @@ function fitTitle(pen: CanvasRenderingContext2D, title: string, width: number, h
     if (fits && lines.length * size * 1.08 <= height) return { size, lines };
   }
   return { size: 30, lines: [title] };
+}
+
+/** Sentences over at most so many rows, each as wide as it may be. What does not fit ends in dots. */
+function wrapped(
+  pen: CanvasRenderingContext2D,
+  sentences: readonly string[],
+  widthOf: (row: number) => number,
+  most: number,
+): string[] {
+  const rows: string[] = [];
+  for (const sentence of sentences) {
+    let isFirst = true;
+    for (const word of sentence.split(' ')) {
+      const last = rows.at(-1);
+      const longer = isFirst || last === undefined ? word : `${last} ${word}`;
+      const isNew = isFirst || last === undefined || pen.measureText(longer).width > widthOf(rows.length - 1);
+      if (isNew) rows.push(word);
+      else rows[rows.length - 1] = longer;
+      isFirst = false;
+    }
+  }
+  if (rows.length <= most) return rows;
+  return [...rows.slice(0, Math.max(0, most - 1)), `${rows[Math.max(0, most - 1)] ?? ''} ...`];
 }
 
 const LABEL = { w: 1024, h: 688 } as const;
@@ -98,7 +124,8 @@ function paint(pen: CanvasRenderingContext2D, label: Label, art: readonly (HTMLI
     const s = place.naturalHeight;
     pen.drawImage(place, s * 0.16, 0, (s * (w - split)) / h, s, split, 0, w - split, h);
   }
-  if (portrait) pen.drawImage(portrait, split - 40, h - 560, 560, 560);
+  // Big enough to keep the face in the upper half and still reach the foot.
+  if (portrait) pen.drawImage(portrait, split - 62, h - 650, 650, 650);
   // The paper runs under the title in a slope, so the two halves belong together.
   pen.fillStyle = PAPER;
   pen.beginPath();
@@ -119,11 +146,33 @@ function paint(pen: CanvasRenderingContext2D, label: Label, art: readonly (HTMLI
   pen.fillStyle = INK;
   pen.font = `700 27px ${TEXT}`;
   pen.fillText(label.print, 46, 66);
-  const { size, lines } = fitTitle(pen, label.title, split - 96, 400);
+  const { facts, about } = label;
+  const { size, lines } = about
+    ? fitTitle(pen, label.title, split - 80, 150, 72)
+    : fitTitle(pen, label.title, split - 96, 400);
   pen.font = `${size}px ${TITLE}`;
   lines.forEach((l, i) => {
     pen.fillText(l, 44, 100 + size + i * size * 1.08);
   });
+  if (facts !== undefined && about) {
+    let y = 100 + size * (1 + (lines.length - 1) * 1.08) + 50;
+    pen.fillStyle = label.shell;
+    pen.font = `800 31px ${TEXT}`;
+    pen.fillText(facts, 46, y, split - 90);
+    pen.fillStyle = INK;
+    pen.font = `500 26px ${TEXT}`;
+    y += 44;
+    // The paper gets narrower towards the foot.
+    for (const line of wrapped(
+      pen,
+      about,
+      (row) => split - 74 - ((y + row * 33) / h) * 80,
+      Math.floor((h - 112 - y) / 33) + 1,
+    )) {
+      pen.fillText(line, 46, y);
+      y += 33;
+    }
+  }
   pen.fillStyle = '#ffffff';
   pen.font = `600 33px ${TEXT}`;
   pen.fillText(label.line, emblem ? 122 : 46, h - 36, split - 190);

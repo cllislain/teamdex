@@ -1,9 +1,11 @@
-import { brownDust2 as pack } from '@teamdex/game-brown-dust-2';
+import { brownDust2 as pack, linesAt } from '@teamdex/game-brown-dust-2';
 import { useTeamdex } from '../context.ts';
 import { Link, useQuery } from '../router.tsx';
 import { AttributeFilters, ClearFilters, MineFilter, passes, SearchBox } from '../ui/Filters.tsx';
 import { Portrait } from '../ui/Picture.tsx';
+import { Buffs } from '../ui/Buffs.tsx';
 import { SkillText } from '../ui/SkillText.tsx';
+import { useView, ViewChoice } from '../ui/View.tsx';
 import { matches, spOf } from '../units.ts';
 
 /** Finds costumes by what they do. */
@@ -12,6 +14,7 @@ export function Skills() {
   const { query, setQuery } = useQuery();
   const gives = query.get('gives');
   const target = query.get('target');
+  const view = useView('skills', 'details');
   const found = units.filter(
     (u) =>
       u.skill !== null &&
@@ -24,6 +27,7 @@ export function Skills() {
   return (
     <div className="app">
       <div className="filters">
+        <ViewChoice app="skills" view={view} />
         <SearchBox label="Any word in a skill" />
         <label>
           Gives{' '}
@@ -62,8 +66,35 @@ export function Skills() {
       <p className="count">
         {found.length} {found.length === 1 ? 'skill' : 'skills'} <ClearFilters />
       </p>
-      <ul className="skill-list">
-        {found.slice(0, 80).map((u) => (
+      {view === 'grid' && (
+        <ul className="grid">
+          {found.map((u) => (
+            <li key={u.id} data-costume={u.id}>
+              <Link
+                to={`/characters/${u.slug}?costume=${u.id}`}
+                className="tile"
+                title={u.skill ? linesAt(u.skill, u.level).join('\n') : undefined}
+              >
+                <span className="art" data-element={u.attributes?.element}>
+                  <Portrait unit={u} lazy />
+                </span>
+                <span className="tile-name">{u.costume}</span>
+                <span className="tile-info">
+                  <span>{u.character}</span>
+                  <span>{spOf(u) ?? '?'} SP</span>
+                </span>
+                {u.skill?.gives && (
+                  <span className="tile-info">
+                    <Buffs ids={u.skill.gives} />
+                  </span>
+                )}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      <ul className="skill-list" hidden={view === 'grid'}>
+        {(view === 'grid' ? [] : found).map((u) => (
           <li key={u.id} data-costume={u.id}>
             <span className="art" data-element={u.attributes?.element}>
               <Portrait unit={u} lazy />
@@ -80,7 +111,6 @@ export function Skills() {
           </li>
         ))}
       </ul>
-      {found.length > 80 && <p className="muted">The first 80. Filter to see the rest.</p>}
       {found.length === 0 && <p>No skill matches these filters.</p>}
     </div>
   );

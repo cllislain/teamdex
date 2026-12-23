@@ -107,6 +107,8 @@ async function visit(options, change = () => {}) {
     await page.locator('.status', { hasText: /^Saved$/ }).waitFor();
   };
   const win = (name) => page.getByRole('dialog', { name, exact: true });
+  /** The booklet beside a window, or at home. */
+  const booklet = (name) => page.getByRole('region', { name: `Booklet: ${name}`, exact: true });
   const button = (name, scope = page) => scope.getByRole('button', { name, exact: typeof name === 'string' });
   const drag = async (fromX, fromY, toX, toY) => {
     await page.mouse.move(fromX, fromY);
@@ -121,12 +123,12 @@ async function visit(options, change = () => {}) {
     return [b.x + b.width / 2, b.y + b.height / 2];
   };
   const move = async (from, to) => drag(...(await center(from)), ...(await center(to)));
-  return { context, page, state, open, saved, win, button, drag, center, move };
+  return { context, page, state, open, saved, win, booklet, button, drag, center, move };
 }
 const DESKTOP = { viewport: { width: 1440, height: 900 } };
 
 if (wants('home')) {
-  const { page, state, open, saved, win, button, context } = await visit(DESKTOP);
+  const { page, state, open, saved, win, booklet, button, context } = await visit(DESKTOP);
   await open('/');
   const shelf = page.getByRole('list', { name: 'Shelf' });
   const now = page.getByRole('region', { name: 'This team' });
@@ -193,14 +195,13 @@ if (wants('home')) {
   ok('an empty team offers to be built', true);
   await button('Physical nuke', shelf).click();
   await now.getByRole('link', { name: 'Tyr' }).click();
-  await win('Tyr').waitFor();
-  ok('a face opens its character', true);
-  await button('Next character', win('Tyr')).click();
+  await booklet('Tyr').waitFor();
+  ok('a face opens its booklet, not a window', (await page.locator('.window:visible').count()) === 0);
+  await button('Next character', booklet('Tyr')).click();
   await page.waitForTimeout(150);
-  ok(
-    'and turns to the next one in the same window',
-    (await win('Tyr').count()) === 0 && (await page.locator('.window.top').count()) === 1,
-  );
+  ok('and turns its page', (await booklet('Tyr').count()) === 0 && (await page.locator('.booklet').count()) === 1);
+  await page.keyboard.press('Escape');
+  ok('Escape puts it away', (await page.locator('.booklet').count()) === 0);
   await page.keyboard.press('Alt+d');
   await button('Valze, Night of Betrayal', shelf).click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Rename' }).click();
@@ -216,7 +217,7 @@ if (wants('home')) {
 }
 
 if (wants('desk')) {
-  const { page, state, open, saved, win, button, drag, context } = await visit(DESKTOP);
+  const { page, state, open, saved, win, booklet, button, drag, context } = await visit(DESKTOP);
   const icon = (name) => page.getByRole('navigation', { name: 'Apps' }).getByRole('button', { name, exact: true });
   const isTop = (name) => win(name).evaluate((e) => e.classList.contains('top'));
   /** Measures a window once it has stopped moving. */
@@ -322,8 +323,11 @@ if (wants('desk')) {
   const hit = await page.locator('.hits [role=option]').first().innerText();
   ok('search finds a costume', hit.includes('Dominant Santa'), hit);
   await page.keyboard.press('Enter');
+  await booklet('Valze').waitFor();
+  ok('Enter opens it on the right costume', (await booklet('Valze').innerText()).includes('Hits for 500% M.ATK'));
+  await button('Open in a window', booklet('Valze')).click();
   await win('Valze').waitFor();
-  ok('Enter opens it on the right costume', page.url().endsWith('?costume=valze-dominant-santa'), page.url());
+  ok('a booklet can become a window', page.url().endsWith('?costume=valze-dominant-santa'), page.url());
   await button('All apps').click();
   ok('all 20 apps are listed', (await page.locator('.start-apps button').count()) === 20);
   await page.keyboard.press('Escape');
@@ -376,7 +380,7 @@ if (wants('desk')) {
 }
 
 if (wants('apps')) {
-  const { page, state, open, saved, win, button, drag, center, move, context } = await visit(DESKTOP);
+  const { page, state, open, saved, win, booklet, button, drag, center, move, context } = await visit(DESKTOP);
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: HOME });
   const tiles = (scope) => scope.locator('.grid > li').count();
 
@@ -427,8 +431,42 @@ if (wants('apps')) {
     return images.filter((image) => image.naturalWidth === 0).map((image) => image.src);
   });
   ok('every picture loads', broken.length === 0, broken.slice(0, 3).join());
+  await open('/gallery');
+  const gallery = win('Gallery');
+  await gallery.locator('.mini').first().waitFor();
+  ok('the gallery starts with all 194 in a grid', (await gallery.locator('.mini').count()) === 194);
+  await gallery.getByRole('combobox', { name: 'Sort' }).selectOption('element');
+  ok('and groups them', (await gallery.locator('.minis-all h3').allInnerTexts())[0].startsWith('Fire'));
+  await gallery.locator('.mini[data-costume="valze-dominant-santa"]').click();
+  await booklet('Valze').waitFor();
+  ok(
+    'a click opens the booklet',
+    (await page.locator('.window').count()) === (await page.locator('.window[data-window]').count()),
+  );
+  await gallery.locator('.mini[data-costume="valze-night-of-betrayal"]').click();
+  await booklet('Valze').getByText('Blade of Betrayal').waitFor();
+  ok('another click shows that one', true);
+  await button('Up close', gallery).click();
+  await gallery.locator('.strip').waitFor();
+  const inFront = () => gallery.getByRole('status').innerText();
+  ok('up close it is in front', (await inFront()).startsWith('Valze (Night of Betrayal)'), await inFront());
+  await gallery.locator('.strip [data-costume="tyr-starlight-guardian"]').click();
+  await booklet('Tyr').waitFor();
+  ok('the strip jumps to any other, and the booklet follows', (await inFront()).startsWith('Tyr'));
+  await page.keyboard.press('Escape');
+  await gallery.getByRole('button', { name: 'Open Tyr (Starlight Guardian)' }).press('Enter');
+  await booklet('Tyr').waitFor();
+  ok('the cartridge in front opens', true);
+  await page.keyboard.press('Escape');
+  await button('Grid', gallery).click();
+  await page.waitForTimeout(150);
+  ok(
+    'back in the grid, that one is there',
+    (await page.evaluate(() => document.activeElement?.getAttribute('data-costume'))) === 'tyr-starlight-guardian',
+  );
   await open('/skills');
   const finder = win('Skill finder');
+  ok('the skill finder holds every skill', (await finder.locator('.skill-list > li').count()) === 193);
   await finder.getByRole('combobox', { name: 'Gives' }).selectOption('matk');
   const givers = await finder.locator('.skill-list a').allInnerTexts();
   ok(
@@ -523,10 +561,15 @@ if (wants('apps')) {
   await button('Mine', win('Costumes')).click();
   ok('Costumes can show only his', (await tiles(win('Costumes'))) === 2);
   await open('/lineups?q=tyr');
+  await button('Details', win('Meta teams')).click();
   ok(
     'meta teams say who is missing',
     (await win('Meta teams').locator('.lineup').first().innerText()).includes('You have '),
   );
+  await saved();
+  ok('the view is kept', state.save.desk.views.lineups === 'details');
+  await button('Grid', win('Meta teams')).click();
+  await saved();
 
   // ---- teams ----
   await open('/teams');
@@ -595,7 +638,9 @@ if (wants('apps')) {
   await open('/lineups?q=');
   ok('all 100 meta teams are there', (await win('Meta teams').locator('.lineup').count()) === 100);
   await open('/lineups?q=dominant%20santa');
-  await button('Copy to my teams', win('Meta teams')).first().click();
+  await button(/^Copy .* to my teams$/, win('Meta teams'))
+    .first()
+    .click();
   await saved();
   const copied = state.save.teams.find((t) => t.id === state.save.currentId);
   ok(
@@ -685,7 +730,7 @@ if (wants('apps')) {
   );
   await open('/files');
   await button('New note', win('Notes')).click();
-  await win('Note 1').getByRole('textbox', { name: 'Text' }).fill('save for Valze');
+  await booklet('Note 1').getByRole('textbox', { name: 'Text' }).fill('save for Valze');
   await saved();
   ok('a note is saved', state.save.files[0].text === 'save for Valze');
   await open('/terminal');
@@ -730,7 +775,19 @@ const APPS = [
     'damage',
     'tiers',
   ],
-  ['today', 'pulls', 'codes', 'files', 'terminal', 'memory', 'settings', 'bin', 'battle', 'gallery'],
+  [
+    'today',
+    'pulls',
+    'codes',
+    'files',
+    'terminal',
+    'memory',
+    'settings',
+    'bin',
+    'battle',
+    'gallery',
+    'gallery?card=valze-dominant-santa',
+  ],
 ].flat();
 for (const [width, height, touch] of [
   [390, 844, true],

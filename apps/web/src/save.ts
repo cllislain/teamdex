@@ -109,6 +109,8 @@ const deskSchema = z.object({
   resetHour: z.number().int().min(0).max(23),
   /** By app. */
   spots: z.record(z.string().max(60), spotSchema).optional(),
+  /** By app: many at once, or fewer with more about each. Missing means the app's own choice. */
+  views: z.record(z.string().max(60), z.enum(['grid', 'details'])).optional(),
   /** The apps with a key on the console, in order. Missing means the usual ones. */
   pins: z.array(z.string().max(60)).max(30).optional(),
   /** Bottom to top. */

@@ -1,5 +1,21 @@
 # Release notes
 
+## 2026-12-24, booklets
+
+- Costumes and notes open as a booklet that slides out beside the window you are in, not as another window. Click another costume and
+  the page turns. Esc puts it away, and it can still get a window of its own.
+- Click a cartridge to open it, in the grid and in 3D. The bar under the 3D view is gone: level, SP, cooldown and what the skill does
+  are printed on the cartridge.
+- Portraits sit higher on every cartridge.
+- Copying a meta team and adding someone to your team no longer open another window either.
+
+## 2026-12-23, grids
+
+- Gallery opens as a grid of all 194 cartridges, in three sizes, sorted by character, element or your level. Up close
+  shows them in 3D, with a strip of all the others below.
+- Meta teams and Skill finder have a grid too, and remember which view you like.
+- Skill finder shows all 193 skills. It stopped at 80.
+
 ## 2026-12-23, quality of life
 
 - Right-click a costume anywhere: open the page, add to the team, damage, raise or lower the level, potentials, favourite.

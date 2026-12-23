@@ -19,6 +19,7 @@ export class GalleryScene {
   private readonly backdrop = new Backdrop();
   private still = false;
   private first = true;
+  private lift = 0;
   private cards: readonly GalleryCard[] = [];
   private at = 0;
   private goal = 0;
@@ -63,6 +64,16 @@ export class GalleryScene {
     this.goal = index;
     if (this.still || Math.abs(this.at - index) > SIDE) this.at = index;
   }
+  /** Which card is under a point on the screen. */
+  cardAt(x: number, y: number): number | null {
+    const found = this.stage.under(x, y, [...this.shown.values()]);
+    for (const [i, card] of this.shown) if (card === found) return i;
+    return null;
+  }
+  /** The one in front jumps up for a moment, as its booklet comes out. */
+  hop(): void {
+    this.lift = 1;
+  }
   point(x: number, y: number): void {
     this.lean = { x, y };
     this.backdrop.point(x, y);
@@ -73,6 +84,7 @@ export class GalleryScene {
     const { camera } = this.stage;
     camera.position.z = 1.5 + 4.9 * Math.max(1, 1.2 / camera.aspect);
     this.at = ease(this.at, this.goal, 8, step);
+    this.lift = ease(this.lift, 0, 5, step);
     for (const [i, card] of this.shown) {
       if (Math.abs(i - this.at) <= SIDE + 1) continue;
       dropCartridge(card);
@@ -93,7 +105,11 @@ export class GalleryScene {
       const away = i - this.at;
       const near = Math.max(0, 1 - Math.abs(away));
       const side = Math.sign(away) * Math.min(1, Math.abs(away));
-      card.position.set(side * 1.75 + away * 0.92, near * 0.1, near * 1.5 - Math.abs(away) * 0.2);
+      card.position.set(
+        side * 1.75 + away * 0.92,
+        near * (0.1 + Math.sin(this.lift * Math.PI) * 0.22),
+        near * 1.5 - Math.abs(away) * 0.2,
+      );
       card.rotation.y = side * -0.95 + near * (this.lean.x * 0.5 + Math.sin(time * 0.7) * 0.05);
       card.rotation.x = near * this.lean.y * 0.3;
     }

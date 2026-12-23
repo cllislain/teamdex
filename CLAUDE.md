@@ -52,6 +52,8 @@ Start here: docs/HOW_IT_WORKS.md. Continuing work: docs/HANDOFF.md.
 - Rejected, never bring back: the literal motherboard, cut corners, pink on black, Chakra Petch, landing pages, slogans, moody
   green, neon rainbows, pixel or voxel art, plain database pages.
 - The game's own full-body art (`idcard/bg/cutscene`, `home_wallpaper`) is mostly pin-ups. Use portraits, places and icons only.
+- A click shows details where he is: a booklet at the side, never a new window he did not ask for. What looks like a thing opens when
+  it is clicked, without a second button. Long lists have a grid.
 - 3D has a job: the teams, the battle, the gallery. It rests when covered, slows down behind windows, and teamdex works without it.
 - Mobile first (390), then tablet (768–1194), then desktop (1440). Check all three.
 - Every element follows the theme tokens; exceptions need `/* theme-ok: why */`; a test enforces it.

@@ -6,30 +6,69 @@ import { arrange } from '../formation.ts';
 import { Link, useQuery } from '../router.tsx';
 import { Choice, ClearFilters, MineFilter, SearchBox } from '../ui/Filters.tsx';
 import { Portrait } from '../ui/Picture.tsx';
+import { useView, ViewChoice, type View } from '../ui/View.tsx';
 import { short } from '../scene/short.ts';
 import { newTeam } from '../save.ts';
 import { matches } from '../units.ts';
 
-function Team({ lineup, damage }: { lineup: Lineup; damage: number }) {
-  const { save, byId, dispatch, open } = useTeamdex();
+function Team({ lineup, damage, view }: { lineup: Lineup; damage: number; view: View }) {
+  const { save, byId, dispatch } = useTeamdex();
   const hasList = Object.keys(save.owned).length > 0;
+  const copy = () => {
+    const slots = arrange(
+      lineup.members.map((m) => m.unitId),
+      byId,
+    );
+    dispatch({ type: 'new-team', id: crypto.randomUUID(), name: lineup.name, slots });
+    dispatch({ type: 'say', text: `${lineup.name} is on your shelf.`, go: { label: 'Open team', to: '/teams' } });
+  };
   const have = lineup.members.filter((m) => byId.get(m.unitId)?.mine).length;
+  if (view === 'grid') {
+    return (
+      <li className="lineup compact">
+        <h3>{lineup.name}</h3>
+        <ol className="lineup-members">
+          {lineup.members.map((m) => {
+            const unit = byId.get(m.unitId);
+            if (!unit) return null;
+            return (
+              <li key={m.unitId} data-costume={m.unitId}>
+                <Link
+                  to={`/characters/${unit.slug}?costume=${unit.id}`}
+                  title={unit.name}
+                  aria-label={unit.name}
+                  className={hasList && !unit.mine ? 'missing' : undefined}
+                >
+                  <span className="art" data-element={unit.attributes?.element}>
+                    <Portrait unit={unit} lazy />
+                    {unit.mine && <b className="level">+{unit.level}</b>}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="lineup-head">
+          <span>
+            <strong>{short(damage)}</strong>
+            <small className="muted">
+              {' '}
+              {lineup.kind === 'physical' ? 'Physical' : 'Magic'}
+              {hasList && have < lineup.members.length && `, ${lineup.members.length - have} missing`}
+            </small>
+          </span>
+          <button type="button" aria-label={`Copy ${lineup.name} to my teams`} onClick={copy}>
+            Copy
+          </button>
+        </div>
+      </li>
+    );
+  }
   return (
     <li className="lineup">
       <div className="lineup-head">
         <h3>{lineup.name}</h3>
-        <button
-          type="button"
-          className="main"
-          onClick={() => {
-            const slots = arrange(
-              lineup.members.map((m) => m.unitId),
-              byId,
-            );
-            dispatch({ type: 'new-team', id: crypto.randomUUID(), name: lineup.name, slots });
-            open('/teams');
-          }}
-        >
+        <button type="button" className="main" onClick={copy}>
           Copy to my teams
         </button>
       </div>
@@ -74,6 +113,7 @@ export function Lineups() {
   const { byId, save } = useTeamdex();
   const { query } = useQuery();
   const kind = query.get('kind');
+  const view = useView('lineups', 'grid');
   // Each one plays the fight set in Battle, with his own levels.
   const damage = useMemo(() => {
     const start = pack.sharedResource?.start ?? 0;
@@ -97,6 +137,7 @@ export function Lineups() {
   return (
     <div className="app">
       <div className="filters">
+        <ViewChoice app="lineups" view={view} />
         <SearchBox label="Team, character or costume" />
         <Choice
           name="kind"
@@ -112,9 +153,9 @@ export function Lineups() {
       <p className="count">
         {found.length} {found.length === 1 ? 'team' : 'teams'} <ClearFilters />
       </p>
-      <ul className="lineups">
+      <ul className={view === 'grid' ? 'lineups many' : 'lineups'}>
         {found.map((l) => (
-          <Team key={l.id} lineup={l} damage={damage.get(l.id) ?? 0} />
+          <Team key={l.id} lineup={l} damage={damage.get(l.id) ?? 0} view={view} />
         ))}
       </ul>
       {found.length === 0 && <p>No team matches.</p>}
