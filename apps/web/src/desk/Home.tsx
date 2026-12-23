@@ -1,18 +1,13 @@
-import { findMode } from '@teamdex/core';
-import { brownDust2 as pack, ELEMENTS } from '@teamdex/game-brown-dust-2';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useTeamdex } from '../context.ts';
-import { leadOf } from '../lead.ts';
-import type { SavedTeam } from '../save.ts';
 import { Link, PlaceContext } from '../router.tsx';
 import type { Back } from '../scene/cartridge.ts';
 import type { HomeScene, HomeTeam, Spots } from '../scene/home.ts';
-import { pictureAt, placeOf } from '../scene/places.ts';
+import { pictureAt } from '../scene/places.ts';
 import { currentTeam } from '../state.ts';
-import { turnOne } from '../team-rules.ts';
+import { backOf, describe, labelOf, turnOneOf } from '../team-label.ts';
 import { Buffs } from '../ui/Buffs.tsx';
 import { Portrait } from '../ui/Picture.tsx';
-import { spOf, type Unit } from '../units.ts';
 import { play } from './sound.ts';
 import { useMinute } from './useDesk.ts';
 
@@ -28,36 +23,6 @@ interface Props {
   readonly covered: boolean;
   readonly shells: Readonly<Record<string, string>>;
 }
-
-function describe(team: SavedTeam, units: ReadonlyMap<string, Unit>) {
-  const lead = leadOf(team, units);
-  const element = lead?.attributes?.element;
-  return { lead, element, place: placeOf(team.place, lead?.id, element) };
-}
-
-/** Where everybody stands and when they act, for the back of the cartridge. */
-function backOf(team: SavedTeam, units: ReadonlyMap<string, Unit>): Back {
-  const { rows, cols } = findMode(pack, team.modeId)?.battlefield ?? { rows: 3, cols: 4 };
-  const acting = team.slots.filter((s) => !team.held.includes(s.unitId));
-  const sp = turnOneOf(team, units);
-  return {
-    rows,
-    cols,
-    foot: `${sp.spent} of ${sp.start} SP on turn 1`,
-    members: team.slots.flatMap((slot) => {
-      const unit = units.get(slot.unitId);
-      if (!unit) return [];
-      const { row, col } = slot;
-      const cost = `${spOf(unit) ?? '?'} SP`;
-      return [{ row, col, turn: acting.indexOf(slot) + 1, name: unit.character, cost, portrait: unit.portrait }];
-    }),
-  };
-}
-const turnOneOf = (team: SavedTeam, units: ReadonlyMap<string, Unit>) =>
-  turnOne(pack, units, team, (id) => {
-    const unit = units.get(id);
-    return unit ? spOf(unit) : null;
-  });
 
 /** The back of the cartridge as a page: read aloud with 3D, and shown without it. */
 const Formation = ({ back: { rows, cols, members }, hidden }: { back: Back; hidden: boolean }) => (
@@ -102,23 +67,11 @@ export function Home({ slot, calm, flat, lit, seated, covered, shells }: Props) 
 
   const teams = useMemo(
     () =>
-      save.teams.map((t): HomeTeam => {
-        const { lead, element, place } = describe(t, byId);
-        const magic = lead?.attributes?.damage === 'magic';
-        return {
-          id: t.id,
-          back: backOf(t, byId),
-          label: {
-            title: t.name,
-            line: lead ? `${lead.character}, ${magic ? 'magic' : 'physical'}` : 'Empty',
-            print: `TEAM PACK ${save.teams.indexOf(t) + 1}`,
-            shell: shells[element ?? 'steel'] ?? '',
-            place: `/pictures/place/${pictureAt(place, 21)}.png`,
-            portrait: lead?.portrait ?? null,
-            emblem: element ? `/pictures/emblem/${ELEMENTS[element].emblem}.png` : null,
-          },
-        };
-      }),
+      save.teams.map((t, i): HomeTeam => ({
+        id: t.id,
+        back: backOf(t, byId),
+        label: labelOf(t, i + 1, byId, (e) => shells[e] ?? ''),
+      })),
     [save.teams, byId, shells],
   );
   const { place, lead: leader } = describe(team, byId);

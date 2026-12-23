@@ -111,6 +111,8 @@ const deskSchema = z.object({
   spots: z.record(z.string().max(60), spotSchema).optional(),
   /** By app: many at once, or fewer with more about each. Missing means the app's own choice. */
   views: z.record(z.string().max(60), z.enum(['grid', 'details'])).optional(),
+  /** The last news the owner has seen: an id from news.ts. */
+  seen: z.string().max(40).optional(),
   /** The apps with a key on the console, in order. Missing means the usual ones. */
   pins: z.array(z.string().max(60)).max(30).optional(),
   /** Bottom to top. */

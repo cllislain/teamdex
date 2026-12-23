@@ -49,6 +49,9 @@ Start here: docs/HOW_IT_WORKS.md. Continuing work: docs/HANDOFF.md.
 - SP, cooldown, battle and damage count with the owner's own levels (his answer, 2026-12-23). A costume he has not listed counts at
   +5 with all potentials, and the app says so. `desk.levels` = `full` counts everyone at +5. `withLevels` in `units.ts` is the only
   place that decides this.
+- Where a skill is only known at +5, lower levels are estimated (`powerAt` in the pack: 60% at +0, 8 points more per level) and the app
+  says so. Never show an estimate as a fact.
+- After an update he should notice, change `news.ts`: the What's new booklet opens once per id.
 - Rejected, never bring back: the literal motherboard, cut corners, pink on black, Chakra Petch, landing pages, slogans, moody
   green, neon rainbows, pixel or voxel art, plain database pages.
 - The game's own full-body art (`idcard/bg/cutscene`, `home_wallpaper`) is mostly pin-ups. Use portraits, places and icons only.

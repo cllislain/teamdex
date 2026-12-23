@@ -3,14 +3,16 @@ import {
   attributesOf,
   brownDust2,
   charactersWithAttributes,
+  isGuessed,
   levelNote,
-  lineups,
   linesAt,
+  lineups,
   numbersOf,
+  powerAt,
   roster,
   skillsByUnit,
-  valueAt,
   type Skill,
+  valueAt,
 } from './index.ts';
 
 const skill = (id: string): Skill => {
@@ -18,6 +20,22 @@ const skill = (id: string): Skill => {
   if (!found) throw new Error(`No skill for ${id}`);
   return found;
 };
+
+describe('powerAt', () => {
+  const only = skillsByUnit.get('michaela-beachside-justice');
+  const every = skillsByUnit.get('liberta-dark-saintess');
+  if (!only || !every) throw new Error('Both are in the data');
+
+  it('estimates a strength where only +5 is known, and says so', () => {
+    expect([0, 3, 5].map((l) => powerAt(only, 350, l))).toEqual([210, 294, 350]);
+    expect([0, 5].map((l) => isGuessed(only, l))).toEqual([true, false]);
+  });
+
+  it('leaves numbers alone that somebody listed', () => {
+    expect(powerAt(every, [35, 35, 50, 50, 65, 85], 3)).toBe(50);
+    expect(isGuessed(every, 0)).toBe(false);
+  });
+});
 
 describe('skills', () => {
   const ids = new Set(roster.map((u) => u.id));

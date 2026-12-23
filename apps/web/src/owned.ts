@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { closest, readJson } from './answers.ts';
 import { plain, type Unit } from './units.ts';
 
 export const OWNED_FORMAT = 'teamdex-owned';
@@ -50,8 +51,6 @@ ${[...names].map(([character, costumes]) => `${character}: ${costumes.join('; ')
 `;
 }
 
-/** The biggest answer worth reading. Every costume there is takes about 20 KB. */
-export const MAX_ANSWER = 1_000_000;
 const text = z.string().max(120);
 const entrySchema = z.object({
   character: text.optional(),
@@ -63,44 +62,6 @@ const fileSchema = z.object({
   costumes: z.array(z.unknown()).max(1000),
   unsure: z.array(z.unknown()).max(500).optional(),
 });
-
-/** An AI often talks around the JSON or puts it in a code block, so this takes the part from the first bracket to the last. */
-function json(from: string): unknown {
-  if (from.length > MAX_ANSWER) return undefined;
-  const start = from.search(/[[{]/);
-  const end = Math.max(from.lastIndexOf('}'), from.lastIndexOf(']'));
-  if (start < 0 || end < start) return undefined;
-  try {
-    return JSON.parse(from.slice(start, end + 1)) as unknown;
-  } catch {
-    return undefined;
-  }
-}
-
-/** How alike two names are, from 0 to 1, by the pairs of letters they share. */
-function likeness(a: string, b: string): number {
-  const pairs = (s: string) => Array.from({ length: Math.max(0, s.length - 1) }, (_, i) => s.slice(i, i + 2));
-  const [left, right] = [pairs(a), pairs(b)];
-  if (left.length === 0 || right.length === 0) return a === b ? 1 : 0;
-  let shared = 0;
-  const rest = [...right];
-  for (const pair of left) {
-    const at = rest.indexOf(pair);
-    if (at < 0) continue;
-    rest.splice(at, 1);
-    shared++;
-  }
-  return (2 * shared) / (left.length + right.length);
-}
-function closest(name: string, units: readonly Unit[], by: (u: Unit) => string, least: number): Unit | undefined {
-  let best: Unit | undefined;
-  let score = least;
-  for (const u of units) {
-    const next = likeness(name, plain(by(u)));
-    if (next >= score && (best === undefined || next > score)) [best, score] = [u, next];
-  }
-  return best;
-}
 
 function find(character: string, costume: string, units: readonly Unit[]): Omit<Found, 'level' | 'said'> | null {
   const [who, what] = [plain(character), plain(costume)];
@@ -123,7 +84,7 @@ function levelOf(value: number | string | null | undefined): number | null {
 
 /** Reads what an AI made of the screenshots. null when there is no list in it. */
 export function readOwned(from: string, units: readonly Unit[]): Reading | null {
-  const raw = json(from);
+  const raw = readJson(from);
   const file = fileSchema.safeParse(Array.isArray(raw) ? { costumes: raw } : raw);
   if (!file.success) return null;
   const found = new Map<string, Found>();

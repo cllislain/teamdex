@@ -29,6 +29,7 @@ import { useDarkSystem, useDeskSize, useMinute, useStillness } from './desk/useD
 import { Window } from './desk/Window.tsx';
 import * as windows from './desk/windows.ts';
 import { leadOf } from './lead.ts';
+import { NEWS } from './news.ts';
 import type { Save, SavedWindow, Start as StartData } from './save.ts';
 import { Saver, type SaveStatus } from './saver.ts';
 import { createReducer, currentTeam, initialState, onlyWindowsMoved, type State } from './state.ts';
@@ -136,7 +137,11 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
   const [menu, setMenu] = useState(false);
   const [context, setContext] = useState<MenuAt | null>(null);
   /** The open booklet, and the window it belongs to. null is the home screen. */
-  const [book, setBook] = useState<{ readonly at: string | null; readonly to: string } | null>(null);
+  const [book, setBook] = useState<{ readonly at: string | null; readonly to: string } | null>(() => {
+    // After an update, once. On a phone it would cover what he came for, so it waits for the home screen.
+    const at = windows.topWindow(state.save.desk.windows)?.key ?? null;
+    return firstSave.desk.seen === NEWS.id || (phone && at !== null) ? null : { at, to: '/guide/new' };
+  });
   const [snap, setSnap] = useState<'full' | 'left' | 'right' | null>(null);
 
   const { labels, glass = !solidSystem() } = save.desk;
@@ -161,6 +166,11 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
       removeEventListener('pagehide', leave);
     };
   }, [saver]);
+
+  const isNews = book?.to === '/guide/new';
+  useEffect(() => {
+    if (isNews) dispatch({ type: 'desk', part: { seen: NEWS.id } });
+  }, [isNews]);
 
   // ---- look and sound ----
   const [colours, setColours] = useState<Readonly<Record<string, string>>>({});
@@ -329,7 +339,7 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
   const later = useDeferredValue(value);
   const calm = still || save.desk.scene === 'calm';
   const fix = note?.fix;
-  const tools = { save, dispatch, open: openAnything };
+  const tools = { save, dispatch, open: openAnything, byId };
   const page = book ? resolve(book.to, { characters, save }) : null;
   const turnBook = useCallback((to: string) => {
     setBook((b) => b && { ...b, to });

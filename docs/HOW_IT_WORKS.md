@@ -49,6 +49,16 @@ by the id in their file name.
 `teamdex-owned`, version 1: `{ "format", "version", "costumes": [{ "character", "costume", "level" }], "unsure": [text] }`. The level is
 0 to 5, or null when it was not readable. Anything else in the file is ignored, and a bare list of costumes works too.
 
+`teamdex-stats`, version 1, works the same way for the characters' own numbers: `{ "format", "version", "characters": [{ "character", "hp",
+"atk", "matk", "critRate", "critDamage", "propertyDamage" }], "unsure": [text] }`. A number nobody could read is null and changes nothing.
+Both go through `ui/AskAI.tsx`, and share how text around the JSON and misread names are handled (`answers.ts`).
+
+## Making teams
+
+`team-maker.ts` searches with the battle itself as the judge. It starts from each possible attacker, keeps adding whoever helps most while
+following several teams at once, and gives the best ones their best action order. It is a generator: `slowly.ts` runs it in turns of
+10 ms, so nothing freezes. `helps.ts` asks the same battle what one upgrade, or one costume he does not have, would change.
+
 ## The console
 
 | Path in `apps/web/src` | What it does                                                                |
@@ -81,6 +91,8 @@ Colours come from `styles.css` alone. 3D reads them from there too.
 - A save must come from the page itself, is checked against `apps/web/src/save.ts`, and is written in one step.
 - The picture folders are read again on every page load. A portrait the data file does not know becomes a stand-in unit
   (`unitForNewPortrait` in the pack), so a `git pull` in the picture folder is enough to use a new costume.
+- Settings can ask for that pull (`server/get-pictures.ts`), and only the page itself can. It takes nothing from the page, uses no shell, runs
+  no hooks, and only accepts a folder that was cloned from GitHub over https. Git refuses when the folder was changed by hand.
 
 `npm run build` bundles the server into one file, so running teamdex needs Node and nothing else.
 

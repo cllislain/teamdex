@@ -4,6 +4,8 @@ import { loadDay, loadDays } from '../api.ts';
 import { useTeamdex } from '../context.ts';
 import { play, setVolume } from '../desk/sound.ts';
 import { ACCENTS, anySaveSchema, type Desk } from '../save.ts';
+import { saveFile } from '../save-file.ts';
+import { NewPictures } from '../ui/NewPictures.tsx';
 import { fitSave } from '../units.ts';
 
 interface PickProps<T extends string> {
@@ -52,11 +54,8 @@ export function Settings() {
   };
 
   const download = () => {
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([JSON.stringify(save, null, 2)], { type: 'application/json' }));
-    link.download = `teamdex-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    link.click();
-    URL.revokeObjectURL(link.href);
+    const day = new Date().toISOString().slice(0, 10);
+    saveFile(new Blob([JSON.stringify(save, null, 2)], { type: 'application/json' }), `teamdex-backup-${day}.json`);
   };
   const [days, setDays] = useState<readonly string[]>([]);
   useEffect(() => {
@@ -197,6 +196,8 @@ export function Settings() {
           ))}
         </select>
       </label>
+      <h3>Game pictures</h3>
+      <NewPictures />
       <h3>Backup</h3>
       <p>Everything is in one file, teamdex-save.json, beside the teamdex folder.</p>
       <div className="row">

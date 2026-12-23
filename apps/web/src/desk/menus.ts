@@ -1,13 +1,16 @@
 import type { Dispatch } from 'react';
 import type { Save } from '../save.ts';
 import { currentTeam, type Action } from '../state.ts';
-import type { Unit } from '../units.ts';
+import { saveFile } from '../save-file.ts';
+import { pictureOf } from '../team-label.ts';
+import { plain, type Unit } from '../units.ts';
 import type { Item, MenuAt } from './Menu.tsx';
 
 interface Tools {
   readonly save: Save;
   readonly dispatch: Dispatch<Action>;
   readonly open: (to: string) => void;
+  readonly byId: ReadonlyMap<string, Unit>;
 }
 type Menu = Omit<MenuAt, 'x' | 'y'>;
 
@@ -93,8 +96,9 @@ export function costumeMenu(unit: Unit, { save, dispatch, open }: Tools): Menu {
 }
 
 /** What can be done with a cartridge on the shelf. */
-export function teamMenu(id: string, { save, dispatch, open }: Tools): Menu {
+export function teamMenu(id: string, { save, dispatch, open, byId }: Tools): Menu {
   const at = save.teams.findIndex((t) => t.id === id);
+  const team = save.teams[at];
   const pick = () => {
     dispatch({ type: 'switch-team', id });
   };
@@ -106,7 +110,7 @@ export function teamMenu(id: string, { save, dispatch, open }: Tools): Menu {
     dispatch({ type: 'move-team', id, by });
   };
   return {
-    title: save.teams[at]?.name ?? 'Team',
+    title: team?.name ?? 'Team',
     items: [
       { name: 'Open team', sign: 'teams', run: then('/teams') },
       { name: 'Fight', sign: 'battle', run: then('/battle') },
@@ -119,6 +123,23 @@ export function teamMenu(id: string, { save, dispatch, open }: Tools): Menu {
           dispatch({ type: 'copy-team', id: crypto.randomUUID() });
         },
       },
+      ...(team && team.slots.length > 0
+        ? [
+            {
+              name: 'Save as a picture',
+              sign: 'down',
+              run: () => {
+                pictureOf(team, at + 1, byId)
+                  .then((picture) => {
+                    saveFile(picture, `${plain(team.name).replaceAll(' ', '-') || 'team'}.png`);
+                  })
+                  .catch(() => {
+                    dispatch({ type: 'say', text: 'The picture could not be made.' });
+                  });
+              },
+            } as const,
+          ]
+        : []),
       ...(at > 0 ? [{ name: 'Move left', sign: 'back', run: move(-1) } as const] : []),
       ...(at < save.teams.length - 1 ? [{ name: 'Move right', sign: 'next', run: move(1) } as const] : []),
       {

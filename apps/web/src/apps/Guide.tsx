@@ -1,3 +1,4 @@
+import { useTeamdex } from '../context.ts';
 import { useQuery } from '../router.tsx';
 import { Choice } from '../ui/Filters.tsx';
 
@@ -69,19 +70,30 @@ const PAGES = { turns: TURNS, damage: DAMAGE, keys: KEYS } as const;
 /** The rules of the game in short, and of this console. */
 export function Guide() {
   const { query } = useQuery();
+  const { open } = useTeamdex();
   const page = (Object.keys(PAGES) as (keyof typeof PAGES)[]).find((p) => p === query.get('page')) ?? 'turns';
   return (
     <div className="app">
-      <Choice
-        name="page"
-        label="Topic"
-        usual="turns"
-        options={[
-          ['turns', 'Turns and SP'],
-          ['damage', 'Damage'],
-          ['keys', 'Keys'],
-        ]}
-      />
+      <div className="row">
+        <Choice
+          name="page"
+          label="Topic"
+          usual="turns"
+          options={[
+            ['turns', 'Turns and SP'],
+            ['damage', 'Damage'],
+            ['keys', 'Keys'],
+          ]}
+        />
+        <button
+          type="button"
+          onClick={() => {
+            open('/guide/new');
+          }}
+        >
+          What&apos;s new
+        </button>
+      </div>
       <dl className="guide">
         {PAGES[page].map(([name, text]) => (
           <div key={name}>

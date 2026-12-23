@@ -22,6 +22,23 @@ export async function loadDay(day: string): Promise<Save> {
   return anySaveSchema.parse(await answer.json());
 }
 
+const gotSchema = z.discriminatedUnion('state', [
+  z.object({ state: z.literal('busy') }),
+  z.object({ state: z.enum(['new', 'same']), portraits: z.number() }),
+  z.object({ state: z.literal('failed'), why: z.enum(['no-git', 'no-copy', 'git']), said: z.string().optional() }),
+]);
+export type Got = Exclude<z.infer<typeof gotSchema>, { state: 'busy' }>;
+
+/** Has teamdex bring the picture folder up to date. That can take minutes, so it asks until there is an answer. */
+export async function getPictures(): Promise<Got> {
+  for (;;) {
+    const answer = await fetch('/api/pictures', { method: 'PUT', headers: { 'content-type': 'application/json' } });
+    if (!answer.ok) throw new Error('teamdex did not answer.');
+    const got = gotSchema.parse(await answer.json());
+    if (got.state !== 'busy') return got;
+  }
+}
+
 /** `leaving` lets the request finish while the page closes. */
 export async function sendSave(save: Save, leaving = false): Promise<boolean> {
   const body = JSON.stringify(save);

@@ -2,10 +2,13 @@
 //   npm run build && npm start        in one terminal
 //   npm run check:site                in another (needs Chrome; or set CHROME_PATH)
 // Add a folder to also get a picture of every app: npm run check:site -- C:\some\folder
-// PART picks one part: home, desk, apps, sizes, touch or 3d.
+// PART picks one part: home, desk, apps, maker, sizes, touch or 3d.
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 
+// The booklet about the last update has a check of its own and stays out of the way of the others.
+const NEWS = /id: '([\d-]+)'/.exec(readFileSync(new URL('../src/news.ts', import.meta.url), 'utf8'))[1];
 const HOME = 'http://localhost:5178';
 const pictures = process.argv[2];
 const { CHROME_PATH, CHROME_ARGS, PART } = process.env;
@@ -73,7 +76,16 @@ const startingSave = () => ({
   pulls: [],
   bin: [],
   best: null,
-  desk: { accent: 'auto', scene: 'off', volume: 0, startup: false, clock24: false, resetHour: 0, windows: [] },
+  desk: {
+    accent: 'auto',
+    scene: 'off',
+    volume: 0,
+    startup: false,
+    clock24: false,
+    resetHour: 0,
+    windows: [],
+    seen: NEWS,
+  },
 });
 
 /** A new visitor with a save of their own. */
@@ -331,7 +343,7 @@ if (wants('desk')) {
   await win('Valze').waitFor();
   ok('a booklet can become a window', page.url().endsWith('?costume=valze-dominant-santa'), page.url());
   await button('All apps').click();
-  ok('all 20 apps are listed', (await page.locator('.start-apps button').count()) === 20);
+  ok('all 21 apps are listed', (await page.locator('.start-apps button').count()) === 21);
   await page.keyboard.press('Escape');
   ok('Escape closes it', (await page.locator('.start').count()) === 0);
 
@@ -674,7 +686,7 @@ if (wants('apps')) {
   await button('Best order', battle).click();
   await page.locator('.toast').getByText(/order/).waitFor();
   ok('it looks for the best order', true);
-  ok('all teams are ranked', (await battle.locator('.ranking li').count()) === 4);
+  ok('all teams are ranked', (await battle.locator('.ranking:not(.helps) li').count()) === 4);
   await open('/damage');
   const damage = win('Damage');
   const average = async () => Number((await damage.locator('.results dd').first().innerText()).replaceAll(',', ''));
@@ -775,6 +787,9 @@ const APPS = [
     'teams',
     'lineups',
     'damage',
+    'maker',
+    'mine?page=stats',
+    'guide/new',
     'tiers',
   ],
   [
@@ -828,13 +843,158 @@ for (const [width, height, touch] of [
       if (found.wide) wide.push(app);
       small.push(...found.tiny.map((t) => `${app}: ${t}`));
       if (pictures)
-        await v.page.screenshot({ path: join(pictures, `${app.replace('/', '-')}-${width}-${labels}.png`) });
+        await v.page.screenshot({ path: join(pictures, `${app.replaceAll(/\W/g, '-')}-${width}-${labels}.png`) });
     }
     ok(`${width} ${labels}: nothing is wider than its window`, wide.length === 0, wide.join());
     ok(`${width} ${labels}: buttons are big enough`, small.length === 0, small.slice(0, 5).join(' | '));
     ok(`${width} ${labels}: no errors`, v.state.errors.length === 0, v.state.errors.slice(0, 2).join(' | '));
     await v.context.close();
   }
+}
+
+if (wants('maker')) {
+  const { context, page, state, open, saved, win, booklet, button } = await visit(
+    { ...DESKTOP, permissions: ['clipboard-read', 'clipboard-write'] },
+    (s) => {
+      delete s.desk.seen;
+      s.owned['helena-b-rank-idol'] = 5;
+      s.owned['valze-dominant-santa'] = 5;
+    },
+  );
+  // ---- after an update ----
+  await open('/');
+  await booklet("What's new").waitFor();
+  await booklet("What's new").getByRole('link', { name: 'Make a team' }).click();
+  const maker = win('Team maker');
+  await maker.waitFor();
+  await saved();
+  ok('the news opens by itself, and leads somewhere', state.save.desk.seen === NEWS);
+  await open('/');
+  await page.waitForTimeout(300);
+  ok('and only once', (await booklet("What's new").count()) === 0);
+
+  // ---- the team maker ----
+  await open('/maker');
+  const list = maker.locator('.made-list');
+  const ready = async () => {
+    // The search starts a moment after the last wish.
+    await page.waitForTimeout(450);
+    await maker.locator('.made-list[data-busy="false"]').waitFor({ timeout: 60000 });
+  };
+  const cast = (i) =>
+    list
+      .locator('.made')
+      .nth(i)
+      .locator('[data-costume]')
+      .evaluateAll((all) => all.map((e) => e.dataset.costume));
+  await ready();
+  const first = await cast(0);
+  ok('it makes a full team', first.length === 5, first.join());
+  ok(
+    'only from what he owns',
+    first.every((id) => id in state.save.owned),
+    first.join(),
+  );
+  await maker.locator('summary').click();
+  await maker.getByRole('searchbox', { name: 'Has to be on it' }).fill('blade');
+  await button('Blade (Young Lady)', maker).click();
+  await ready();
+  ok('whoever has to be on it is', (await cast(0)).includes('blade-young-lady'), (await cast(0)).join());
+  await maker.getByRole('searchbox', { name: 'Leave out' }).fill('helena');
+  await page.keyboard.press('Enter');
+  await ready();
+  ok('whoever he leaves out is not', !(await cast(0)).includes('helena-b-rank-idol'), (await cast(0)).join());
+  await maker.getByRole('combobox', { name: 'The team works for' }).selectOption('valze-dominant-santa');
+  await ready();
+  const wanted = await cast(0);
+  ok('it works for whom he says', wanted.includes('valze-dominant-santa'), wanted.join());
+  await page.reload();
+  await ready();
+  ok('the wishes are still there after a reload', (await cast(0)).join() === wanted.join());
+  const teams = state.save.teams.length;
+  await button('Put on my shelf', list.locator('.made').first()).click();
+  await saved();
+  const made = state.save.teams.at(-1);
+  ok(
+    'it goes on the shelf as it is shown',
+    state.save.teams.length === teams + 1 && made.slots.map((s) => s.unitId).join() === wanted.join(),
+    JSON.stringify(made),
+  );
+  await list.getByText(`On your shelf as ${made.name}`).waitFor();
+  ok('and says so', true);
+  const promised = await list.locator('.made-head strong').first().innerText();
+  await open('/battle');
+  const fought = await win('Battle').locator('.total strong').innerText();
+  ok('Battle counts the same damage', fought === promised, `${fought}, not ${promised}`);
+
+  // ---- filling a team ----
+  await open('/teams');
+  const teamsWindow = win('Teams');
+  await button('New', teamsWindow).click();
+  await button('Make a team for me', teamsWindow).waitFor();
+  await teamsWindow.locator('[data-unit="valze-dominant-santa"]').dblclick();
+  await saved();
+  const [alone] = state.save.teams.at(-1).slots;
+  await button('Fill the team', teamsWindow).click();
+  await page.locator('.toast', { hasText: 'Damage' }).waitFor({ timeout: 60000 });
+  await saved();
+  const full = state.save.teams.at(-1).slots;
+  const still = full.find((s) => s.unitId === alone.unitId);
+  ok('it finds the others', full.length === 5, JSON.stringify(full));
+  ok('and whoever was there keeps the place', still.row === alone.row && still.col === alone.col);
+  ok('nobody shares a tile', new Set(full.map((s) => `${s.row},${s.col}`)).size === 5, JSON.stringify(full));
+  await button('Copy as picture', teamsWindow).click();
+  await page.locator('.toast', { hasText: 'copied as a picture' }).waitFor();
+  const kinds = await page.evaluate(async () => (await navigator.clipboard.read()).flatMap((i) => i.types));
+  ok('a team is copied as a picture', kinds.includes('image/png'), kinds.join());
+  await page.keyboard.press('Alt+d');
+  await page.locator('.stage').click({ button: 'right' });
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('menuitem', { name: 'Save as a picture' }).click(),
+  ]);
+  ok('or saved as one', file.suggestedFilename() === 'new-team.png', file.suggestedFilename());
+
+  // ---- what would help ----
+  await open('/battle');
+  const battle = win('Battle');
+  await button('Which costume is worth pulling?', battle).click();
+  await battle.getByText('New at +0').first().waitFor({ timeout: 60000 });
+  ok('it finds costumes worth pulling', true);
+
+  // ---- his own stats ----
+  await open('/mine?page=stats');
+  const mine = win('My costumes');
+  const people = [
+    { character: 'Valze', matk: '2,100', atk: 300, critRate: '61.5%', critDamage: 330, propertyDamage: 60, hp: 5200 },
+    { character: 'Tyrr', atk: 1900 },
+  ];
+  await mine.getByRole('textbox').fill(`Sure!\n${JSON.stringify({ characters: people })}`);
+  await button('Read it', mine).click();
+  ok('a guessed name waits for a yes', !(await mine.getByRole('checkbox', { name: 'Use Tyr' }).isChecked()));
+  await button('Save 1 character', mine).click();
+  await saved();
+  const { stats } = state.save;
+  ok(
+    'the stats are saved',
+    stats.valze?.attack === 2100 && stats.valze.critRate === 61.5 && stats.tyr === undefined,
+    JSON.stringify(stats),
+  );
+
+  // ---- new pictures ----
+  let answers = ['busy', 'new'];
+  await page.route('**/api/pictures', (route) => route.fulfill({ json: { state: answers.shift(), portraits: 2 } }));
+  await open('/settings');
+  const settings = win('Settings');
+  await button('Get new pictures', settings).click();
+  await settings.getByText('2 new costumes.').waitFor();
+  ok(
+    'it waits until the pictures are there',
+    answers.length === 0 && (await button('Show them', settings).isVisible()),
+  );
+  answers = [];
+  ok('no errors', state.errors.length === 0, state.errors.slice(0, 3).join(' | '));
+  await context.close();
 }
 
 if (wants('touch')) {

@@ -122,6 +122,19 @@ export function valueAt(v: Value, level: number): number {
   return v[at] ?? v[5];
 }
 
+/**
+ * A strength (the percent of a hit or a buff) at a level, also where only +5 is known. The costumes with every level listed
+ * grow the same way: about 60% at +0 and 8 points more with each upgrade (median of 139 numbers, 2026-12-24).
+ */
+export function powerAt(skill: Skill, v: Value, level: number): number {
+  const value = valueAt(v, level);
+  return isGuessed(skill, level) && typeof v === 'number'
+    ? value * (0.6 + 0.08 * Math.min(5, Math.max(0, level)))
+    : value;
+}
+/** True when nobody lists this costume below +5, so its strength there is a guess. */
+export const isGuessed = (skill: Skill, level: number): boolean => skill.known === 'full' && level < 5;
+
 /** The effect lines at a level. A number nobody has checked at that level shows as a range. */
 export function linesAt(skill: Skill, level: number): readonly string[] {
   if (skill.low && level < 3) return skill.low;

@@ -10,7 +10,9 @@ import { Gear } from '../apps/Gear.tsx';
 import { Guide } from '../apps/Guide.tsx';
 import { Lineups } from '../apps/Lineups.tsx';
 import { Mine } from '../apps/Mine.tsx';
+import { Maker } from '../apps/Maker.tsx';
 import { Memory } from '../apps/Memory.tsx';
+import { News } from '../apps/News.tsx';
 import { Pulls } from '../apps/Pulls.tsx';
 import { Settings } from '../apps/Settings.tsx';
 import { Skills } from '../apps/Skills.tsx';
@@ -103,6 +105,15 @@ export const APPS: readonly App[] = [
     about: 'Build on the board',
     size: { w: 1180, h: 700 },
     View: Teams,
+    pinned: true,
+    group: 'Teams',
+  },
+  {
+    id: 'maker',
+    name: 'Team maker',
+    about: 'The strongest teams from what you own',
+    size: { w: 980, h: 720 },
+    View: Maker,
     pinned: true,
     group: 'Teams',
   },
@@ -218,6 +229,8 @@ export function resolve(to: string, { characters, save }: Pick<Teamdex, 'charact
       ? { title: character.name, sign: 'characters', size: { w: 940, h: 690 }, View: CharacterPage }
       : null;
   }
+  if (id === 'guide' && item === 'new')
+    return { title: "What's new", sign: 'guide', size: { w: 560, h: 640 }, View: News };
   if (id === 'files') {
     const file = save.files.find((f) => f.id === item);
     return file ? { title: file.name, sign: 'files', size: { w: 600, h: 520 }, View: FileWindow } : null;

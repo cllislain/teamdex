@@ -5,6 +5,7 @@ import { pipeline } from 'node:stream/promises';
 import { PICTURE_SETS, pictureSets, type PictureSet } from '@teamdex/game-brown-dust-2';
 import { saveSchema, type Start } from '../src/save.ts';
 import { backupsOf, keepDay, listBackups } from './backups.ts';
+import { getPictures, type Got } from './get-pictures.ts';
 import { readSave, writeSave } from './save-file.ts';
 
 export interface Folders {
@@ -15,6 +16,8 @@ export interface Folders {
   readonly saveFile: string;
 }
 
+/** A page waits this long for an answer, and then asks again. */
+const PATIENCE = 20_000;
 const MAX_BODY = 8 * 1024 * 1024;
 const TYPES: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8',
@@ -94,10 +97,11 @@ async function sendFile(req: IncomingMessage, res: ServerResponse, path: string,
 }
 
 /** Answers teamdex's requests, from this PC only: other websites cannot use it. */
-export function createHandler(folders: Folders): RequestListener {
+export function createHandler(folders: Folders, get = getPictures): RequestListener {
   let pictures: Pictures | null = null;
   let saving: Promise<unknown> = Promise.resolve();
   const backups = backupsOf(folders.saveFile);
+  let getting: Promise<Got & { readonly portraits: number }> | null = null;
 
   async function start(res: ServerResponse): Promise<void> {
     const found = await findPictures(folders.pictures);
@@ -110,10 +114,33 @@ export function createHandler(folders: Folders): RequestListener {
     sendJson(res, 200, body);
   }
 
+  /** Only the page itself can ask for a change: another site can send a request here, but not with this origin and type. */
+  function refused(req: IncomingMessage, res: ServerResponse): boolean {
+    const status =
+      req.headers.origin !== `http://${req.headers.host ?? ''}`
+        ? 403
+        : req.headers['content-type'] !== 'application/json'
+          ? 415
+          : null;
+    if (status !== null) res.writeHead(status).end();
+    return status !== null;
+  }
+
+  /** Looks for new pictures, once at a time, however often the page asks. */
+  async function update(res: ServerResponse): Promise<void> {
+    getting ??= (async () => {
+      const before = (await findPictures(folders.pictures)).portrait;
+      const got = await get(folders.pictures);
+      pictures = null;
+      const now = (await findPictures(folders.pictures)).portrait;
+      return { ...got, portraits: [...now.keys()].filter((id) => !before.has(id)).length };
+    })();
+    const got = await Promise.race([getting, new Promise<null>((r) => setTimeout(r, PATIENCE, null).unref())]);
+    if (got) getting = null;
+    sendJson(res, 200, got ?? { state: 'busy' });
+  }
+
   async function save(req: IncomingMessage, res: ServerResponse): Promise<void> {
-    // A page on another site can send a request here, but not with this origin and this content type.
-    if (req.headers.origin !== `http://${req.headers.host ?? ''}`) return void res.writeHead(403).end();
-    if (req.headers['content-type'] !== 'application/json') return void res.writeHead(415).end();
     const text = await readBody(req);
     if (text === null) return void res.writeHead(413, { connection: 'close' }).end();
     let body: unknown;
@@ -147,7 +174,10 @@ export function createHandler(folders: Folders): RequestListener {
     const from = req.headers['sec-fetch-site'];
     const isOutside = from !== undefined && from !== 'same-origin' && from !== 'none';
     if (isOutside && !PAGE.test(path)) return void res.writeHead(403).end();
-    if (path === '/api/save' && req.method === 'PUT') return save(req, res);
+    if (req.method === 'PUT' && (path === '/api/save' || path === '/api/pictures')) {
+      if (refused(req, res)) return;
+      return path === '/api/save' ? save(req, res) : update(res);
+    }
     if (req.method !== 'GET') return void res.writeHead(405).end();
     if (path === '/api/start') return start(res);
     if (path === '/api/backups') {
@@ -182,5 +212,5 @@ export function createHandler(folders: Folders): RequestListener {
   };
 }
 
-export const createTeamdexServer = (folders: Folders): Server =>
-  createServer({ requestTimeout: 30_000, headersTimeout: 10_000 }, createHandler(folders));
+export const createTeamdexServer = (folders: Folders, get = getPictures): Server =>
+  createServer({ requestTimeout: 30_000, headersTimeout: 10_000 }, createHandler(folders, get));

@@ -3,6 +3,8 @@ import {
   hasAdvantage,
   hitDamage,
   multipliers,
+  isGuessed,
+  powerAt,
   valueAt,
   type HitParts,
 } from '@teamdex/game-brown-dust-2';
@@ -40,7 +42,7 @@ function buffsFrom(unit: Unit, before: readonly Unit[]): Buffs {
   for (const mate of before) {
     for (const b of mate.skill?.buffs ?? []) {
       if (b.who === 'self') continue;
-      const value = valueAt(b.main ?? b.value, mate.level);
+      const value = mate.skill ? powerAt(mate.skill, b.main ?? b.value, mate.level) : 0;
       if (b.stat === (magic ? 'matk' : 'atk')) sum.raise += value;
       else if (b.stat === 'crit-rate') sum.critRate += value;
       else if (b.stat === 'crit-dmg') sum.critDamage += value;
@@ -89,7 +91,7 @@ export function DamageApp() {
   const stats = statsOf(save, unit);
   const { fight } = save;
   const hits = valueAt(attack.hits, level);
-  const percent = valueAt(attack.main ?? attack.percent, level);
+  const percent = powerAt(unit.skill, attack.main ?? attack.percent, level);
   const better = hasAdvantage(unit.attributes.element, fight.element);
   const partsWith = (b: Buffs, chain: number): HitParts => ({
     base: attack.of === 'hp' ? stats.hp : stats.attack,
@@ -160,8 +162,9 @@ export function DamageApp() {
             </select>
           </label>
           <p>
-            {hits} {hits === 1 ? 'hit' : 'hits'} of {percent}%{attack.main !== undefined && ' on the main target'} at +
-            {level}
+            {hits} {hits === 1 ? 'hit' : 'hits'} of {Math.round(percent)}%
+            {attack.main !== undefined && ' on the main target'} at +{level}
+            {isGuessed(unit.skill, level) && ', estimated from its +5'}
           </p>
         </div>
         <dl className="results">

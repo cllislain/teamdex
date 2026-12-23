@@ -1,5 +1,18 @@
 # Release notes
 
+## 2026-12-24, team maker
+
+- Team maker, a new app: the strongest teams from the costumes you own, at your levels, in the fight you set up. Choose who it works for,
+  who has to be on it, who not, and the content. One click puts a team on the shelf.
+- Teams: "Fill the team" finds the others when a board is not full yet.
+- Battle: What would help most. Which upgrade adds the most damage, and which costume you miss would add more.
+- My costumes, My stats: your characters' real numbers from screenshots, read by an AI like your costumes. Battle, Damage and Team maker
+  say who still counts with example numbers.
+- A team as a picture: copy it in Teams, or right-click its cartridge to save it.
+- Settings: Get new pictures.
+- What's new opens once after an update, and is in the Guide.
+- Changed: skills that are only listed at +5 no longer hit that hard at +0, so some battle totals went down.
+
 ## 2026-12-24, booklets
 
 - Costumes and notes open as a booklet that slides out beside the window you are in, not as another window. Click another costume and

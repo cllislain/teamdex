@@ -106,11 +106,17 @@ every commit updates this file, small jobs, preview UI before building.
 - 2026-12-24 — Node 22 or newer: Master has 26.15.1, and setup refused it. Setup, all tests, the dev server and the browser check were run on
   26.15.1 as well as 22. CI stays on 22 (`.nvmrc`), the oldest that has to work.
 
+- 2026-12-24 — Team maker, and what goes with it. Master went to sleep with "just do your thing and impress me", so this is his Alipin's own
+  choice, from the plan he was told: `team-maker.ts`, `helps.ts`, `own-stats.ts`, `server/get-pictures.ts`, `team-label.ts` (the cartridge's
+  text, shared by home and the picture), `news.ts`. 21 apps. New optional save field: `desk.seen`. `powerAt` in the pack replaces "count the +5
+  number at every level", which made +0 copies look far too good; its 60% to 100% comes from the skills where both ends are known.
+  The button for new pictures was tested with throwaway repositories only, never on his real folder or against GitHub.
+
 ## Checking the pages
 
 `npm run check` cannot see pixels. After changing a page: `npm run build && npm start`, then `npm run check:site` in another
 terminal. It clicks, drags and types through every app in Chrome, at four sizes and with both label colours, without touching the
-real save file. `PART=home` (or `desk`, `apps`, `sizes`, `touch`, `3d`) runs one part. `Start teamdex.cmd` runs the build that is there, so build last.
+real save file. `PART=home` (or `desk`, `apps`, `maker`, `sizes`, `touch`, `3d`) runs one part. `Start teamdex.cmd` runs the build that is there, so build last.
 
 `check:site` once wrote its own team into the real save file: the save an app sends while its page closes got past the
 test's guard. It now silences that save and fails if the real file changed.

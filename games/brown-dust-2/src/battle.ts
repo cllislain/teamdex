@@ -1,5 +1,5 @@
 import type { Damage, Element } from './attributes.ts';
-import { valueAt, type Skill, type SkillBuff } from './skills.ts';
+import { powerAt, valueAt, type Skill, type SkillBuff } from './skills.ts';
 
 /** What a unit's character screen says, before any buffs. Percentages as the game shows them. */
 export interface Stats {
@@ -216,7 +216,10 @@ export function fight(
   }
 
   function give(f: Fighter, buff: SkillBuff, turn: number, hits: number) {
-    const amount = valueAt(buff.main ?? buff.value, f.level);
+    const v = buff.main ?? buff.value;
+    // Counts, such as SP or chains, do not grow like percentages do.
+    const isCount = ['sp', 'sp-hit', 'bloodfever', 'cooldown', 'chain'].includes(buff.stat);
+    const amount = f.skill && !isCount ? powerAt(f.skill, v, f.level) : valueAt(v, f.level);
     const lasts = valueAt(buff.turns, f.level);
     if (buff.stat === 'sp') sp += amount;
     else if (buff.stat === 'sp-hit') sp += amount * hits;
@@ -243,7 +246,7 @@ export function fight(
     if (attack) {
       const { instead } = attack;
       const count = valueAt(attack.hits, f.level);
-      let percent = valueAt(attack.main ?? attack.percent, f.level);
+      let percent = powerAt(skill, attack.main ?? attack.percent, f.level);
       const bleeds = dots.filter((d) => d.until >= turn && d.name === 'Bleed').length;
       const after = chains + count;
       const holds = {
@@ -254,7 +257,7 @@ export function fight(
         'chains-max': after <= (instead?.count ?? 0),
       };
       if (instead && holds[instead.when]) {
-        percent = valueAt(instead.percent, f.level) * (instead.when === 'bleed' ? bleeds : 1);
+        percent = powerAt(skill, instead.percent, f.level) * (instead.when === 'bleed' ? bleeds : 1);
       }
       if (attack.per) percent *= stacksOf(f.id, turn);
       if (attack.perTarget !== undefined) percent *= 1 + (valueAt(attack.perTarget, f.level) * foe.targets) / 100;
@@ -266,7 +269,7 @@ export function fight(
     }
     for (const d of skill.dots ?? []) {
       const more = 1 + (5 * stacksOf(f.id, turn)) / 100;
-      const damage = hit(f, valueAt(d.percent, f.level), d.of, turn, undefined, true) * more;
+      const damage = hit(f, powerAt(skill, d.percent, f.level), d.of, turn, undefined, true) * more;
       const next = { from: f.id, name: d.name, damage, until: turn + valueAt(d.turns, f.level) - 1 };
       dots = [...dots.filter((x) => d.stacks === true || x.from !== f.id || x.name !== d.name), next];
     }

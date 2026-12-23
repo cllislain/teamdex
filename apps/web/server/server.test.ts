@@ -15,6 +15,8 @@ let server: Server;
 let port: number;
 let saveFile: string;
 let portraits: string;
+/** How often it looked for new pictures. */
+let asked: number;
 
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'teamdex-'));
@@ -26,7 +28,12 @@ beforeEach(async () => {
   await writeFile(join(dir, 'client', 'assets', 'app-1.js'), 'run()');
   await writeFile(join(portraits, 'illust_inven_char000101_1.png'), 'picture');
   await writeFile(join(portraits, 'illust_inven_char000296_174.png'), 'skin');
-  server = createTeamdexServer({ client: join(dir, 'client'), pictures: join(dir, 'files'), saveFile });
+  asked = 0;
+  server = createTeamdexServer({ client: join(dir, 'client'), pictures: join(dir, 'files'), saveFile }, async () => {
+    asked++;
+    await writeFile(join(portraits, `illust_inven_char0003${10 + asked}_1.png`), 'new');
+    return { state: 'new' };
+  });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   port = (server.address() as AddressInfo).port;
@@ -209,6 +216,23 @@ describe('the local server', () => {
     const days = await listBackups(folder);
     expect([days.length, days[0]]).toEqual([KEPT, '2027-01-01']);
     expect(await readFile(join(folder, 'mine.txt'), 'utf8')).toBe('keep');
+  });
+
+  it('gets new pictures when the page asks, once at a time, and for nobody else', async () => {
+    const own = { origin: `http://127.0.0.1:${port}`, 'content-type': 'application/json' };
+    const get = (headers: Record<string, string>) => ask('/api/pictures', 'PUT', headers);
+    expect(await get({ ...own, origin: 'https://example.com' })).toMatchObject({ status: 403 });
+    expect(await get({ origin: own.origin })).toMatchObject({ status: 415 });
+    expect(await ask('/api/pictures', 'POST', own)).toMatchObject({ status: 405 });
+    expect(await ask('/api/pictures')).toMatchObject({ status: 404 });
+    expect(asked).toBe(0);
+    const both = await Promise.all([get(own), get(own)]);
+    expect(both.map((b) => JSON.parse(b.body) as unknown)).toEqual([
+      { state: 'new', portraits: 1 },
+      { state: 'new', portraits: 1 },
+    ]);
+    expect(asked).toBe(1);
+    expect(await ask('/pictures/portrait/000311.png')).toMatchObject({ status: 200, body: 'new' });
   });
 
   it('keeps the last of many quick saves', async () => {

@@ -5,7 +5,7 @@ import { Icon } from './icons.tsx';
 import { keyOf } from './windows.ts';
 
 /** Addresses that are about one thing in a list. They open beside the list instead of in a window of their own. */
-export const isPage = (to: string): boolean => /^\/(?:characters|files)\/[^/?]+/.test(to);
+export const isPage = (to: string): boolean => /^\/(?:characters|files|guide)\/[^/?]+/.test(to);
 
 interface Props {
   readonly to: string;

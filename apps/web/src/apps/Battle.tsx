@@ -11,7 +11,8 @@ import { leadOf } from '../lead.ts';
 import { currentTeam } from '../state.ts';
 import { FoeEditor } from '../ui/FoeEditor.tsx';
 import { BestOrder } from '../ui/BestOrder.tsx';
-import { LevelsNote } from '../ui/Level.tsx';
+import { Helps } from '../ui/Helps.tsx';
+import { LevelsNote, StatsNote } from '../ui/Level.tsx';
 import { Meter } from '../ui/Meter.tsx';
 import { Portrait } from '../ui/Picture.tsx';
 import { StatsEditor } from '../ui/StatsEditor.tsx';
@@ -314,6 +315,8 @@ export function Battle() {
         )}
       </div>
 
+      <Helps team={team} />
+
       <section>
         <h3>All my teams</h3>
         {ranked ? (
@@ -349,6 +352,7 @@ export function Battle() {
           </button>
         )}
       </section>
+      <StatsNote units={team.slots.flatMap((s) => byId.get(s.unitId) ?? [])} />
       <p className="muted">
         An estimate of the average, against one main target that survives. Burst, positions, counters and knockback are
         not in it, and numbers between +0 and +5 are guessed where nobody lists them.

@@ -112,3 +112,25 @@ export function LevelsNote({ units }: { units: readonly Unit[] }) {
     </div>
   );
 }
+
+/** Says who still counts with example stats, and where to put in the real ones. */
+export function StatsNote({ units }: { units: readonly Unit[] }) {
+  const { save, open } = useTeamdex();
+  const names = [...new Set(units.filter((u) => !save.stats[u.slug]).map((u) => u.character))];
+  if (names.length === 0) return null;
+  return (
+    <p className="muted">
+      Example stats, not yours: {names.slice(0, 6).join(', ')}
+      {names.length > 6 && ` and ${names.length - 6} more`}.{' '}
+      <button
+        type="button"
+        className="link"
+        onClick={() => {
+          open('/mine?page=stats');
+        }}
+      >
+        Read them from screenshots
+      </button>
+    </p>
+  );
+}

@@ -3376,3 +3376,176 @@ select.has {
 .desk:has(.home-side) .keys {
   visibility: hidden;
 }
+
+/* ---- team maker, what would help, own stats ---- */
+.more {
+  display: grid;
+  border-radius: 12px;
+}
+.more > summary {
+  min-height: 34px;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.more[open] > summary {
+  margin-bottom: 8px;
+}
+.pickers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px 22px;
+  margin-bottom: 14px;
+}
+.people {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.people label {
+  color: var(--muted);
+  font-size: var(--small);
+}
+.maker-status {
+  display: grid;
+  gap: 8px;
+  min-height: 34px;
+}
+.maker-status p {
+  font-weight: 600;
+}
+.made-list {
+  display: grid;
+  gap: 14px;
+  transition: opacity 0.2s var(--out);
+}
+.made-list[data-busy='true'] {
+  opacity: 0.5;
+}
+.made {
+  display: grid;
+  gap: 14px 20px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--field);
+}
+.made-side {
+  display: grid;
+  align-content: space-between;
+  gap: 12px;
+}
+.made-head {
+  display: grid;
+  gap: 6px;
+}
+.made-head strong {
+  font: 400 1.75rem / 1 var(--title);
+}
+.made-people {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.made-people a {
+  display: grid;
+  gap: 1px;
+  color: var(--text);
+  line-height: 1.2;
+  text-decoration: none;
+}
+.made-people .art {
+  margin-bottom: 5px;
+}
+.made-people small {
+  color: var(--muted);
+}
+.art > .turn {
+  position: absolute;
+  left: 0;
+  top: 0;
+  min-width: 22px;
+  padding: 1px 6px 2px;
+  border-radius: 0 0 9px;
+  background: var(--shell);
+  color: var(--white);
+  font-size: var(--small);
+  text-align: center;
+}
+.good {
+  color: var(--good);
+  font-weight: 600;
+}
+.helps small,
+.stat-row small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+.helps a {
+  color: var(--text);
+  line-height: 1.25;
+  text-decoration: none;
+}
+.helps a:hover span {
+  text-decoration: underline;
+}
+.made-people .tile-name {
+  padding: 0;
+}
+a.button {
+  color: var(--text);
+  text-decoration: none;
+}
+.news dd {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.helps li {
+  grid-template-columns: minmax(180px, 46%) 1fr 64px;
+}
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 4px;
+}
+.stat-row dt {
+  color: var(--muted);
+  font-size: var(--small);
+}
+.stat-row dd {
+  margin: 0;
+}
+.stat-row small {
+  display: inline;
+}
+.reading.wide {
+  grid-template-columns: 1fr;
+}
+.faces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 12px 8px;
+}
+.faces a {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: var(--text);
+  font-size: var(--small);
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+@container window (min-width: 760px) {
+  .made {
+    grid-template-columns: minmax(0, 1fr) 250px;
+  }
+}
+@container window (max-width: 460px) {
+  .made-people {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

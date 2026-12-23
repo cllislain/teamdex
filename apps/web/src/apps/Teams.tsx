@@ -6,9 +6,11 @@ import { play } from '../desk/sound.ts';
 import { useQuery } from '../router.tsx';
 import type { SavedTeam } from '../save.ts';
 import { currentTeam } from '../state.ts';
+import { pictureOf } from '../team-label.ts';
 import { BoardView } from '../ui/BoardView.tsx';
 import { AttributeFilters, ClearFilters, MineFilter, passes, SearchBox } from '../ui/Filters.tsx';
 import { ElementIcon, Portrait } from '../ui/Picture.tsx';
+import { Fill } from '../ui/Fill.tsx';
 import { Ghost } from '../ui/Ghost.tsx';
 import { TeamBar } from '../ui/TeamBar.tsx';
 import { TeamExtras, TeamPanel } from '../ui/TeamPanel.tsx';
@@ -156,6 +158,7 @@ export function Teams() {
             >
               Arrange for me
             </button>
+            <Fill team={team} />
             <button
               type="button"
               disabled={team.slots.length === 0}
@@ -166,6 +169,28 @@ export function Teams() {
               }}
             >
               Copy as text
+            </button>
+            <button
+              type="button"
+              disabled={team.slots.length === 0}
+              title="Both sides of its cartridge, to paste into a chat"
+              onClick={() => {
+                // Chrome wants the promise, not the picture, or it forgets that he clicked.
+                const picture = pictureOf(team, save.teams.indexOf(team) + 1, byId);
+                navigator.clipboard
+                  .write([new ClipboardItem({ 'image/png': picture })])
+                  .then(() => {
+                    dispatch({ type: 'say', text: 'The team is copied as a picture.' });
+                  })
+                  .catch(() => {
+                    dispatch({
+                      type: 'say',
+                      text: 'The picture could not be copied. Right-click the cartridge to save it.',
+                    });
+                  });
+              }}
+            >
+              Copy as picture
             </button>
           </div>
         </div>

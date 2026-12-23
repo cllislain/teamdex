@@ -37,7 +37,14 @@ export type Action =
   | { readonly type: 'mode'; readonly modeId: string }
   | { readonly type: 'reorder'; readonly unitId: string; readonly by: -1 | 1 }
   /** Without slots, an empty team. */
-  | { readonly type: 'new-team'; readonly id: string; readonly name?: string; readonly slots?: readonly Slot[] }
+  | {
+      readonly type: 'new-team';
+      readonly id: string;
+      readonly name?: string;
+      readonly slots?: readonly Slot[];
+      readonly held?: readonly string[];
+      readonly modeId?: string;
+    }
   | { readonly type: 'copy-team'; readonly id: string }
   | { readonly type: 'place-team'; readonly place: string }
   | { readonly type: 'rename-team'; readonly name: string }
@@ -195,7 +202,8 @@ export const createReducer =
       }
       case 'new-team': {
         const next = newTeam(action.id, freeName(state.save.teams, action.name));
-        const teams = [...state.save.teams, { ...next, slots: [...(action.slots ?? [])] }];
+        const { slots = [], held = [], modeId = next.modeId } = action;
+        const teams = [...state.save.teams, { ...next, modeId, slots: [...slots], held: [...held] }];
         return change(state, { teams, currentId: action.id });
       }
       case 'copy-team': {

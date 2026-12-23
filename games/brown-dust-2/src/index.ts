@@ -49,7 +49,7 @@ export { fight, hasAdvantage, hitDamage, multipliers } from './battle.ts';
 export type { ActionLog, BattleLog, BattleRules, Choice, Fighter, Foe, HitParts, Stats, TurnLog } from './battle.ts';
 export { lineups, lineupSource } from './lineups.ts';
 export type { Lineup } from './lineups.ts';
-export { levelNote, linesAt, skillsByUnit, skillSources, TARGETS, valueAt } from './skills.ts';
+export { isGuessed, levelNote, linesAt, powerAt, skillsByUnit, skillSources, TARGETS, valueAt } from './skills.ts';
 export type { Skill, SkillAttack, SkillBuff, SkillDot, Value } from './skills.ts';
 export { PICTURE_SETS, pictureSets, unitForNewPortrait } from './pictures.ts';
 export type { PictureSet } from './pictures.ts';

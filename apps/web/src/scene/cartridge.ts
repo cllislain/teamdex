@@ -243,6 +243,46 @@ function paintBack(
   });
 }
 
+/** The front and the back as one flat picture. */
+export async function bothSides(label: Label, back: Back): Promise<Blob> {
+  const { w, h } = LABEL;
+  const [edge, gap] = [48, 32];
+  const sheet = document.createElement('canvas');
+  sheet.width = 2 * w + gap + 2 * edge;
+  sheet.height = h + 2 * edge;
+  const pen = sheet.getContext('2d');
+  if (!pen) throw new Error('This browser cannot draw.');
+  const [front, faces] = await Promise.all([
+    Promise.all([label.place, label.portrait, label.emblem].map(image)),
+    Promise.all(back.members.map((m) => image(m.portrait))),
+    document.fonts.load(`60px ${TITLE}`),
+    document.fonts.load(`600 30px ${TEXT}`),
+  ]);
+  pen.fillStyle = label.shell;
+  pen.fillRect(0, 0, sheet.width, sheet.height);
+  const print = (x: number, draw: () => void) => {
+    pen.save();
+    pen.translate(x, edge);
+    pen.beginPath();
+    pen.roundRect(0, 0, w, h, 26);
+    pen.clip();
+    draw();
+    pen.restore();
+  };
+  print(edge, () => {
+    paint(pen, label, front);
+  });
+  print(edge + w + gap, () => {
+    paintBack(pen, back, label.shell, faces);
+  });
+  return new Promise((done, fail) => {
+    sheet.toBlob((blob) => {
+      if (blob) done(blob);
+      else fail(new Error('The picture could not be made.'));
+    }, 'image/png');
+  });
+}
+
 function outline(): Shape {
   const { w, h } = CARTRIDGE;
   const [x, top, bottom, lip, step, r] = [w / 2, h / 2, -h / 2, 0.075, 0.05, 0.035];
