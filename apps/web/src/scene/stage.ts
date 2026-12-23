@@ -17,6 +17,8 @@ export interface StageOptions {
   readonly canvas: HTMLCanvasElement;
   readonly exposure?: number;
   readonly shadows?: boolean;
+  /** Drawn first, behind everything. */
+  readonly behind?: { readonly scene: Scene; readonly camera: PerspectiveCamera };
   /** Runs before every picture. Times in seconds. */
   readonly update: (step: number, time: number) => void;
 }
@@ -30,6 +32,7 @@ export class Stage {
   limit = 60;
   private readonly watch: ResizeObserver;
   private readonly update: StageOptions['update'];
+  private readonly behind: StageOptions['behind'];
   private readonly canvas: HTMLCanvasElement;
   private frame = 0;
   private last = 0;
@@ -40,7 +43,8 @@ export class Stage {
   private readonly caster = new Raycaster();
 
   /** Throws when the browser cannot draw in 3D. */
-  constructor({ canvas, exposure = 1, shadows = false, update }: StageOptions) {
+  constructor({ canvas, exposure = 1, shadows = false, behind, update }: StageOptions) {
+    this.behind = behind;
     this.canvas = canvas;
     this.update = update;
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -92,12 +96,19 @@ export class Stage {
     const step = Math.min(passed / 1000, 0.1);
     this.time += step;
     this.update(step, this.time);
-    this.renderer.render(this.scene, this.camera);
+    this.draw();
   };
 
   /** Draws one picture now, for when the loop rests. */
   draw(): void {
-    this.renderer.render(this.scene, this.camera);
+    const { renderer, behind } = this;
+    if (behind) {
+      renderer.autoClear = false;
+      renderer.clear();
+      renderer.render(behind.scene, behind.camera);
+      renderer.clearDepth();
+    }
+    renderer.render(this.scene, this.camera);
   }
 
   private fit(): void {
@@ -106,6 +117,10 @@ export class Stage {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    if (this.behind) {
+      this.behind.camera.aspect = w / h;
+      this.behind.camera.updateProjectionMatrix();
+    }
     this.draw();
   }
 

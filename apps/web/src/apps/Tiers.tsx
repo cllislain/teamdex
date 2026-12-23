@@ -4,7 +4,7 @@ import { useTeamdex } from '../context.ts';
 import { play } from '../desk/sound.ts';
 import { useQuery } from '../router.tsx';
 import { TIER_ROWS, type Save } from '../save.ts';
-import { AttributeFilters, Choice, ClearFilters, passes, SearchBox } from '../ui/Filters.tsx';
+import { AttributeFilters, ClearFilters, passes, SearchBox } from '../ui/Filters.tsx';
 import { Ghost } from '../ui/Ghost.tsx';
 import { Portrait } from '../ui/Picture.tsx';
 import { useDrag } from '../ui/useDrag.ts';
@@ -56,14 +56,7 @@ export function Tiers() {
   }
 
   const ranked = new Set(list.rows.flatMap((r) => r.units));
-  const have = query.get('have') ?? 'yes';
-  const pool = units.filter(
-    (u) =>
-      !ranked.has(u.id) &&
-      (have === 'all' || u.id in save.owned) &&
-      passes(query, u) &&
-      matches(query.get('q') ?? '', u.name),
-  );
+  const pool = units.filter((u) => !ranked.has(u.id) && passes(query, u) && matches(query.get('q') ?? '', u.name));
   const chip = (unit: Unit) => (
     <button
       key={unit.id}
@@ -178,15 +171,6 @@ export function Tiers() {
       </div>
       <div className="filters">
         <SearchBox label="Name or costume" />
-        <Choice
-          name="have"
-          label="Which costumes"
-          usual="yes"
-          options={[
-            ['yes', 'Owned'],
-            ['all', 'All'],
-          ]}
-        />
         <AttributeFilters />
         <ClearFilters />
         {carry !== null && ranked.has(carry) && (
@@ -201,7 +185,7 @@ export function Tiers() {
         )}
       </div>
       <div className="chips pool-chips">{pool.map(chip)}</div>
-      {pool.length === 0 && <p className="muted">Everyone here is ranked. Try All, or clear the filters.</p>}
+      {pool.length === 0 && <p className="muted">Everyone here is ranked, or no one matches.</p>}
       {lifted && createPortal(<Ghost unit={lifted} from={drag.from} />, document.body)}
     </div>
   );

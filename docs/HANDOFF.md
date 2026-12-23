@@ -57,11 +57,19 @@ every commit updates this file, small jobs, preview UI before building.
   costumes. The save file is version 3 and reads 1 and 2; opening an older one also adds two Valze teams, the ones he plays most.
   `three`, `@types/three` and `@fontsource/chakra-petch` are new, so `npm run setup` is needed once before `npm run dev`.
 
+- 2026-12-23 — The console. Master rejected the motherboard, its colours, cut corners and font ("generic"), and asked for something
+  creative in the game's own world. He was interviewed; his answers are in CLAUDE.md under Product rules. Teams are 3D cartridges on
+  a shelf, the open one sits in the console's slot, and each team lives in one of 24 painted places from the game (`team.place`,
+  chosen in Teams). Ownership is gone from the screen; `owned` and `potentials` are still kept in the save. `desk.labels` replaces the
+  old light and dark builds (missing means paper). Both new fields are optional, so the save stays version 3. The Collection app is
+  gone: 19 apps. Fonts are Reddit Sans and Dela Gothic One, so `npm run setup` is needed once before `npm run dev`. Two more picture
+  folders are read: `ui/icon/bufficon` and `ui/idcard/bg/background` (about 100 MB).
+
 ## Checking the pages
 
 `npm run check` cannot see pixels. After changing a page: `npm run build && npm start`, then `npm run check:site` in another
-terminal. It clicks, drags and types through every app in Chrome, at four sizes and in both builds, without touching the
-real save file. `PART=desk` (or `apps`, `sizes`, `touch`, `3d`) runs one part. `Start teamdex.cmd` runs the build that is there, so build last.
+terminal. It clicks, drags and types through every app in Chrome, at four sizes and with both label colours, without touching the
+real save file. `PART=home` (or `desk`, `apps`, `sizes`, `touch`, `3d`) runs one part. `Start teamdex.cmd` runs the build that is there, so build last.
 
 `check:site` once wrote its own team into the real save file: the save an app sends while its page closes got past the
 test's guard. It now silences that save and fails if the real file changed.

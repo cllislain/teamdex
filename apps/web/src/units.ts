@@ -83,9 +83,6 @@ export function buildCharacters(units: readonly Unit[], pictures: Start['picture
 
 export const elementPicture = (element: Element): string => `/pictures/element/${ELEMENTS[element].picture}.png`;
 
-/** What the owner has done with his costumes. */
-export type Mine = Pick<Save, 'owned' | 'potentials'>;
-
 /** SP at some level. Opened potentials take off what they take off at +5. */
 export function spAt(unit: Unit, level: number, potentials: boolean): number | null {
   const sp = unit.numbers?.sp;
@@ -94,12 +91,10 @@ export function spAt(unit: Unit, level: number, potentials: boolean): number | n
   return potentials ? Math.max(0, cost - ((sp[5] ?? 0) - (sp[6] ?? 0))) : cost;
 }
 
-export const cooldownAt = (unit: Unit, level: number, potentials: boolean): number | null =>
-  unit.numbers?.cooldown?.[potentials && level >= 5 ? 6 : Math.min(5, Math.max(0, level))] ?? null;
-
-/** SP at the level the owner has the costume, or at +0 when he does not have it. null while nobody has checked it. */
-export const spOf = (unit: Unit, { owned, potentials }: Mine): number | null =>
-  spAt(unit, owned[unit.id] ?? 0, potentials.includes(unit.id));
+/** teamdex plans with every costume at its best: +5 with every potential open. */
+export const FULL = 5;
+export const spOf = (unit: Unit): number | null => spAt(unit, FULL, true);
+export const cooldownOf = (unit: Unit): number | null => unit.numbers?.cooldown?.[6] ?? null;
 
 /** The first letters of a name's first two real words: "Adventurer of the Unknown" gives "AU". */
 export const initials = (name: string): string =>

@@ -1,8 +1,6 @@
 import './no-eval.ts';
-import '@fontsource/chakra-petch/latin-400.css';
-import '@fontsource/chakra-petch/latin-500.css';
-import '@fontsource/chakra-petch/latin-600.css';
-import '@fontsource/chakra-petch/latin-700.css';
+import '@fontsource-variable/reddit-sans/wght.css';
+import '@fontsource/dela-gothic-one/latin-400.css';
 import { createRoot } from 'react-dom/client';
 import { loadStart } from './api.ts';
 import { App } from './App.tsx';

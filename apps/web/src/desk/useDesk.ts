@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import type { Size } from './windows.ts';
 
-/** The taskbar's height. styles.css has the same number. */
-export const BAR = 52;
+/** The console's height at the bottom. styles.css has the same number. */
+export const BAR = 76;
 const PHONE = 720;
 
 const watchSize = (changed: () => void) => {
@@ -13,7 +13,7 @@ const watchSize = (changed: () => void) => {
 };
 const readSize = () => `${innerWidth} ${innerHeight}`;
 
-/** The room windows have, without the taskbar. On a phone every window fills it. */
+/** The room windows have, without the console. On a phone every window fills it. */
 export function useDeskSize(): { readonly desk: Size; readonly phone: boolean } {
   const [w = 0, h = 0] = useSyncExternalStore(watchSize, readSize).split(' ').map(Number);
   return { desk: { w, h: h - BAR }, phone: w < PHONE };

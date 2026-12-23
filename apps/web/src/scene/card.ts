@@ -4,7 +4,7 @@ import {
   Group,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
+  MeshPhysicalMaterial,
   PlaneGeometry,
   SRGBColorSpace,
   TextureLoader,
@@ -16,13 +16,19 @@ export interface CardFace {
   readonly picture: string | null;
   readonly name: string;
   readonly initials: string;
-  /** The colour of its element. */
+  /** The plastic: the colour of its element. */
   readonly colour: string;
+}
+/** A card on the board. */
+export interface BoardCard extends CardFace {
+  readonly id: string;
+  readonly row: number;
+  readonly col: number;
 }
 
 export const CARD = { w: 1.9, h: 2.3, d: 0.16 } as const;
 const loader = new TextureLoader();
-const FONT = '"Chakra Petch", sans-serif';
+const FONT = '"Reddit Sans Variable", sans-serif';
 
 /** A picture drawn with text. */
 export function drawn(w: number, h: number, draw: (pen: CanvasRenderingContext2D) => void): CanvasTexture {
@@ -57,12 +63,12 @@ export function glow(colour: ColorRepresentation, w: number, h: number): Mesh<Pl
   return new Mesh(new PlaneGeometry(w, h), material);
 }
 
-/** A costume as a cartridge: its real portrait behind a metal frame, its name on the label. */
+/** A fighter: the real portrait in coloured plastic, the name on a paper strip. */
 export function makeCard({ picture, name, initials, colour }: CardFace): Group {
   const card = new Group();
   const body = new Mesh(
     new RoundedBoxGeometry(CARD.w, CARD.h, CARD.d, 3, 0.07),
-    new MeshStandardMaterial({ color: '#23262d', metalness: 0.85, roughness: 0.38 }),
+    new MeshPhysicalMaterial({ color: colour, roughness: 0.4, clearcoat: 0.4, clearcoatRoughness: 0.3 }),
   );
   body.castShadow = true;
   card.add(body);
@@ -95,25 +101,22 @@ export function makeCard({ picture, name, initials, colour }: CardFace): Group {
   card.add(face);
 
   const label = new Mesh(
-    new PlaneGeometry(size, 0.3),
+    new PlaneGeometry(size, 0.36),
     new MeshBasicMaterial({
-      transparent: true,
-      map: drawn(512, 88, (pen) => {
-        pen.fillStyle = '#f2f4f8';
-        pen.textAlign = 'left';
+      map: drawn(512, 106, (pen) => {
+        pen.fillStyle = '#e9e6df';
+        pen.fillRect(0, 0, 512, 106);
+        pen.fillStyle = '#1b1c20';
+        pen.textAlign = 'center';
         pen.textBaseline = 'middle';
-        let points = 60;
-        do pen.font = `600 ${points}px ${FONT}`;
+        let points = 66;
+        do pen.font = `800 ${points}px ${FONT}`;
         while (pen.measureText(name).width > 470 && (points -= 3) > 24);
-        pen.fillText(name, 14, 46);
+        pen.fillText(name, 256, 56);
       }),
     }),
   );
-  label.position.set(0, -CARD.h / 2 + 0.23, front);
+  label.position.set(0, -CARD.h / 2 + 0.25, front);
   card.add(label);
-
-  const line = new Mesh(new PlaneGeometry(size, 0.035), new MeshBasicMaterial({ color: colour }));
-  line.position.set(0, (CARD.h - size) / 2 - 0.08 - size / 2 - 0.02, front + 0.002);
-  card.add(line);
   return card;
 }

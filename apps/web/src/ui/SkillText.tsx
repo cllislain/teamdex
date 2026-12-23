@@ -1,3 +1,4 @@
+import { Buffs } from './Buffs.tsx';
 import { levelNote, linesAt, TARGETS, type Skill } from '@teamdex/game-brown-dust-2';
 
 /** What a skill does at a level, one line per effect. */
@@ -10,6 +11,7 @@ export function SkillText({ skill, level, note = true }: { skill: Skill; level: 
           <li key={i}>{line}</li>
         ))}
       </ul>
+      {skill.gives && <Buffs ids={skill.gives} />}
       {note && (
         <p className="muted">
           {TARGETS[skill.target]}

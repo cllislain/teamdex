@@ -142,6 +142,7 @@ export function Window({ window, title, sign, isTop, desk, phone, dispatch, open
       }}
     >
       <header className="titlebar" onPointerDown={drag} onDoubleClick={phone ? undefined : grow}>
+        <i className="grip" aria-hidden="true" />
         <Icon sign={sign} />
         <h2>{title}</h2>
         <span className="window-tools">

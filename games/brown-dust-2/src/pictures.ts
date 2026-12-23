@@ -17,6 +17,11 @@ export const PICTURE_SETS = {
   outfit: { folder: 'ui/icon/icon_costume', idOf: costumeId(/^icon_costume(\d{6})(?:_\d+)?\.png$/) },
   gear: { folder: 'ui/icon/icon_equipment', idOf: plainId(/^icon_equipment(\d+)_\d+\.png$/) },
   element: { folder: 'ui/icon/element', idOf: plainId(/^elementicon(\d)_\d\.png$/) },
+  /** Places without anyone in them. */
+  place: { folder: 'ui/idcard/bg/background', idOf: plainId(/^bg_idcard_bg_\D*(\d{4})\.png$/) },
+  buff: { folder: 'ui/icon/bufficon', idOf: plainId(/^bufficon_(\d+)\.png$/) },
+  /** The elements and a few more signs, in plain white. */
+  emblem: { folder: 'ui/icon/bufficon', idOf: plainId(/^bufficon_(\d+)_l\.png$/) },
 } as const;
 export type PictureSet = keyof typeof PICTURE_SETS;
 export const pictureSets = Object.keys(PICTURE_SETS) as PictureSet[];

@@ -1,10 +1,12 @@
-import { brownDust2 as pack, hasAdvantage, type ActionLog, type Choice } from '@teamdex/game-brown-dust-2';
+import { brownDust2 as pack, ELEMENTS, hasAdvantage, type ActionLog, type Choice } from '@teamdex/game-brown-dust-2';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTeamdex } from '../context.ts';
 import { useStillness } from '../desk/useDesk.ts';
 import { playTeam } from '../fighters.ts';
 import { Arena, short, type Step } from '../scene/arena.ts';
-import type { BoardCard } from '../scene/board.ts';
+import type { BoardCard } from '../scene/card.ts';
+import { pictureAt, placeOf } from '../scene/places.ts';
+import { leadOf } from '../lead.ts';
 import { currentTeam } from '../state.ts';
 import { FoeEditor } from '../ui/FoeEditor.tsx';
 import { Meter } from '../ui/Meter.tsx';
@@ -81,11 +83,10 @@ export function Battle() {
             id: unit.id,
             row: slot.row,
             col: slot.col,
-            turn: 0,
             picture: unit.portrait,
             name: unit.character,
             initials: initials(unit.costume),
-            colour: colour(unit.attributes?.element ?? 'steel'),
+            colour: colour(`shell-${unit.attributes?.element ?? 'steel'}`),
           },
         ];
       }),
@@ -110,9 +111,23 @@ export function Battle() {
   useEffect(() => {
     arena?.setTeam(cards);
   }, [arena, cards]);
+  const lead = leadOf(team, byId);
+  const place = placeOf(team.place, lead?.id, lead?.attributes?.element);
   useEffect(() => {
-    arena?.setColours(colour('accent'), save.fight.element ? colour(save.fight.element) : colour('bad'));
-  }, [arena, save.fight.element, save.desk.accent, save.theme]);
+    arena?.go(place, `/pictures/place/${pictureAt(place, new Date().getHours())}.png`);
+  }, [arena, place]);
+  useEffect(() => {
+    const { element } = save.fight;
+    arena?.setFoe(colour('shell'), {
+      title: 'Boss',
+      line: element ? ELEMENTS[element].name : 'No element',
+      print: `DEF ${save.fight.def}%   M.RES ${save.fight.mres}%`,
+      shell: colour(`shell-${element ?? 'steel'}`),
+      place: `/pictures/place/${pictureAt(place, 21)}.png`,
+      portrait: null,
+      emblem: element ? `/pictures/emblem/${ELEMENTS[element].emblem}.png` : null,
+    });
+  }, [arena, save.fight, place, save.desk.accent]);
   useEffect(() => {
     arena?.setSpeed(fast ? 2.5 : 1);
   }, [arena, fast]);

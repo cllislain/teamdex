@@ -3,7 +3,6 @@ import { CharacterPage } from '../apps/CharacterPage.tsx';
 import { Characters } from '../apps/Characters.tsx';
 import { Bin } from '../apps/Bin.tsx';
 import { Codes } from '../apps/Codes.tsx';
-import { Collection } from '../apps/Collection.tsx';
 import { Costumes } from '../apps/Costumes.tsx';
 import { DamageApp } from '../apps/Damage.tsx';
 import { FileWindow, Files } from '../apps/Files.tsx';
@@ -32,9 +31,9 @@ export interface App {
   readonly about: string;
   readonly size: Size;
   readonly View: ComponentType;
-  /** Has an icon on the desktop. */
+  /** Has a key on the console. */
   readonly pinned?: boolean;
-  readonly group: 'Database' | 'Teams' | 'My account' | 'Computer';
+  readonly group: 'Database' | 'Teams' | 'Every day' | 'Console';
 }
 
 export const APPS: readonly App[] = [
@@ -50,7 +49,7 @@ export const APPS: readonly App[] = [
   {
     id: 'costumes',
     name: 'Costumes',
-    about: 'All 194, with your levels',
+    about: 'All 194, sorted and filtered',
     size: { w: 1040, h: 680 },
     View: Costumes,
     pinned: true,
@@ -75,9 +74,10 @@ export const APPS: readonly App[] = [
   {
     id: 'gallery',
     name: 'Gallery',
-    about: 'Every card, up close in 3D',
+    about: 'Every costume, up close in 3D',
     size: { w: 960, h: 620 },
     View: Gallery,
+    pinned: true,
     group: 'Database',
   },
   {
@@ -130,6 +130,7 @@ export const APPS: readonly App[] = [
     about: 'Rank costumes your way',
     size: { w: 980, h: 680 },
     View: Tiers,
+    pinned: true,
     group: 'Teams',
   },
   {
@@ -139,15 +140,7 @@ export const APPS: readonly App[] = [
     size: { w: 460, h: 600 },
     View: Today,
     pinned: true,
-    group: 'My account',
-  },
-  {
-    id: 'collection',
-    name: 'Collection',
-    about: 'What you own and what to raise',
-    size: { w: 860, h: 660 },
-    View: Collection,
-    group: 'My account',
+    group: 'Every day',
   },
   {
     id: 'pulls',
@@ -155,7 +148,7 @@ export const APPS: readonly App[] = [
     about: 'Odds and your pull log',
     size: { w: 760, h: 640 },
     View: Pulls,
-    group: 'My account',
+    group: 'Every day',
   },
   {
     id: 'codes',
@@ -163,17 +156,17 @@ export const APPS: readonly App[] = [
     about: 'Coupon codes to redeem',
     size: { w: 620, h: 560 },
     View: Codes,
-    group: 'My account',
+    group: 'Every day',
   },
-  { id: 'files', name: 'Notes', about: 'Text files', size: { w: 560, h: 480 }, View: Files, group: 'My account' },
-  { id: 'terminal', name: 'Terminal', about: 'Type help', size: { w: 680, h: 440 }, View: Terminal, group: 'Computer' },
+  { id: 'files', name: 'Notes', about: 'Text files', size: { w: 560, h: 480 }, View: Files, group: 'Every day' },
+  { id: 'terminal', name: 'Terminal', about: 'Type help', size: { w: 680, h: 440 }, View: Terminal, group: 'Console' },
   {
     id: 'memory',
     name: 'Pairs',
     about: 'Match the portraits',
     size: { w: 620, h: 700 },
     View: Memory,
-    group: 'Computer',
+    group: 'Console',
   },
   {
     id: 'settings',
@@ -181,7 +174,7 @@ export const APPS: readonly App[] = [
     about: 'Look, sound, backup',
     size: { w: 640, h: 640 },
     View: Settings,
-    group: 'Computer',
+    group: 'Console',
   },
   {
     id: 'bin',
@@ -189,11 +182,10 @@ export const APPS: readonly App[] = [
     about: 'Deleted teams',
     size: { w: 520, h: 420 },
     View: Bin,
-    pinned: true,
-    group: 'Computer',
+    group: 'Console',
   },
 ];
-export const GROUPS = ['Database', 'Teams', 'My account', 'Computer'] as const;
+export const GROUPS = ['Database', 'Teams', 'Every day', 'Console'] as const;
 
 const byId = new Map<string, App>(APPS.map((a) => [a.id, a]));
 export const findApp = (id: string): App | undefined => byId.get(id);

@@ -16,7 +16,7 @@ import { NumberField } from '../ui/NumberField.tsx';
 import { Meter } from '../ui/Meter.tsx';
 import { Portrait } from '../ui/Picture.tsx';
 import { StatsEditor } from '../ui/StatsEditor.tsx';
-import type { Unit } from '../units.ts';
+import { FULL, type Unit } from '../units.ts';
 
 const BUFFS = {
   raise: 'ATK or M.ATK up',
@@ -33,14 +33,13 @@ const NONE: Buffs = { raise: 0, critRate: 0, critDamage: 0, damage: 0, weak: 0, 
 const show = (n: number) => Math.round(n).toLocaleString('en');
 
 /** The buffs a unit gets from the team mates who act before it on turn 1. */
-function buffsFrom(unit: Unit, before: readonly Unit[], owned: Readonly<Record<string, number>>): Buffs {
+function buffsFrom(unit: Unit, before: readonly Unit[]): Buffs {
   const magic = unit.attributes?.damage === 'magic';
   const sum = { ...NONE };
   for (const mate of before) {
-    const level = owned[mate.id] ?? 0;
     for (const b of mate.skill?.buffs ?? []) {
       if (b.who === 'self') continue;
-      const value = valueAt(b.main ?? b.value, level);
+      const value = valueAt(b.main ?? b.value, FULL);
       if (b.stat === (magic ? 'matk' : 'atk')) sum.raise += value;
       else if (b.stat === 'crit-rate') sum.critRate += value;
       else if (b.stat === 'crit-dmg') sum.critDamage += value;
@@ -70,7 +69,7 @@ export function DamageApp() {
   const [chains, setChains] = useState(0);
   if (!unit?.skill?.attack || !unit.attributes) return null;
   const { attack, dots = [] } = unit.skill;
-  const level = save.owned[unit.id] ?? 5;
+  const level = FULL;
   const stats = statsOf(save, unit);
   const { fight } = save;
   const hits = valueAt(attack.hits, level);
@@ -143,7 +142,6 @@ export function DamageApp() {
           <p>
             {hits} {hits === 1 ? 'hit' : 'hits'} of {percent}%{attack.main !== undefined && ' on the main target'} at +
             {level}
-            {save.owned[unit.id] === undefined && ' (not owned)'}
           </p>
         </div>
         <dl className="results">
@@ -204,7 +202,7 @@ export function DamageApp() {
               disabled={before.length === 0}
               title={before.length === 0 ? `${unit.character} has nobody acting first on ${team.name}` : undefined}
               onClick={() => {
-                setBuffs(buffsFrom(unit, before, save.owned));
+                setBuffs(buffsFrom(unit, before));
                 setChains(before.reduce((sum, u) => sum + (u.skill?.chain ?? 0), 0));
               }}
             >

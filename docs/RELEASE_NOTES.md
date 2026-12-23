@@ -1,5 +1,16 @@
 # Release notes
 
+## 2026-12-23, night
+
+- teamdex is now a games console. Every team is a cartridge on the shelf, with its own label. Pick one with the arrow keys; open an
+  app and it slides into the slot.
+- Every team lives somewhere in Brown Dust 2: a snowy inn, the crimson archive, a neon street and 21 more, with weather, moving
+  water and day or night by your clock. Change it in Teams, under Place.
+- The plastic of the console's windows follows your cartridge. Paper or dark labels, in Settings.
+- Battle takes place where the team lives, against a boss cartridge. The gallery shows every costume as a cartridge.
+- Buffs show the game's own icons.
+- Everything counts at +5 with all potentials. Levels, Collection and "owned" are gone from the screen.
+
 ## 2026-12-23, evening
 
 - teamdex is now a computer: a desktop with windows, a taskbar, a start menu and search (Ctrl K). Windows move, resize, snap, and

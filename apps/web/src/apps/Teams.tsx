@@ -4,7 +4,7 @@ import { play } from '../desk/sound.ts';
 import { useQuery } from '../router.tsx';
 import { currentTeam } from '../state.ts';
 import { BoardView } from '../ui/BoardView.tsx';
-import { AttributeFilters, Choice, ClearFilters, passes, SearchBox } from '../ui/Filters.tsx';
+import { AttributeFilters, ClearFilters, passes, SearchBox } from '../ui/Filters.tsx';
 import { ElementIcon, Portrait } from '../ui/Picture.tsx';
 import { Ghost } from '../ui/Ghost.tsx';
 import { TeamBar } from '../ui/TeamBar.tsx';
@@ -36,30 +36,13 @@ function Hint() {
 function Pool({ drag }: { drag: Drag }) {
   const { state, save, units, dispatch } = useTeamdex();
   const { query } = useQuery();
-  const { owned } = save;
-  const mine = Object.keys(owned).length;
   const onTeam = new Set(currentTeam(save).slots.map((s) => s.unitId));
-  const have = query.get('have') ?? (mine > 0 ? 'yes' : 'all');
-  const found = units.filter(
-    (u) =>
-      (have === 'all' || u.id in owned) &&
-      passes(query, u) &&
-      matches(query.get('q') ?? '', `${u.character} ${u.costume}`),
-  );
+  const found = units.filter((u) => passes(query, u) && matches(query.get('q') ?? '', `${u.character} ${u.costume}`));
   return (
     <section className="pool" aria-labelledby="pool">
       <h3 id="pool">Costumes</h3>
       <div className="filters">
         <SearchBox label="Name or costume" />
-        <Choice
-          name="have"
-          label="Which costumes"
-          usual={have}
-          options={[
-            ['yes', `Owned ${mine}`],
-            ['all', `All ${units.length}`],
-          ]}
-        />
         <AttributeFilters />
         <ClearFilters />
       </div>
@@ -90,14 +73,14 @@ function Pool({ drag }: { drag: Drag }) {
                 <span className="tile-name">{u.character}</span>
                 <span className="tile-info">
                   <span>{u.costume}</span>
-                  <span>{spOf(u, save) ?? '?'}</span>
+                  <span>{spOf(u) ?? '?'}</span>
                 </span>
               </button>
             </li>
           );
         })}
       </ul>
-      {found.length === 0 && <p className="muted">No costume matches. Try All, or clear the filters.</p>}
+      {found.length === 0 && <p className="muted">No costume matches.</p>}
     </section>
   );
 }

@@ -41,22 +41,27 @@ in `packages/core`, which validates the pack with zod, so a malformed pack fails
 `games/brown-dust-2/src/battle.ts` plays a team's turns with those numbers and the game's damage formula. It is pure, so the
 Battle app, the Damage app and the terminal share it.
 
-Pictures come in four sets (`games/brown-dust-2/src/pictures.ts`): portraits, outfits, gear and elements, found by the id in
-their file name.
+Pictures come in sets (`games/brown-dust-2/src/pictures.ts`): portraits, outfits, gear, elements, buff signs and places, found
+by the id in their file name.
 
-## The desktop
+## The console
 
-| Path in `apps/web/src` | What it does                                                                 |
-| ---------------------- | ---------------------------------------------------------------------------- |
-| `App.tsx`              | The desktop: windows, taskbar, messages, start-up, keys, the address bar.    |
-| `desk/apps.tsx`        | The list of apps. A new app is one entry here and one file in `apps/`.       |
-| `desk/windows.ts`      | Every rule about windows, without a screen, so it is easy to test.           |
-| `scene/`               | three.js: the motherboard, the battle, the gallery, and the card they share. |
-| `apps/`                | One file per app. They get everything from `useTeamdex()`.                   |
-| `state.ts`, `save.ts`  | What can change, and the save file. `save.ts` also reads the older kinds.    |
+| Path in `apps/web/src` | What it does                                                                |
+| ---------------------- | --------------------------------------------------------------------------- |
+| `App.tsx`              | The console: windows, app keys, messages, power, keyboard, the address bar. |
+| `desk/apps.tsx`        | The list of apps. A new app is one entry here and one file in `apps/`.      |
+| `desk/Home.tsx`        | The home screen: the shelf of teams, and the 3D scene it steers.            |
+| `desk/windows.ts`      | Every rule about windows, without a screen, so it is easy to test.          |
+| `scene/`               | three.js: home, battle, gallery, and the cartridge and backdrop they share. |
+| `apps/`                | One file per app. They get everything from `useTeamdex()`.                  |
+| `state.ts`, `save.ts`  | What can change, and the save file. `save.ts` also reads the older kinds.   |
 
 Every window has an address, such as `/characters/tyr?costume=tyr-starlight-guardian`. Filters are part of it. The browser shows
 the address of the window on top, so links, reload and Back work. The open windows are part of the save file.
+
+Home's 3D has one unit per pixel: `scene/home.ts` asks the page where the shelf, the stage and the slot are, and eases the
+cartridges there. So the layout is plain CSS at every size. `scene/places.ts` lists the places a team can live in, with their
+weather, water and time of day; a team without one gets a place that suits its last attacker.
 
 Colours come from `styles.css` alone. 3D reads them from there too.
 

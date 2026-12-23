@@ -1,12 +1,17 @@
 import { brownDust2, lineups } from '@teamdex/game-brown-dust-2';
 import { describe, expect, it } from 'vitest';
 import { arrange } from './formation.ts';
-import { anySaveSchema, emptySave, saveSchema, type GearPiece, type Save } from './save.ts';
+import { anySaveSchema, emptySave, saveSchema, VALZE as VALZE_TEAMS, type GearPiece, type Save } from './save.ts';
 import { createReducer, currentTeam, initialState, type Action, type State } from './state.ts';
 import { turnOne } from './team-rules.ts';
 import { buildUnits, spOf } from './units.ts';
 
-const units = new Map(buildUnits({ portrait: [], outfit: [], gear: [], element: [] }).map((u) => [u.id, u]));
+const units = new Map(
+  buildUnits({ portrait: [], outfit: [], gear: [], element: [], place: [], buff: [], emblem: [] }).map((u) => [
+    u.id,
+    u,
+  ]),
+);
 const reduce = createReducer(brownDust2, units);
 const LIBERTA = 'liberta-dark-saintess';
 const ROU = 'rou-red-riding-hood';
@@ -122,26 +127,28 @@ describe('order, holding and undo', () => {
 });
 
 describe('turn 1', () => {
-  const at = (owned: Save['owned']) => (s: State) =>
+  const cost = (s: State) =>
     turnOne(brownDust2, units, team(s), (id) => {
       const unit = units.get(id);
-      return unit ? spOf(unit, { owned, potentials: [] }) : null;
+      return unit ? spOf(unit) : null;
     });
-  const mine = { [LIBERTA]: 1, [ROU]: 1, [TERESSE]: 1, [BLADE]: 0, [TYR]: 1 };
 
-  it('finds a shortage and who to hold back', () => {
-    expect(at(mine)(run([]))).toMatchObject({ spent: 19, start: 15, short: 4, holdBack: { id: TYR } });
-    expect(at(mine)(run([{ type: 'hold', unitId: TYR }]))).toMatchObject({ spent: 14, short: 0, holdBack: null });
+  it('counts everyone at +5 with their potentials', () => {
+    expect(cost(run([]))).toMatchObject({ spent: 13, start: 15, short: 0, holdBack: null });
   });
 
-  it('counts the cost at the level the owner has', () => {
-    expect(at({})(run([])).spent).toBe(3 + 4 + 4 + 5 + 6);
+  it('finds a shortage and who to hold back', () => {
+    const bleed = VALZE_TEAMS[1];
+    const s = initialState({ ...nuke, teams: [bleed], currentId: bleed.id });
+    const valze = 'valze-night-of-betrayal';
+    expect(cost(s)).toMatchObject({ spent: 17, start: 15, short: 2, holdBack: { id: valze } });
+    expect(cost(run([{ type: 'hold', unitId: valze }], s))).toMatchObject({ short: 0, holdBack: null });
   });
 
   it('names the units whose cost is not known instead of counting them as free', () => {
     const wiggle = 'wiggle-bomb-fanatic';
     const s = run([{ type: 'take-off', unitId: ROU }, placeAt(wiggle, 2, 2)]);
-    expect(at(mine)(s).unknown.map((u) => u.id)).toEqual([wiggle]);
+    expect(cost(s).unknown.map((u) => u.id)).toEqual([wiggle]);
   });
 });
 
@@ -171,7 +178,7 @@ describe('several teams', () => {
   });
 });
 
-describe('picking up, owning, notes, gear and theme', () => {
+describe('picking up, notes, gear and labels', () => {
   it('puts a unit back down when it is picked up twice', () => {
     expect(run([{ type: 'pick-up', unitId: TYR }]).carry).toBe(TYR);
     expect(
@@ -180,15 +187,6 @@ describe('picking up, owning, notes, gear and theme', () => {
         { type: 'pick-up', unitId: TYR },
       ]).carry,
     ).toBeNull();
-  });
-
-  it('remembers a level, and forgets the costume again', () => {
-    expect(run([{ type: 'own', unitId: CAT, level: 5 }]).save.owned).toEqual({ [CAT]: 5 });
-    const gone = run([
-      { type: 'own', unitId: CAT, level: 5 },
-      { type: 'own', unitId: CAT, level: null },
-    ]);
-    expect(gone.save.owned).toEqual({});
   });
 
   it('keeps notes, and drops empty ones', () => {
@@ -203,8 +201,8 @@ describe('picking up, owning, notes, gear and theme', () => {
     expect(run([{ type: 'gear', slug: 'tyr', slot: 1, piece: null }], on).save.gear).toEqual({});
   });
 
-  it('remembers the theme', () => {
-    expect(run([{ type: 'set', part: { theme: 'light' } }]).save.theme).toBe('light');
+  it('remembers the labels', () => {
+    expect(run([{ type: 'desk', part: { labels: 'ink' } }]).save.desk.labels).toBe('ink');
   });
 });
 
@@ -249,12 +247,13 @@ describe('the desktop', () => {
     expect(run([{ type: 'plan', unitId: TYR, turn: 3, choice: 'skill' }], basic).save.plans).toEqual({});
   });
 
-  it('toggles favourites and potentials', () => {
-    const on = run([
-      { type: 'favourite', slug: 'valze' },
-      { type: 'potentials', unitId: TYR },
-    ]);
-    expect([on.save.favourites, on.save.potentials]).toEqual([['valze'], [TYR]]);
+  it('gives a team a place of its own', () => {
+    expect(team(run([{ type: 'place-team', place: 'throne' }])).place).toBe('throne');
+  });
+
+  it('toggles favourites', () => {
+    const on = run([{ type: 'favourite', slug: 'valze' }]);
+    expect(on.save.favourites).toEqual(['valze']);
     expect(run([{ type: 'favourite', slug: 'valze' }], on).save.favourites).toEqual([]);
   });
 });

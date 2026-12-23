@@ -1,30 +1,28 @@
+import { ELEMENTS } from '@teamdex/game-brown-dust-2';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTeamdex } from '../context.ts';
 import { useStillness } from '../desk/useDesk.ts';
 import { useQuery } from '../router.tsx';
 import { GalleryScene, type GalleryCard } from '../scene/gallery.ts';
-import { AttributeFilters, Choice, ClearFilters, passes, SearchBox } from '../ui/Filters.tsx';
+import { pictureAt, placeOf } from '../scene/places.ts';
+import { AttributeFilters, ClearFilters, passes, SearchBox } from '../ui/Filters.tsx';
 import { Portrait } from '../ui/Picture.tsx';
-import { initials, matches } from '../units.ts';
+import { matches } from '../units.ts';
 
 const colour = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
 
-/** Every card on a 3D shelf. */
+/** Every costume as a cartridge, in the place it comes from. */
 export function Gallery() {
-  const { units, save, open } = useTeamdex();
+  const { units, open } = useTeamdex();
   const { query, setQuery } = useQuery();
   const still = useStillness();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<GalleryScene | null>(null);
-  const have = query.get('have');
   const search = query.toString();
-  const { owned } = save;
   const cards = useMemo(() => {
     const now = new URLSearchParams(search);
-    return units.filter(
-      (u) => passes(now, u) && (now.get('have') === null || u.id in owned) && matches(now.get('q') ?? '', u.name),
-    );
-  }, [units, search, owned]);
+    return units.filter((u) => passes(now, u) && matches(now.get('q') ?? '', u.name));
+  }, [units, search]);
   // The chosen card is not part of what is filtered, so it must not rebuild the shelf.
   const ids = cards.map((c) => c.id).join();
   const index = Math.max(
@@ -51,22 +49,38 @@ export function Gallery() {
   useEffect(() => {
     faces.current = {
       index,
-      cards: cards.map((u) => ({
-        id: u.id,
-        picture: u.portrait,
-        name: u.character,
-        initials: initials(u.costume),
-        colour: colour(u.attributes?.element ?? 'steel'),
-      })),
+      cards: cards.map((u) => {
+        const element = u.attributes?.element;
+        return {
+          id: u.id,
+          title: u.costume,
+          line: u.character,
+          print: `${u.stars} STARS`,
+          shell: colour(`shell-${element ?? 'steel'}`),
+          place: `/pictures/place/${pictureAt(placeOf(undefined, u.id, element), 21)}.png`,
+          portrait: u.portrait,
+          emblem: element ? `/pictures/emblem/${ELEMENTS[element].emblem}.png` : null,
+        };
+      }),
     };
   });
   useEffect(() => {
     scene?.setCards(faces.current.cards, faces.current.index);
   }, [scene, ids]);
+  const home = placeOf(undefined, unit?.id, unit?.attributes?.element);
   useEffect(() => {
-    scene?.setAccent(colour(unit?.attributes?.element ?? 'steel'));
-    scene?.go(index, still);
-  }, [scene, index, still, unit]);
+    scene?.setStill(still);
+    scene?.go(index);
+  }, [scene, index, still]);
+  // Waits a moment, so running along the row does not load every room on the way.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      scene?.visit(home, `/pictures/place/${pictureAt(home, 21)}.png`);
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [scene, home]);
 
   const step = (by: number) => {
     const next = cards[Math.min(cards.length - 1, Math.max(0, index + by))];
@@ -84,11 +98,10 @@ export function Gallery() {
       <div className="filters">
         <SearchBox label="Name or costume" />
         <AttributeFilters />
-        <Choice name="have" label="Owned" options={[['yes', 'Owned']]} />
         <ClearFilters />
       </div>
       <div
-        className="shelf"
+        className="showcase"
         onPointerMove={(e) => {
           const box = e.currentTarget.getBoundingClientRect();
           scene?.point(((e.clientX - box.left) / box.width) * 2 - 1, ((e.clientY - box.top) / box.height) * 2 - 1);
@@ -101,7 +114,7 @@ export function Gallery() {
         {!scene && unit && <Portrait unit={unit} className="big" />}
         <button
           type="button"
-          className="shelf-step before"
+          className="show-step before"
           aria-label="Previous card"
           disabled={index === 0}
           onClick={() => {
@@ -112,7 +125,7 @@ export function Gallery() {
         </button>
         <button
           type="button"
-          className="shelf-step after"
+          className="show-step after"
           aria-label="Next card"
           disabled={index >= cards.length - 1}
           onClick={() => {
@@ -123,12 +136,11 @@ export function Gallery() {
         </button>
       </div>
       {unit ? (
-        <div className="row shelf-name" role="status">
+        <div className="row show-name" role="status">
           <span>
             <strong>{unit.costume}</strong>
             <small>
               {unit.character}. {index + 1} of {cards.length}
-              {have === null && (unit.id in owned ? `. Owned +${owned[unit.id] ?? 0}` : '. Not owned')}
             </small>
           </span>
           <button

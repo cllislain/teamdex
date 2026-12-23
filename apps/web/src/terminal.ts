@@ -7,7 +7,7 @@ import { playTeam } from './fighters.ts';
 import { ACCENTS } from './save.ts';
 import { currentTeam } from './state.ts';
 import { turnOne } from './team-rules.ts';
-import { matches, spOf, type Unit } from './units.ts';
+import { FULL, matches, spOf, type Unit } from './units.ts';
 
 export type Line = string | { readonly text: string; readonly to: string };
 type Run = (words: string, desk: Teamdex) => readonly Line[];
@@ -44,26 +44,14 @@ export const COMMANDS: Readonly<Record<string, readonly [about: string, run: Run
   find: ['find costumes: find valze', (words, { units }) => list(units.filter((u) => matches(words, u.name)))],
   show: [
     'what a skill does: show dominant santa',
-    (words, { units, save }) => {
+    (words, { units }) => {
       const unit = one(words, units);
       if (!isUnit(unit)) return unit;
-      const level = save.owned[unit.id] ?? 5;
       return [
         link(unit),
-        `${spOf(unit, save) ?? '?'} SP, at +${level}`,
-        ...(unit.skill ? linesAt(unit.skill, level) : ['Nobody lists this skill yet.']),
+        `${spOf(unit) ?? '?'} SP, at +5`,
+        ...(unit.skill ? linesAt(unit.skill, FULL) : ['Nobody lists this skill yet.']),
       ];
-    },
-  ],
-  own: [
-    'set a level: own dominant santa 2 (or none)',
-    (words, { units, dispatch }) => {
-      const [, name = '', level = ''] = /^(.*?)\s+\+?(\d|none)$/.exec(words) ?? [];
-      if (level === '' || Number(level) > 5) return ['Say it like this: own dominant santa 2'];
-      const unit = one(name, units);
-      if (!isUnit(unit)) return unit;
-      dispatch({ type: 'own', unitId: unit.id, level: level === 'none' ? null : Number(level) });
-      return [level === 'none' ? `${unit.name} is not yours any more.` : `${unit.name} is now +${level}.`];
     },
   ],
   team: [
@@ -72,7 +60,7 @@ export const COMMANDS: Readonly<Record<string, readonly [about: string, run: Run
       const team = currentTeam(save);
       const { spent, start, short } = turnOne(pack, byId, team, (id) => {
         const unit = byId.get(id);
-        return unit ? spOf(unit, save) : null;
+        return unit ? spOf(unit) : null;
       });
       return [
         { text: team.name, to: '/teams' },
@@ -139,17 +127,17 @@ export const COMMANDS: Readonly<Record<string, readonly [about: string, run: Run
       return [`[x] ${task.text}`];
     },
   ],
-  theme: [
-    'black or white',
+  labels: [
+    'paper or ink',
     (words, { dispatch }) => {
-      const theme = /^(?:white|light)$/i.test(words) ? 'light' : /^(?:black|dark)$/i.test(words) ? 'dark' : null;
-      if (!theme) return ['theme black, or theme white'];
-      dispatch({ type: 'set', part: { theme } });
+      const labels = words === 'paper' || words === 'ink' ? words : null;
+      if (!labels) return ['labels paper, or labels ink'];
+      dispatch({ type: 'desk', part: { labels } });
       return ['Done.'];
     },
   ],
-  lights: [
-    `the colour of the lights: ${ACCENTS.join(', ')}`,
+  plastic: [
+    `the colour of the plastic: ${ACCENTS.join(', ')}`,
     (words, { dispatch }) => {
       const accent = ACCENTS.find((a) => a === words.toLowerCase());
       if (!accent) return [`One of ${ACCENTS.join(', ')}.`];
@@ -158,7 +146,7 @@ export const COMMANDS: Readonly<Record<string, readonly [about: string, run: Run
     },
   ],
   roll: ['a number from 1 to 100', () => [String(1 + Math.floor(Math.random() * 100))]],
-  desktop: [
+  home: [
     'hide every window',
     (_, { dispatch }) => {
       dispatch({ type: 'windows', change: hideAll });

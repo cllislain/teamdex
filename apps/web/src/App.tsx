@@ -1,4 +1,4 @@
-import { brownDust2 as pack, skillsByUnit } from '@teamdex/game-brown-dust-2';
+import { brownDust2 as pack } from '@teamdex/game-brown-dust-2';
 import {
   Component,
   Suspense,
@@ -14,30 +14,25 @@ import {
 import { sendSave } from './api.ts';
 import { TeamdexContext, type Teamdex } from './context.ts';
 import { APPS, resolve } from './desk/apps.tsx';
-import { Boot } from './desk/Boot.tsx';
+import { Home } from './desk/Home.tsx';
 import { Icon, Mark, type Sign } from './desk/icons.tsx';
 import { play, setVolume } from './desk/sound.ts';
 import { Start } from './desk/Start.tsx';
 import { useDarkSystem, useDeskSize, useMinute, useStillness } from './desk/useDesk.ts';
-import { Wallpaper } from './desk/Wallpaper.tsx';
-import { Widgets } from './desk/Widgets.tsx';
 import { Window } from './desk/Window.tsx';
 import * as windows from './desk/windows.ts';
+import { leadOf } from './lead.ts';
 import type { Save, Start as StartData } from './save.ts';
 import { Saver, type SaveStatus } from './saver.ts';
-import type { BoardCard } from './scene/board.ts';
 import { createReducer, currentTeam, initialState, type State } from './state.ts';
 import { Portrait } from './ui/Picture.tsx';
-import { buildCharacters, initials, type Unit } from './units.ts';
+import { buildCharacters, type Unit } from './units.ts';
 
 const STATUS: Readonly<Record<SaveStatus, string>> = {
   saved: 'Saved',
   saving: 'Saving',
   failed: 'Not saved. Is teamdex still running?',
 };
-/** Says that this tab has already gone through its start-up. */
-const STARTED = 'teamdex:started';
-const NO_CARDS: readonly BoardCard[] = [];
 
 interface Props {
   readonly save: Save;
@@ -118,19 +113,16 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
   const [saved] = useState(save);
   const still = useStillness();
   const systemDark = useDarkSystem();
-  const [power, setPower] = useState<'off' | 'starting' | 'on'>(() =>
-    save.desk.startup && !still && sessionStorage.getItem(STARTED) === null ? 'starting' : 'on',
-  );
-  const [instant, setInstant] = useState(power === 'on');
+  const [on, setOn] = useState(true);
   const [menu, setMenu] = useState(false);
   const [context, setContext] = useState<{ readonly x: number; readonly y: number } | null>(null);
   const [snap, setSnap] = useState<'full' | 'left' | 'right' | null>(null);
 
-  const theme = save.theme ?? (systemDark ? 'dark' : 'light');
+  const { labels } = save.desk;
+  const theme = labels === 'ink' || (labels === 'system' && systemDark) ? 'dark' : 'light';
   const team = currentTeam(save);
-  // The one who acts last is who the rest work for, so the room takes their colour.
-  const lead = team.slots.findLast((s) => skillsByUnit.get(s.unitId)?.attack) ?? team.slots.at(-1);
-  const element = lead ? byId.get(lead.unitId)?.attributes?.element : undefined;
+  // The room takes its colour from the cartridge, and the cartridge from whoever the team works for.
+  const element = leadOf(team, byId)?.attributes?.element;
   const accent = save.desk.accent === 'auto' ? (element ?? 'steel') : save.desk.accent;
   const list = save.desk.windows;
   const top = windows.topWindow(list);
@@ -156,9 +148,9 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
     dataset.theme = theme;
     dataset.accent = accent;
     const style = getComputedStyle(document.documentElement);
-    const read = (name: string) => [name, style.getPropertyValue(`--${name}`).trim()] as const;
+    const read = (name: string) => [name, style.getPropertyValue(`--shell-${name}`).trim()] as const;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the colours live in the stylesheet; only the page knows them
-    setColours(Object.fromEntries(['accent', 'fire', 'water', 'wind', 'light', 'dark', 'steel'].map(read)));
+    setColours(Object.fromEntries(['fire', 'water', 'wind', 'light', 'dark', 'steel'].map(read)));
   }, [theme, accent]);
   useEffect(() => {
     setVolume(save.desk.volume);
@@ -205,7 +197,7 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
   // ---- keys ----
   const topKey = top?.key;
   useEffect(() => {
-    if (power !== 'on') return;
+    if (!on) return;
     const keyDown = (e: KeyboardEvent) => {
       const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
       const command = e.ctrlKey || e.metaKey;
@@ -231,7 +223,7 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
     return () => {
       removeEventListener('keydown', keyDown);
     };
-  }, [power, topKey]);
+  }, [on, topKey]);
 
   // ---- messages go away by themselves ----
   useEffect(() => {
@@ -244,53 +236,30 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
     };
   }, [note]);
 
-  const cards = useMemo((): readonly BoardCard[] => {
-    const acting = team.slots.filter((s) => !team.held.includes(s.unitId));
-    const found = team.slots.flatMap((slot) => {
-      const unit = byId.get(slot.unitId);
-      if (!unit) return [];
-      return {
-        id: unit.id,
-        row: slot.row,
-        col: slot.col,
-        turn: acting.indexOf(slot) + 1,
-        picture: unit.portrait,
-        name: unit.character,
-        initials: initials(unit.costume),
-        colour: colours[unit.attributes?.element ?? 'steel'] ?? '',
-      };
-    });
-    return found.length > 0 ? found : NO_CARDS;
-  }, [team, byId, colours]);
-
-  const started = useCallback(() => {
-    sessionStorage.setItem(STARTED, 'yes');
-    setPower('on');
-  }, []);
-  const switchOn = useCallback(() => {
-    setInstant(false);
+  const slot = useRef<HTMLDivElement>(null);
+  const turnOn = useCallback(() => {
     play('start');
-    setPower('starting');
+    setOn(true);
   }, []);
+  useEffect(() => {
+    if (on) return;
+    addEventListener('keydown', turnOn);
+    return () => {
+      removeEventListener('keydown', turnOn);
+    };
+  }, [on, turnOn]);
   const shutDown = (what: 'off' | 'restart') => {
     setMenu(false);
-    setInstant(false);
     play('close');
-    setPower('off');
-    if (what === 'restart') setTimeout(switchOn, 900);
+    dispatch({ type: 'windows', change: windows.hideAll });
+    setOn(false);
+    if (what === 'restart') setTimeout(turnOn, 900);
   };
 
   const value: Teamdex = useMemo(
     () => ({ state, save, dispatch, units, byId, characters, status, open }),
     [state, save, units, byId, characters, status, open],
   );
-  const bootLines = [
-    `Characters: ${characters.length}`,
-    `Costumes: ${units.length}`,
-    `Pictures: ${pictures.portrait.length > 0 ? 'ready' : 'not found'}`,
-    `Owned: ${Object.keys(save.owned).length}`,
-    `Open team: ${team.name}`,
-  ];
   const calm = still || save.desk.scene === 'calm';
   const fix = note?.fix;
   const contextItems: readonly (readonly [string, Sign, () => void])[] = [
@@ -309,10 +278,10 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
       },
     ],
     [
-      theme === 'dark' ? 'Switch to a white build' : 'Switch to a black build',
+      theme === 'dark' ? 'Light labels' : 'Dark labels',
       'desk',
       () => {
-        dispatch({ type: 'set', part: { theme: theme === 'dark' ? 'light' : 'dark' } });
+        dispatch({ type: 'desk', part: { labels: theme === 'dark' ? 'paper' : 'ink' } });
       },
     ],
     [
@@ -331,56 +300,47 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
     ],
   ];
 
+  const keys = useRef<HTMLElement>(null);
+  useEffect(() => {
+    keys.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  }, [topKey]);
+
+  const pinned = APPS.filter((a) => a.pinned);
+  // Characters, notes and apps that are not on the console get a place beside it while they are open.
+  const guests = list.filter((w) => !pinned.some((a) => a.id === w.key)).toSorted((a, b) => a.key.localeCompare(b.key));
+  const press = (key: string) => {
+    play('tick');
+    dispatch({
+      type: 'windows',
+      change: (x) => (key === top?.key ? windows.hide(x, key) : windows.focus(x, key)),
+    });
+  };
+
   return (
     <TeamdexContext value={value}>
       <h1 className="unseen">teamdex</h1>
       <div
         className={phone ? 'desk phone' : 'desk'}
         onContextMenu={(e) => {
-          // Windows and the taskbar keep the browser's own menu, for copying text and links.
-          if (power !== 'on' || (e.target as Element).closest('.window, .taskbar, .start')) return;
+          // Windows and the console keep the browser's own menu, for copying text and links.
+          if (!on || (e.target as Element).closest('.window, .console, .start')) return;
           e.preventDefault();
           setContext({ x: Math.min(e.clientX, innerWidth - 236), y: Math.min(e.clientY, innerHeight - 270) });
         }}
       >
-        {save.desk.scene !== 'off' && colours.accent !== undefined && (
-          <Wallpaper
-            team={cards}
-            accent={colours.accent}
-            dark={theme === 'dark'}
+        {colours.steel !== undefined && (
+          <Home
+            slot={slot}
             calm={calm}
-            busy={top !== undefined}
-            power={power !== 'off'}
-            instant={instant || still}
+            flat={save.desk.scene === 'off'}
+            lit={on}
+            seated={top !== undefined}
             covered={top !== undefined && (phone || top.place === 'full')}
-            onPick={(id) => {
-              const unit = id === null ? undefined : byId.get(id);
-              if (unit) open(`/characters/${unit.slug}?costume=${unit.id}`);
-            }}
+            shells={colours}
           />
         )}
-        {power === 'on' && (
+        {on ? (
           <>
-            <div className="surface">
-              <nav className="icons" aria-label="Desktop">
-                {APPS.filter((a) => phone || a.pinned).map((a) => (
-                  <button
-                    key={a.id}
-                    type="button"
-                    onClick={() => {
-                      open(`/${a.id}`);
-                    }}
-                  >
-                    <span className="app-tile" data-app={a.id}>
-                      <Icon sign={a.id} />
-                    </span>
-                    <span>{a.name}</span>
-                  </button>
-                ))}
-              </nav>
-              <Widgets />
-            </div>
-
             <main className="windows">
               {snap && <div className={`snap ${snap}`} aria-hidden="true" />}
               {[...list]
@@ -476,13 +436,13 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
               />
             )}
 
-            <footer className="taskbar" aria-label="Taskbar">
+            <footer className="console" aria-label="Console">
               <button
                 type="button"
                 className="start-button"
-                aria-label="Start"
+                aria-label="All apps"
                 aria-expanded={menu}
-                title="Start (Ctrl+K)"
+                title="All apps (Ctrl K)"
                 onClick={() => {
                   play('tick');
                   setMenu(!menu);
@@ -490,69 +450,88 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
               >
                 <Mark />
               </button>
-              <button
-                type="button"
-                className="search-button"
-                onClick={() => {
-                  setMenu(true);
-                }}
-              >
-                <Icon sign="search" /> <span>Search</span> <kbd>Ctrl K</kbd>
-              </button>
-              <ul className="running">
-                {list
-                  .toSorted((a, b) => a.key.localeCompare(b.key))
-                  .map((w) => {
-                    const app = resolve(w.to, { characters, save });
-                    if (!app) return null;
-                    const { pathname, searchParams } = new URL(w.to, location.origin);
-                    const person = characters.find((c) => `/characters/${c.slug}` === pathname);
-                    const face = byId.get(searchParams.get('costume') ?? '') ?? person?.costumes[0];
-                    return (
-                      <li key={w.key}>
-                        <button
-                          type="button"
-                          aria-pressed={w === top}
-                          title={app.title}
-                          onClick={() => {
-                            play('tick');
-                            dispatch({
-                              type: 'windows',
-                              change: (x) => (w === top ? windows.hide(x, w.key) : windows.focus(x, w.key)),
-                            });
-                          }}
-                        >
-                          {person && face ? <Portrait unit={face} className="tiny" /> : <Icon sign={app.sign} />}
-                          <span>{app.title}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-              </ul>
-              <span className={status === 'failed' ? 'status bad' : 'status'} role="status">
-                {STATUS[status]}
-              </span>
-              <button
-                type="button"
-                className="tray"
-                aria-label={save.desk.volume > 0 ? 'Sound off' : 'Sound on'}
-                title={save.desk.volume > 0 ? 'Sound off' : 'Sound on'}
-                onClick={() => {
-                  dispatch({ type: 'desk', part: { volume: save.desk.volume > 0 ? 0 : 60 } });
-                }}
-              >
-                <Icon sign={save.desk.volume > 0 ? 'sound' : 'mute'} />
-              </button>
-              <Clock
-                clock24={save.desk.clock24}
-                onOpen={() => {
-                  open('/today');
-                }}
-              />
+              <nav aria-label="Apps" ref={keys}>
+                {pinned.map((a) => {
+                  const open_ = list.find((w) => w.key === a.id);
+                  return (
+                    <button
+                      key={a.id}
+                      type="button"
+                      className="key"
+                      data-group={a.group}
+                      aria-label={a.name}
+                      aria-pressed={open_ !== undefined && open_ === top}
+                      data-running={open_ !== undefined}
+                      onClick={() => {
+                        if (open_) press(a.id);
+                        else open(`/${a.id}`);
+                      }}
+                    >
+                      <Icon sign={a.id} />
+                      <span className="tip">{a.name}</span>
+                    </button>
+                  );
+                })}
+                {guests.length > 0 && <i className="gap" aria-hidden="true" />}
+                {guests.map((w) => {
+                  const app = resolve(w.to, { characters, save });
+                  if (!app) return null;
+                  const { pathname, searchParams } = new URL(w.to, location.origin);
+                  const person = characters.find((c) => `/characters/${c.slug}` === pathname);
+                  const face = byId.get(searchParams.get('costume') ?? '') ?? person?.costumes[0];
+                  return (
+                    <button
+                      key={w.key}
+                      type="button"
+                      className="key"
+                      aria-label={app.title}
+                      aria-pressed={w === top}
+                      data-running
+                      data-group={APPS.find((a) => a.id === w.key.split('/')[0])?.group}
+                      onClick={() => {
+                        press(w.key);
+                      }}
+                    >
+                      {person && face ? <Portrait unit={face} /> : <Icon sign={app.sign} />}
+                      <span className="tip">{app.title}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+              <div className="slot" ref={slot}>
+                <i className={top ? 'led lit' : 'led'} aria-hidden="true" />
+                <span>{team.name}</span>
+              </div>
+              <div className="system">
+                <span className={status === 'failed' ? 'status bad' : 'status'} role="status">
+                  {STATUS[status]}
+                </span>
+                <button
+                  type="button"
+                  className="tray"
+                  aria-label={save.desk.volume > 0 ? 'Sound off' : 'Sound on'}
+                  title={save.desk.volume > 0 ? 'Sound off' : 'Sound on'}
+                  onClick={() => {
+                    dispatch({ type: 'desk', part: { volume: save.desk.volume > 0 ? 0 : 60 } });
+                  }}
+                >
+                  <Icon sign={save.desk.volume > 0 ? 'sound' : 'mute'} />
+                </button>
+                <Clock
+                  clock24={save.desk.clock24}
+                  onOpen={() => {
+                    open('/today');
+                  }}
+                />
+              </div>
             </footer>
           </>
+        ) : (
+          <button type="button" className="asleep" onClick={turnOn} autoFocus>
+            <i className="led" aria-hidden="true" />
+            Press any key to start
+          </button>
         )}
-        {power !== 'on' && <Boot power={power} lines={bootLines} onStart={switchOn} onDone={started} />}
       </div>
     </TeamdexContext>
   );

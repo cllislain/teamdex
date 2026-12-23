@@ -23,6 +23,8 @@ const teamFields = {
   slots: z.array(slotSchema).max(20),
   /** Units that wait until turn 3. */
   held: z.array(z.string()),
+  /** Where the team lives: an id from scene/places.ts. Missing until the owner picks one. */
+  place: z.string().max(40).optional(),
 };
 const teamSchema = z
   .object({ ...teamFields, modeId: z.string().min(1).max(60) })
@@ -80,10 +82,13 @@ export const ACCENTS = ['auto', 'fire', 'water', 'wind', 'light', 'dark', 'steel
 const deskSchema = z.object({
   /** auto: the element most of the open team has. */
   accent: z.enum(ACCENTS),
-  /** How much the 3D desktop may do. "off" never loads it. */
+  /** The cartridge labels everything is printed on: light paper, or dark. Missing means paper. */
+  labels: z.enum(['paper', 'ink', 'system']).optional(),
+  /** How much the 3D home may do. "off" never loads it. */
   scene: z.enum(['full', 'calm', 'off']),
   /** 0 is silent. */
   volume: z.number().int().min(0).max(100),
+  /** Unused since the console home came. */
   startup: z.boolean(),
   clock24: z.boolean(),
   /** The hour in UTC at which a new game day starts. */
@@ -95,7 +100,7 @@ const deskSchema = z.object({
 const parts = {
   /** null follows the system. */
   theme: z.enum(['light', 'dark']).nullable(),
-  /** Costumes the owner has, with their level (+0 to +5). */
+  /** Costumes the owner has, with their level. No app shows it now: he asked to plan without it (2026-12-23). */
   owned: z.record(unitId, z.number().int().min(0).max(5)),
   /** Free text per costume. */
   notes: z.record(unitId, z.string().max(4000)),
@@ -233,6 +238,7 @@ const fresh = (): Added => ({
   best: null,
   desk: {
     accent: 'auto',
+    labels: 'paper',
     scene: 'full',
     volume: 0,
     startup: true,
@@ -250,7 +256,7 @@ const stand = (id: string, name: string, slots: readonly (readonly [string, numb
   held: [],
 });
 /** https://browndust2meta.com/teams/compositions/valze-dominant-santa-magic-pve/ and the bleed team before it. */
-const VALZE = [
+export const VALZE = [
   stand('valze-santa', 'Valze, Dominant Santa', [
     ['teresse-beachside-angel', 2, 1],
     ['helena-b-rank-idol', 2, 2],
@@ -336,6 +342,6 @@ const ids = z.array(z.string().regex(/^\d{1,6}$/));
 export const startSchema = z.object({
   save: saveSchema.nullable(),
   /** The pictures there are, by set. */
-  pictures: z.object({ portrait: ids, outfit: ids, gear: ids, element: ids }),
+  pictures: z.object({ portrait: ids, outfit: ids, gear: ids, element: ids, place: ids, buff: ids, emblem: ids }),
 });
 export type Start = z.infer<typeof startSchema>;

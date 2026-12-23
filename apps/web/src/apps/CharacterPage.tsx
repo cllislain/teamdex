@@ -4,10 +4,9 @@ import { useTeamdex } from '../context.ts';
 import { Icon } from '../desk/icons.tsx';
 import { usePlace, useQuery } from '../router.tsx';
 import { GearEditor } from '../ui/GearEditor.tsx';
-import { LevelSelect } from '../ui/LevelSelect.tsx';
 import { ElementIcon, Picture, Portrait, Stars } from '../ui/Picture.tsx';
 import { SkillText } from '../ui/SkillText.tsx';
-import type { Unit } from '../units.ts';
+import { FULL, type Unit } from '../units.ts';
 
 /** SP and cooldown at every level, with the owner's own level marked. */
 function LevelTable({ numbers, level }: { numbers: CostumeNumbers; level: number | undefined }) {
@@ -44,16 +43,14 @@ function LevelTable({ numbers, level }: { numbers: CostumeNumbers; level: number
 
 function Costume({ unit }: { unit: Unit }) {
   const { save, dispatch, open } = useTeamdex();
-  const mine = save.owned[unit.id];
   const [looked, setLooked] = useState<number | null>(null);
-  const level = looked ?? mine ?? 5;
+  const level = looked ?? FULL;
   const teams = save.teams.filter((t) => t.slots.some((s) => s.unitId === unit.id));
   return (
     <section className="costume" aria-label={unit.costume}>
       <div className="costume-head">
         <Picture src={unit.outfit} name={unit.costume} className="outfit" />
         <h3>{unit.costume}</h3>
-        <LevelSelect unit={unit} />
         <button
           type="button"
           className="main"
@@ -65,18 +62,6 @@ function Costume({ unit }: { unit: Unit }) {
           Add to team
         </button>
       </div>
-      {mine !== undefined && (
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={save.potentials.includes(unit.id)}
-            onChange={() => {
-              dispatch({ type: 'potentials', unitId: unit.id });
-            }}
-          />
-          Every skill potential is open
-        </label>
-      )}
       <div className="skill-head">
         <h4>{unit.skill?.skill ?? 'Skill'}</h4>
         <span className="choice" role="group" aria-label="Show the skill at">
@@ -100,7 +85,7 @@ function Costume({ unit }: { unit: Unit }) {
         <p className="muted">Nobody lists this skill yet.</p>
       )}
       {unit.numbers ? (
-        <LevelTable numbers={unit.numbers} level={mine} />
+        <LevelTable numbers={unit.numbers} level={level} />
       ) : (
         <p className="muted">SP is not known yet.</p>
       )}
@@ -185,7 +170,6 @@ export function CharacterPage() {
                 <Portrait unit={u} />
               </span>
               <span>{u.costume}</span>
-              <small>{u.id in save.owned ? `Owned +${save.owned[u.id] ?? 0}` : 'Not owned'}</small>
             </button>
           ))}
         </div>

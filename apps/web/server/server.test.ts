@@ -79,13 +79,29 @@ describe('the local server', () => {
 
   it('serves portraits, and finds new ones on the next page load', async () => {
     const start = startSchema.parse(JSON.parse((await ask('/api/start')).body));
-    expect(start).toEqual({ save: null, pictures: { portrait: ['000101'], outfit: [], gear: [], element: [] } });
+    expect(start).toEqual({
+      save: null,
+      pictures: { portrait: ['000101'], outfit: [], gear: [], element: [], place: [], buff: [], emblem: [] },
+    });
     expect(await ask('/pictures/portrait/000101.png')).toMatchObject({ status: 200, body: 'picture' });
     expect((await ask('/pictures/portrait/000296.png')).status).toBe(404);
 
     await writeFile(join(portraits, 'illust_inven_char000102_2.png'), 'new');
     await ask('/api/start');
     expect(await ask('/pictures/portrait/000102.png')).toMatchObject({ status: 200, body: 'new' });
+  });
+
+  it('serves places and signs from their own folders', async () => {
+    const files = { place: 'bg_idcard_bg_background_1010.png', buff: 'bufficon_12.png', emblem: 'bufficon_2004_l.png' };
+    for (const [set, name] of Object.entries(files)) {
+      const folder = join(dir, 'files', PICTURE_SETS[set as keyof typeof files].folder);
+      await mkdir(folder, { recursive: true });
+      await writeFile(join(folder, name), set);
+    }
+    const start = startSchema.parse(JSON.parse((await ask('/api/start')).body));
+    expect(start.pictures).toMatchObject({ place: ['1010'], buff: ['12'], emblem: ['2004'] });
+    expect((await ask('/pictures/place/1010.png')).body).toBe('place');
+    expect((await ask('/pictures/emblem/2004.png')).body).toBe('emblem');
   });
 
   it('works without a portrait folder', async () => {

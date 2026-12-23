@@ -4,7 +4,7 @@ import { emptySave, newTeam } from './save.ts';
 import { buildCharacters, buildUnits, fitSave, initials, matches, spOf } from './units.ts';
 
 const all = roster.flatMap((u) => u.gameId ?? []);
-const none = { portrait: [], outfit: [], gear: [], element: [] };
+const none = { portrait: [], outfit: [], gear: [], element: [], place: [], buff: [], emblem: [] };
 const portraits = (portrait: string[]) => ({ ...none, portrait });
 
 describe('buildUnits', () => {
@@ -51,13 +51,13 @@ describe('buildCharacters', () => {
 });
 
 describe('spOf', () => {
-  it('follows the level the owner has', () => {
-    const rou = buildUnits(none).find((u) => u.id === 'rou-red-riding-hood');
-    if (!rou) throw new Error('Rou is missing');
-    const at = (owned: Record<string, number>, potentials: string[] = []) => spOf(rou, { owned, potentials });
-    expect([at({}), at({ [rou.id]: 1 }), at({ [rou.id]: 3 })]).toEqual([4, 4, 3]);
-    // Opened potentials save her 1 SP at any level.
-    expect([at({ [rou.id]: 1 }, [rou.id]), at({ [rou.id]: 5 }, [rou.id])]).toEqual([3, 2]);
+  it('counts the best level, with every potential', () => {
+    const all = new Map(buildUnits(none).map((u) => [u.id, u]));
+    const sp = (id: string) => {
+      const unit = all.get(id);
+      return unit ? spOf(unit) : undefined;
+    };
+    expect([sp('rou-red-riding-hood'), sp('tyr-starlight-guardian'), sp('wiggle-bomb-fanatic')]).toEqual([2, 4, null]);
   });
 });
 

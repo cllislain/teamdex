@@ -36,6 +36,7 @@ if (!existsSync(join(beside, 'Brown-Dust-2-Asset', 'ui', 'illust', 'illust_inven
   console.log(
     '  git clone --depth 1 --filter=blob:none --sparse https://github.com/myssal/Brown-Dust-2-Asset.git\n' +
       '  git -C Brown-Dust-2-Asset sparse-checkout set ' +
-      'ui/illust/illust_inven_char ui/icon/icon_costume ui/icon/icon_equipment ui/icon/element',
+      'ui/illust/illust_inven_char ui/icon/icon_costume ui/icon/icon_equipment ui/icon/element ' +
+      'ui/icon/bufficon ui/idcard/bg/background',
   );
 }

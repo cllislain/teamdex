@@ -78,7 +78,6 @@ export function Pulls() {
   const [about, setAbout] = useState('');
   const [got, setGot] = useState<readonly string[]>([]);
   const [text, setText] = useState('');
-  const [raise, setRaise] = useState(true);
   const found = text.trim() === '' ? [] : units.filter((u) => u.stars === 5 && matches(text, u.name)).slice(0, 6);
   const total = save.pulls.reduce((sum, p) => sum + p.draws, 0);
   const hits = save.pulls.reduce((sum, p) => sum + p.got.length, 0);
@@ -92,14 +91,6 @@ export function Pulls() {
       about: about.trim(),
     };
     dispatch({ type: 'set', part: { pulls: [pull, ...save.pulls].slice(0, 1000) } });
-    if (raise) {
-      const levels = { ...save.owned };
-      for (const id of got) {
-        const level = Math.min(5, (levels[id] ?? -1) + 1);
-        levels[id] = level;
-        dispatch({ type: 'own', unitId: id, level });
-      }
-    }
     setGot([]);
     setAbout('');
   };
@@ -175,16 +166,6 @@ export function Pulls() {
           </div>
         )}
         <div className="row">
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={raise}
-              onChange={() => {
-                setRaise(!raise);
-              }}
-            />
-            Raise my costume levels too
-          </label>
           <button type="button" className="main" onClick={log}>
             Log it
           </button>

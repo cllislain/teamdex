@@ -100,7 +100,7 @@ export function Start({ onClose, onPower }: Props) {
   }, [text, units, characters, save.teams, save.files, open, onClose, dispatch]);
 
   return (
-    <div className="start" role="dialog" aria-label="Start menu">
+    <div className="start" role="dialog" aria-label="All apps">
       <div className="start-search">
         <Icon sign="search" />
         <input
@@ -159,7 +159,7 @@ export function Start({ onClose, onPower }: Props) {
               <ul>
                 {APPS.filter((a) => a.group === group).map((a) => (
                   <li key={a.id}>
-                    <button type="button" onClick={go(`/${a.id}`)}>
+                    <button type="button" data-group={a.group} onClick={go(`/${a.id}`)}>
                       <span className="app-tile" data-app={a.id}>
                         <Icon sign={a.id} />
                       </span>

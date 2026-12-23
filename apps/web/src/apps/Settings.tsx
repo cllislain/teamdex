@@ -33,7 +33,7 @@ function Pick<T extends string>({ label, value, options, onPick }: PickProps<T>)
   );
 }
 const NAMES: Readonly<Record<(typeof ACCENTS)[number], string>> = {
-  auto: 'Follow the team',
+  auto: 'From the cartridge',
   fire: 'Fire',
   water: 'Water',
   wind: 'Wind',
@@ -49,10 +49,6 @@ export function Settings() {
   const set = (part: Partial<Desk>) => {
     dispatch({ type: 'desk', part });
   };
-  const yesNo = [
-    ['yes', 'On'],
-    ['no', 'Off'],
-  ] as const;
 
   const download = () => {
     const link = document.createElement('a');
@@ -76,20 +72,20 @@ export function Settings() {
     <div className="app settings">
       <h3>Look</h3>
       <Pick
-        label="Build"
-        value={save.theme ?? 'system'}
+        label="Labels"
+        value={desk.labels ?? 'paper'}
         options={[
-          ['dark', 'Black'],
-          ['light', 'White'],
+          ['paper', 'Paper'],
+          ['ink', 'Dark'],
           ['system', 'Same as Windows'],
         ]}
-        onPick={(v) => {
-          dispatch({ type: 'set', part: { theme: v === 'system' ? null : v } });
+        onPick={(labels) => {
+          set({ labels });
         }}
       />
       <div className="setting">
-        <span>Lights</span>
-        <div className="swatches" role="group" aria-label="Lights">
+        <span>Plastic</span>
+        <div className="swatches" role="group" aria-label="Plastic">
           {ACCENTS.map((a) => (
             <button
               key={a}
@@ -107,7 +103,7 @@ export function Settings() {
         </div>
       </div>
       <Pick
-        label="3D desktop"
+        label="3D home"
         value={desk.scene}
         options={[
           ['full', 'Moving'],
@@ -116,14 +112,6 @@ export function Settings() {
         ]}
         onPick={(scene) => {
           set({ scene });
-        }}
-      />
-      <Pick
-        label="Start-up screen"
-        value={desk.startup ? 'yes' : 'no'}
-        options={yesNo}
-        onPick={(v) => {
-          set({ startup: v === 'yes' });
         }}
       />
       <h3>Sound and clock</h3>

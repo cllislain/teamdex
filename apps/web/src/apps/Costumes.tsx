@@ -1,31 +1,26 @@
 import { useTeamdex } from '../context.ts';
 import { Link, useQuery } from '../router.tsx';
-import { AttributeFilters, Choice, ClearFilters, passes, SearchBox } from '../ui/Filters.tsx';
-import { LevelSelect } from '../ui/LevelSelect.tsx';
+import { AttributeFilters, ClearFilters, passes, SearchBox } from '../ui/Filters.tsx';
 import { ElementIcon, Portrait } from '../ui/Picture.tsx';
-import { matches, spOf, type Mine, type Unit } from '../units.ts';
+import { matches, spOf, type Unit } from '../units.ts';
 
-const SORTS = { character: 'Character', name: 'Costume name', sp: 'Lowest SP first', level: 'My level' } as const;
+const SORTS = { character: 'Character', name: 'Costume name', sp: 'Lowest SP first' } as const;
 
-function sorted(units: readonly Unit[], by: string | null, mine: Mine): readonly Unit[] {
+function sorted(units: readonly Unit[], by: string | null): readonly Unit[] {
   if (by === 'name') return units.toSorted((a, b) => a.costume.localeCompare(b.costume));
-  if (by === 'sp') return units.toSorted((a, b) => (spOf(a, mine) ?? 99) - (spOf(b, mine) ?? 99));
-  if (by === 'level') return units.toSorted((a, b) => (mine.owned[b.id] ?? -1) - (mine.owned[a.id] ?? -1));
+  if (by === 'sp') return units.toSorted((a, b) => (spOf(a) ?? 99) - (spOf(b) ?? 99));
   return units;
 }
 
 export function Costumes() {
-  const { units, save } = useTeamdex();
-  const { owned } = save;
+  const { units } = useTeamdex();
   const { query, setQuery } = useQuery();
-  const have = query.get('have');
   const sp = query.get('sp');
   const by = query.get('sort');
   const found = units.filter(
     (u) =>
       passes(query, u) &&
-      (have === null || u.id in owned === (have === 'yes')) &&
-      (sp === null || String(spOf(u, save)) === sp) &&
+      (sp === null || String(spOf(u)) === sp) &&
       matches(query.get('q') ?? '', `${u.character} ${u.costume}`),
   );
   return (
@@ -33,15 +28,6 @@ export function Costumes() {
       <div className="filters">
         <SearchBox label="Costume or character" />
         <AttributeFilters />
-        <Choice
-          name="have"
-          label="Owned"
-
-          options={[
-            ['yes', 'Owned'],
-            ['no', 'Not owned'],
-          ]}
-        />
         <label>
           SP{' '}
           <select
@@ -73,12 +59,11 @@ export function Costumes() {
         </label>
       </div>
       <p className="count">
-        {found.length} {found.length === 1 ? 'costume' : 'costumes'}. You own {Object.keys(owned).length} of{' '}
-        {units.length}. <ClearFilters />
+        {found.length} {found.length === 1 ? 'costume' : 'costumes'} <ClearFilters />
       </p>
       <ul className="grid">
-        {sorted(found, by, save).map((u) => {
-          const cost = spOf(u, save);
+        {sorted(found, by).map((u) => {
+          const cost = spOf(u);
           return (
             <li key={u.id}>
               <Link to={`/characters/${u.slug}?costume=${u.id}`} className="tile">
@@ -92,7 +77,6 @@ export function Costumes() {
                   {cost !== null && <span>{cost} SP</span>}
                 </span>
               </Link>
-              <LevelSelect unit={u} />
             </li>
           );
         })}

@@ -22,7 +22,6 @@ const SIGNS = {
     <path d="M5 2h14v20H5zm2.5 2.5v4h9v-4zM7.5 11v2h2v-2zm3.5 0v2h2v-2zm3.5 0v2h2v-2zm-7 3.5v2h2v-2zm3.5 0v2h2v-2zm3.5 0v5h2v-5zM7.5 18v1.5h5.5V18z" />
   ),
   tiers: <path d="M3 3h18v4H3zm0 5.5h13v4H3zM3 14h9v4H3zm0 5.5h5V22H3z" />,
-  collection: <path d="M11 2.1V13h10.9A10 10 0 1 1 11 2.1zM13.5 2A8.5 8.5 0 0 1 22 10.5h-8.5z" />,
   pulls: <path d="m12 1.5 3.1 7.1 7.4.7-5.6 5 1.7 7.5L12 17.9l-6.6 3.9 1.7-7.5-5.6-5 7.4-.7z" />,
   today: (
     <path d="M7 1.5h2.5V4h5V1.5H17V4h4v17.5H3V4h4zM5.5 9v10h13V9zm5.3 8.2L7.3 13.7 9 12l1.8 1.8 4.2-4.2 1.7 1.7z" />
@@ -68,9 +67,9 @@ export const Icon = ({ sign, className = '' }: { sign: Sign; className?: string 
   </svg>
 );
 
-/** The maker's mark: a chip with a T-shaped core. */
+/** The maker's mark: a cartridge with a T on its label. */
 export const Mark = () => (
   <svg className="sign" viewBox="0 0 24 24" fillRule="evenodd" aria-hidden="true" focusable="false">
-    <path d="M7 1h2v3h2V1h2v3h2V1h2v3h3v3h3v2h-3v2h3v2h-3v2h3v2h-3v3h-3v3h-2v-3h-2v3h-2v-3H9v3H7v-3H4v-3H1v-2h3v-2H1v-2h3V9H1V7h3V4h3zm0 6v3.2h3.3V17h3.4v-6.8H17V7z" />
+    <path d="M3.5 2h17A1.5 1.5 0 0 1 22 3.5V18h-2.5v4h-15v-4H2V3.5A1.5 1.5 0 0 1 3.5 2zM6 5v3h4.4v7h3.2V8H18V5z" />
   </svg>
 );

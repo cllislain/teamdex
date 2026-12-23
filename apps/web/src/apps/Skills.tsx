@@ -1,23 +1,21 @@
 import { brownDust2 as pack } from '@teamdex/game-brown-dust-2';
 import { useTeamdex } from '../context.ts';
 import { Link, useQuery } from '../router.tsx';
-import { AttributeFilters, Choice, ClearFilters, passes, SearchBox } from '../ui/Filters.tsx';
+import { AttributeFilters, ClearFilters, passes, SearchBox } from '../ui/Filters.tsx';
 import { Portrait } from '../ui/Picture.tsx';
 import { SkillText } from '../ui/SkillText.tsx';
-import { matches, spOf } from '../units.ts';
+import { FULL, matches, spOf } from '../units.ts';
 
 /** Finds costumes by what they do. */
 export function Skills() {
-  const { units, save } = useTeamdex();
+  const { units } = useTeamdex();
   const { query, setQuery } = useQuery();
   const gives = query.get('gives');
   const target = query.get('target');
-  const have = query.get('have');
   const found = units.filter(
     (u) =>
       u.skill !== null &&
       passes(query, u) &&
-      (have === null || u.id in save.owned) &&
       (gives === null || u.skill.gives?.includes(gives) === true) &&
       (target === null || u.skill.target === target) &&
       matches(query.get('q') ?? '', `${u.name} ${u.skill.skill ?? ''} ${u.skill.does.join(' ')}`),
@@ -58,7 +56,6 @@ export function Skills() {
           </select>
         </label>
         <AttributeFilters />
-        <Choice name="have" label="Owned" options={[['yes', 'Owned']]} />
       </div>
       <p className="count">
         {found.length} {found.length === 1 ? 'skill' : 'skills'} <ClearFilters />
@@ -73,11 +70,9 @@ export function Skills() {
               <Link to={`/characters/${u.slug}?costume=${u.id}`}>
                 {u.character}, {u.costume}
               </Link>
-              {u.skill && <SkillText skill={u.skill} level={save.owned[u.id] ?? 5} note={false} />}
+              {u.skill && <SkillText skill={u.skill} level={FULL} note={false} />}
             </div>
-            <span className="muted">
-              {spOf(u, save) ?? '?'} SP{u.id in save.owned ? ` at +${save.owned[u.id] ?? 0}` : ''}
-            </span>
+            <span className="muted">{spOf(u) ?? '?'} SP</span>
           </li>
         ))}
       </ul>

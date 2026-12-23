@@ -2,7 +2,7 @@
 //   npm run build && npm start        in one terminal
 //   npm run check:site                in another (needs Chrome; or set CHROME_PATH)
 // Add a folder to also get a picture of every app: npm run check:site -- C:\some\folder
-// PART picks one part: desk, apps, sizes, touch or 3d.
+// PART picks one part: home, desk, apps, sizes, touch or 3d.
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 
@@ -29,6 +29,7 @@ const team = (id, name, slots) => ({ id, name, modeId: 'standard', slots, held: 
 const startingSave = () => ({
   version: 3,
   theme: 'dark',
+  // From before everything counted at +5. It must survive.
   owned: {
     'liberta-dark-saintess': 1,
     'rou-red-riding-hood': 1,
@@ -47,6 +48,13 @@ const startingSave = () => ({
       slot('teresse-beachside-angel', 0, 1),
       slot('blade-young-lady', 1, 2),
       slot('tyr-starlight-guardian', 1, 1),
+    ]),
+    team('bleed', 'Valze, Night of Betrayal', [
+      slot('granhildr-comeback-idol', 0, 1),
+      slot('teresse-beachside-angel', 2, 1),
+      slot('diana-adventurer-of-the-unknown', 1, 2),
+      slot('helena-sunny-inn-hand', 2, 2),
+      slot('valze-night-of-betrayal', 1, 1),
     ]),
   ],
   currentId: 'nuke',
@@ -91,7 +99,7 @@ async function visit(options, change = () => {}) {
   });
   const open = async (path) => {
     await page.goto(HOME + path);
-    await page.locator('.taskbar').waitFor();
+    await page.locator('.console').waitFor();
   };
   /** Waits until the app has nothing left to save. */
   const saved = async () => {
@@ -108,6 +116,7 @@ async function visit(options, change = () => {}) {
     await page.mouse.up();
   };
   const center = async (locator) => {
+    await locator.scrollIntoViewIfNeeded();
     const b = await locator.boundingBox();
     return [b.x + b.width / 2, b.y + b.height / 2];
   };
@@ -116,9 +125,50 @@ async function visit(options, change = () => {}) {
 }
 const DESKTOP = { viewport: { width: 1440, height: 900 } };
 
+if (wants('home')) {
+  const { page, state, open, saved, win, button, context } = await visit(DESKTOP);
+  await open('/');
+  const shelf = page.getByRole('list', { name: 'Shelf' });
+  const now = page.getByRole('region', { name: 'This team' });
+  const title = () => now.getByRole('heading').innerText();
+  const root = (name) => page.evaluate((n) => document.documentElement.dataset[n], name);
+  ok('every team is on the shelf', (await shelf.getByRole('button').count()) === 3);
+  ok('the open team is on show', (await title()) === 'Physical nuke' && (await now.locator('.party li').count()) === 5);
+  ok('its element sets the plastic', (await root('accent')) === 'wind', await root('accent'));
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(100);
+  ok('an arrow key picks the next one', (await title()).startsWith('Valze'), await title());
+  ok('the plastic follows', (await root('accent')) === 'dark');
+  ok('it says when turn 1 costs too much', (await now.innerText()).includes('17 of 15 SP on turn 1, 2 short'));
+  await button('Physical nuke', shelf).click();
+  await saved();
+  ok('a click picks one too, and it is saved', state.save.currentId === 'nuke');
+  await button('Fight', now).click();
+  ok('Fight opens the battle', await win('Battle').isVisible());
+  await page.waitForTimeout(400);
+  ok('the shelf steps aside', !(await shelf.isVisible()));
+  await button('Close Battle').click();
+  await button('Open team', now).click();
+  const teams = win('Teams');
+  ok('Open team opens the board', await teams.isVisible());
+  await teams.locator('.place-now').click();
+  await button('Neon street', teams).click();
+  await saved();
+  ok('a team can move house', state.save.teams[0].place === 'neon', state.save.teams[0].place);
+  await page.keyboard.press('Alt+d');
+  const picture = () => page.locator('img.backdrop').getAttribute('src');
+  ok('and home shows it', (await picture()).endsWith('/1002.png'), await picture());
+  await button('New team', shelf).click();
+  await page.keyboard.press('Alt+d');
+  ok('a new team is a new cartridge', (await shelf.getByRole('button').count()) === 4);
+  ok('an empty team offers to be built', await button('Build team', now).isVisible());
+  ok('no errors at home', state.errors.length === 0, state.errors.slice(0, 3).join(' | '));
+  await context.close();
+}
+
 if (wants('desk')) {
   const { page, state, open, saved, win, button, drag, context } = await visit(DESKTOP);
-  const icon = (name) => page.getByRole('navigation', { name: 'Desktop' }).getByRole('button', { name, exact: true });
+  const icon = (name) => page.getByRole('navigation', { name: 'Apps' }).getByRole('button', { name, exact: true });
   const isTop = (name) => win(name).evaluate((e) => e.classList.contains('top'));
   const box = async () => {
     const b = await win('Teams').boundingBox();
@@ -128,16 +178,16 @@ if (wants('desk')) {
 
   // ---- windows ----
   await open('/');
-  ok('starts on an empty desktop', (await page.locator('.window').count()) === 0);
+  ok('starts at home', (await page.locator('.window').count()) === 0);
   await icon('Characters').click();
-  ok('an icon opens its app', await win('Characters').isVisible());
+  ok('a key opens its app', await win('Characters').isVisible());
   ok('the address follows', page.url() === `${HOME}/characters`, page.url());
   await icon('Teams').click();
   await page.waitForTimeout(250);
   ok('the newest window is on top', await isTop('Teams'));
   const at = await box();
-  await page.locator('.running').getByRole('button', { name: 'Characters' }).click();
-  ok('the taskbar brings a window up', await isTop('Characters'));
+  await icon('Characters').click();
+  ok('its key brings a window up', await isTop('Characters'));
   await page.goBack();
   await page.waitForTimeout(100);
   ok('Back returns to the window before', page.url() === `${HOME}/teams` && (await isTop('Teams')), page.url());
@@ -155,7 +205,7 @@ if (wants('desk')) {
   );
   await drag(smaller.x + 200, smaller.y + 20, 2, 400);
   const left = await box();
-  ok('the left edge snaps it to half', left.x === 0 && left.width === 720 && left.height === 848, await show());
+  ok('the left edge snaps it to half', left.x === 0 && left.width === 720 && left.height === 824, await show());
   await drag(200, 20, 700, 1);
   ok('the top edge fills the screen', (await box()).width === 1440, await show());
   await win('Teams')
@@ -164,8 +214,8 @@ if (wants('desk')) {
   ok('a double click brings the old size back', (await box()).width === smaller.width, await show());
   await button('Minimise Teams').click();
   ok('minimise hides it', !(await win('Teams').isVisible()));
-  await page.locator('.running').getByRole('button', { name: 'Teams' }).click();
-  ok('and the taskbar brings it back', await win('Teams').isVisible());
+  await icon('Teams').click();
+  ok('and its key brings it back', await win('Teams').isVisible());
   await win('Teams').focus();
   await page.keyboard.press('Alt+ArrowRight');
   await page.waitForTimeout(250);
@@ -176,7 +226,7 @@ if (wants('desk')) {
   await page.waitForTimeout(250);
   ok('windows are where they were after a reload', (await box()).x === 720 && (await win('Characters').count()) === 1);
   await page.keyboard.press('Alt+d');
-  ok('Alt D shows the desktop', (await page.locator('.window:visible').count()) === 0);
+  ok('Alt D goes home', (await page.locator('.window:visible').count()) === 0);
   await page.mouse.click(700, 500, { button: 'right' });
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   ok('the right click menu opens an app', await win('Settings').isVisible());
@@ -191,8 +241,8 @@ if (wants('desk')) {
   await page.keyboard.press('Enter');
   await win('Valze').waitFor();
   ok('Enter opens it on the right costume', page.url().endsWith('?costume=valze-dominant-santa'), page.url());
-  await button('Start').click();
-  ok('the start menu lists every app', (await page.locator('.start-apps button').count()) === 20);
+  await button('All apps').click();
+  ok('all 19 apps are listed', (await page.locator('.start-apps button').count()) === 19);
   await page.keyboard.press('Escape');
   ok('Escape closes it', (await page.locator('.start').count()) === 0);
 
@@ -200,20 +250,20 @@ if (wants('desk')) {
   await open('/settings');
   const settings = win('Settings');
   const root = (name) => page.evaluate((n) => document.documentElement.dataset[n], name);
-  await button('White', settings).click();
-  ok('the white build', (await root('theme')) === 'light');
+  await button('Dark', settings.getByRole('group', { name: 'Labels' })).click();
+  ok('dark labels', (await root('theme')) === 'dark');
   await button('Water', settings).click();
-  ok('the lights', (await root('accent')) === 'water');
+  ok('the plastic', (await root('accent')) === 'water');
   const [download] = await Promise.all([page.waitForEvent('download'), button('Save a copy', settings).click()]);
   const copy = await download.path();
   ok('a backup is a file', download.suggestedFilename().startsWith('teamdex-backup-'));
-  await button('Black', settings).click();
+  await button('Paper', settings).click();
   const picker = settings.locator('input[type=file]');
   await picker.setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
   await settings.getByRole('alert').waitFor();
-  ok('a wrong file is refused', (await root('theme')) === 'dark');
+  ok('a wrong file is refused', (await root('theme')) === 'light');
   await picker.setInputFiles(copy);
-  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
   ok('a backup loads', true);
   state.saving = false;
   await button('Fire', win('Settings')).click();
@@ -225,16 +275,15 @@ if (wants('desk')) {
   state.errors = state.errors.filter((e) => !e.includes('500'));
 
   // ---- power ----
-  await button('Start').click();
+  await button('All apps').click();
   await button('Shut down').click();
   ok('shuts down', await button('Press any key to start').isVisible());
   await page.keyboard.press('x');
-  await page.locator('.boot.starting').waitFor();
-  await page.locator('.taskbar').waitFor();
+  await page.locator('.console').waitFor();
   ok('and starts again', true);
   await open('/nowhere');
   ok('an address with nothing behind it says so', (await page.locator('.toast').innerText()).includes('nothing at'));
-  ok('no errors on the desktop', state.errors.length === 0, state.errors.slice(0, 3).join(' | '));
+  ok('no errors in the windows', state.errors.length === 0, state.errors.slice(0, 3).join(' | '));
   await context.close();
 }
 
@@ -247,22 +296,16 @@ if (wants('apps')) {
   await open('/characters/valze?costume=valze-dominant-santa');
   const valze = win('Valze');
   ok('shows what the skill does', (await valze.locator('.skill').innerText()).includes('Hits for 500% M.ATK'));
-  await valze.getByRole('combobox', { name: /my level/ }).selectOption('2');
-  await saved();
-  ok('a level is saved', state.save.owned['valze-dominant-santa'] === 2);
-  await valze.getByRole('checkbox', { name: /potential/ }).check();
   await button('Favourite', valze).click();
   await valze.getByRole('textbox', { name: 'My notes' }).fill('after Helena');
   await valze.getByRole('combobox', { name: 'Weapon grade' }).selectOption('UR');
   await saved();
-  const { potentials, favourites, notes, gear } = state.save;
+  const { favourites, notes, gear, owned } = state.save;
   ok(
-    'potentials, favourite, notes and gear are saved',
-    potentials[0] === 'valze-dominant-santa' &&
-      favourites[0] === 'valze' &&
-      notes['valze-dominant-santa'] === 'after Helena' &&
-      gear.valze[0].grade === 'UR',
+    'favourite, notes and gear are saved',
+    favourites[0] === 'valze' && notes['valze-dominant-santa'] === 'after Helena' && gear.valze[0].grade === 'UR',
   );
+  ok('what was written down before is still there', owned['rou-stray-cat'] === 5);
   await valze.getByRole('button', { name: /^Night of Betrayal/ }).click();
   await button('+0', valze).click();
   ok('a skill can be read at any level', (await valze.locator('.skill').innerText()).includes('Bleed: 300% M.ATK'));
@@ -341,11 +384,11 @@ if (wants('apps')) {
   await button('Delete', teams).click();
   await saved();
   const names = () => state.save.teams.map((t) => t.name).join();
-  ok('a deleted team goes to the bin', state.save.bin.length === 1 && state.save.teams.length === 1, names());
+  ok('a deleted team goes to the bin', state.save.bin.length === 1 && state.save.teams.length === 2, names());
   await open('/bin');
   await button('Restore', win('Bin')).click();
   await saved();
-  ok('and can come back', state.save.bin.length === 0 && state.save.teams.length === 2, names());
+  ok('and can come back', state.save.bin.length === 0 && state.save.teams.length === 3, names());
   await open('/lineups?q=dominant%20santa');
   await button('Copy to my teams', win('Meta teams')).first().click();
   await saved();
@@ -368,7 +411,7 @@ if (wants('apps')) {
   await firstMove.click();
   ok('a click changes what someone does', (await firstMove.innerText()).includes('Basic'), await firstMove.innerText());
   await button('Compare them in this fight', battle).click();
-  ok('all teams are ranked', (await battle.locator('.ranking li').count()) === 3);
+  ok('all teams are ranked', (await battle.locator('.ranking li').count()) === 4);
   await open('/damage');
   const damage = win('Damage');
   const average = async () => Number((await damage.locator('.results dd').first().innerText()).replaceAll(',', ''));
@@ -389,8 +432,6 @@ if (wants('apps')) {
   await button("Fill in BD2 Guide's", tiers).click();
   const chips = await tiers.locator('.tier .chip').count();
   ok('the guide fills the list', chips === 100, String(chips));
-  await open('/collection');
-  ok('the collection counts', (await win('Collection').locator('.results').innerText()).includes('8 of 194'));
   await open('/today');
   await win('Today').getByRole('checkbox', { name: 'Daily missions' }).check();
   await win('Today').getByRole('textbox', { name: 'New task' }).fill('Feed the cat');
@@ -406,10 +447,7 @@ if (wants('apps')) {
   await pulls.getByRole('button', { name: /Eclipse/ }).click();
   await button('Log it', pulls).click();
   await saved();
-  ok(
-    'a pull is logged and raises the level',
-    state.save.pulls.length === 1 && state.save.owned['eclipse-nightmare-bunny'] === 0,
-  );
+  ok('a pull is logged', state.save.pulls.length === 1);
   await open('/files');
   await button('New note', win('Notes')).click();
   await button('Open it', win('Notes')).click();
@@ -425,9 +463,9 @@ if (wants('apps')) {
   };
   ok('the terminal knows skills', (await type('show dominant santa')).includes('Hits for'));
   ok('and says when it does not understand', (await type('dance')).includes('no command called dance'));
-  await type('own dominant santa 5');
+  await type('labels ink');
   await saved();
-  ok('and changes levels', state.save.owned['valze-dominant-santa'] === 5);
+  ok('and changes the labels', state.save.desk.labels === 'ink');
   for (const command of ['help', 'apps', 'team', 'teams', 'meta valze', 'fight', 'today', 'roll', 'find rou']) {
     const said = await type(command);
     ok(`terminal: ${command}`, said.trim().split('\n').length > 1, said);
@@ -442,10 +480,10 @@ if (wants('apps')) {
   await context.close();
 }
 
-// ---- every app at every size, in both builds ----
+// ---- every app at every size, with both labels ----
 const APPS = [
   ['characters', 'characters/valze', 'costumes', 'skills', 'gear', 'guide', 'teams', 'lineups', 'damage', 'tiers'],
-  ['today', 'collection', 'pulls', 'codes', 'files', 'terminal', 'memory', 'settings', 'bin', 'battle', 'gallery'],
+  ['today', 'pulls', 'codes', 'files', 'terminal', 'memory', 'settings', 'bin', 'battle', 'gallery'],
 ].flat();
 for (const [width, height, touch] of [
   [390, 844, true],
@@ -454,9 +492,9 @@ for (const [width, height, touch] of [
   [1440, 900, false],
 ]) {
   if (!wants('sizes')) break;
-  for (const theme of ['dark', 'light']) {
+  for (const labels of ['paper', 'ink']) {
     const v = await visit({ viewport: { width, height }, hasTouch: touch, isMobile: touch }, (s) => {
-      s.theme = theme;
+      s.desk.labels = labels;
     });
     const wide = [];
     const small = [];
@@ -472,7 +510,7 @@ for (const [width, height, touch] of [
         (least) => {
           const body = document.querySelector('.window.top .window-body');
           const buttons = document.querySelectorAll(
-            '.window.top button:not(.link), .window.top select, .taskbar button',
+            '.window.top button:not(.link), .window.top select, .console button',
           );
           const tiny = [...buttons]
             .filter((e) => e.checkVisibility() && e.getBoundingClientRect().height < least)
@@ -483,11 +521,12 @@ for (const [width, height, touch] of [
       );
       if (found.wide) wide.push(app);
       small.push(...found.tiny.map((t) => `${app}: ${t}`));
-      if (pictures) await v.page.screenshot({ path: join(pictures, `${app.replace('/', '-')}-${width}-${theme}.png`) });
+      if (pictures)
+        await v.page.screenshot({ path: join(pictures, `${app.replace('/', '-')}-${width}-${labels}.png`) });
     }
-    ok(`${width} ${theme}: nothing is wider than its window`, wide.length === 0, wide.join());
-    ok(`${width} ${theme}: buttons are big enough`, small.length === 0, small.slice(0, 5).join(' | '));
-    ok(`${width} ${theme}: no errors`, v.state.errors.length === 0, v.state.errors.slice(0, 2).join(' | '));
+    ok(`${width} ${labels}: nothing is wider than its window`, wide.length === 0, wide.join());
+    ok(`${width} ${labels}: buttons are big enough`, small.length === 0, small.slice(0, 5).join(' | '));
+    ok(`${width} ${labels}: no errors`, v.state.errors.length === 0, v.state.errors.slice(0, 2).join(' | '));
     await v.context.close();
   }
 }
@@ -507,10 +546,16 @@ if (wants('3d')) {
     s.desk.scene = 'calm';
   });
   await v.open('/');
-  await v.page.locator('.wallpaper.ready').waitFor({ timeout: 30000 });
+  await v.page.locator('canvas.backdrop.ready').waitFor({ timeout: 30000 });
   await v.page.waitForTimeout(2500);
-  if (pictures) await v.page.screenshot({ path: join(pictures, 'desktop-3d.png') });
-  ok('the 3D desktop draws', await v.page.locator('.wallpaper').evaluate((canvas) => canvas.width > 300));
+  if (pictures) await v.page.screenshot({ path: join(pictures, 'home-3d.png') });
+  ok('the 3D home draws', await v.page.locator('canvas.backdrop').evaluate((canvas) => canvas.width > 300));
+  await v.page.keyboard.press('ArrowRight');
+  await v.page.waitForTimeout(1500);
+  await v.open('/gallery?card=valze-dominant-santa');
+  await v.button('Next card').click();
+  await v.page.waitForTimeout(1500);
+  ok('the 3D gallery steps', !v.page.url().includes('valze-dominant-santa'), v.page.url());
   await v.open('/battle');
   await v.button('Play').click();
   await v.page

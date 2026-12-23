@@ -6,18 +6,20 @@ import type { SavedTeam } from '../save.ts';
 import type { Action } from '../state.ts';
 import { toTeam, turnOne } from '../team-rules.ts';
 import { spOf } from '../units.ts';
+import { Buffs } from './Buffs.tsx';
 import { Portrait } from './Picture.tsx';
+import { PlacePicker } from './PlacePicker.tsx';
 
 interface Props {
   readonly team: SavedTeam;
 }
 
 function TurnOne({ team }: Props) {
-  const { save, byId: units, dispatch } = useTeamdex();
+  const { byId: units, dispatch } = useTeamdex();
   if (team.slots.length === 0) return null;
   const { start, spent, short, unknown, holdBack } = turnOne(pack, units, team, (id) => {
     const unit = units.get(id);
-    return unit ? spOf(unit, save) : null;
+    return unit ? spOf(unit) : null;
   });
   const verdict = short > 0 ? `, ${short} short` : unknown.length === 0 ? ', fits' : '';
   return (
@@ -42,7 +44,7 @@ function TurnOne({ team }: Props) {
 }
 
 function Order({ team }: Props) {
-  const { save, byId: units, dispatch } = useTeamdex();
+  const { byId: units, dispatch } = useTeamdex();
   const acting = team.slots.filter((s) => !team.held.includes(s.unitId));
   return (
     <section>
@@ -72,7 +74,7 @@ function Order({ team }: Props) {
                 <Link to={`/characters/${unit.slug}?costume=${unit.id}`}>{unit.character}</Link>
                 <small>{waits ? 'Waits until turn 3' : unit.costume}</small>
               </span>
-              <span className="cost">{spOf(unit, save) ?? '?'} SP</span>
+              <span className="cost">{spOf(unit) ?? '?'} SP</span>
               <span className="tools">
                 {tools.map(([text, label, disabled, action]) => (
                   <button
@@ -98,7 +100,7 @@ function Order({ team }: Props) {
   );
 }
 
-function Buffs({ team }: Props) {
+function Coverage({ team }: Props) {
   const { byId: units } = useTeamdex();
   const given = new Map([...units.values()].map((u) => [u.id, u.skill?.gives ?? []]));
   const known = team.slots.filter((s) => units.get(s.unitId)?.skill);
@@ -112,7 +114,9 @@ function Buffs({ team }: Props) {
         <tbody>
           {covered.map((buff) => (
             <tr key={buff.categoryId}>
-              <th scope="row">{buff.name}</th>
+              <th scope="row" className="with-picture">
+                <Buffs ids={[buff.categoryId]} /> {buff.name}
+              </th>
               <td>{buff.providers.map((id) => units.get(id)?.character).join(', ')}</td>
             </tr>
           ))}
@@ -134,7 +138,8 @@ export function TeamPanel(props: Props) {
     <aside className="team-panel" aria-label="Team check">
       <TurnOne {...props} />
       <Order {...props} />
-      <Buffs {...props} />
+      <Coverage {...props} />
+      <PlacePicker {...props} />
     </aside>
   );
 }

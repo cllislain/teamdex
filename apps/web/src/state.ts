@@ -22,8 +22,6 @@ export interface State {
 export type Action =
   | { readonly type: 'place'; readonly unitId: string; readonly tile: Tile }
   | { readonly type: 'take-off' | 'hold' | 'pick-up' | 'carry'; readonly unitId: string }
-  /** null: the owner does not have it. */
-  | { readonly type: 'own'; readonly unitId: string; readonly level: number | null }
   | { readonly type: 'note'; readonly unitId: string; readonly text: string }
   | { readonly type: 'gear'; readonly slug: string; readonly slot: number; readonly piece: GearPiece | null }
   | { readonly type: 'mode'; readonly modeId: string }
@@ -31,6 +29,7 @@ export type Action =
   /** Without slots, an empty team. */
   | { readonly type: 'new-team'; readonly id: string; readonly name?: string; readonly slots?: readonly Slot[] }
   | { readonly type: 'copy-team'; readonly id: string }
+  | { readonly type: 'place-team'; readonly place: string }
   | { readonly type: 'rename-team'; readonly name: string }
   | { readonly type: 'switch-team'; readonly id: string }
   | { readonly type: 'restore-team'; readonly id: string }
@@ -40,7 +39,6 @@ export type Action =
       readonly turn: number;
       readonly choice: 'skill' | 'basic' | 'skip';
     }
-  | { readonly type: 'potentials'; readonly unitId: string }
   | { readonly type: 'favourite'; readonly slug: string }
   /** Replaces whole parts of the save that only one app writes. */
   | { readonly type: 'set'; readonly part: Partial<Pick<Save, OwnPart>> }
@@ -114,11 +112,6 @@ export const createReducer =
         return { ...state, carry: state.carry === action.unitId ? null : action.unitId, note: null };
       case 'carry':
         return { ...state, carry: action.unitId, note: null };
-      case 'own': {
-        const { [action.unitId]: _, ...rest } = state.save.owned;
-        const owned = action.level === null ? rest : { ...rest, [action.unitId]: action.level };
-        return { ...state, save: { ...state.save, owned } };
-      }
       case 'note': {
         const { [action.unitId]: _, ...rest } = state.save.notes;
         const text = action.text.slice(0, 4000);
@@ -148,6 +141,8 @@ export const createReducer =
         const copy = { ...team, id: action.id, name: freeName(state.save.teams, team.name) };
         return change(state, { teams: [...state.save.teams, copy], currentId: action.id });
       }
+      case 'place-team':
+        return changeTeam(state, { ...team, place: action.place });
       case 'rename-team': {
         const name = action.name.trim().slice(0, 60);
         return name === '' || name === team.name ? state : changeTeam(state, { ...team, name });
@@ -184,8 +179,6 @@ export const createReducer =
         const plans = Object.keys(plan).length > 0 ? { ...others, [team.id]: plan } : others;
         return { ...state, save: { ...state.save, plans } };
       }
-      case 'potentials':
-        return { ...state, save: { ...state.save, potentials: toggle(state.save.potentials, action.unitId) } };
       case 'favourite':
         return { ...state, save: { ...state.save, favourites: toggle(state.save.favourites, action.slug) } };
       case 'set':
