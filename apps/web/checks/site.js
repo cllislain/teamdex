@@ -189,6 +189,8 @@ if (wants('home')) {
   const picture = () => page.locator('img.backdrop').getAttribute('src');
   ok('and home shows it', (await picture()).endsWith('/1002.png'), await picture());
   await button('New team', shelf).click();
+  // The board opens a moment later, and only then can it be sent away again.
+  await teams.waitFor();
   await page.keyboard.press('Alt+d');
   ok('a new team takes the stage', (await shelf.getByRole('button').count()) === 3);
   await button('Build team', now).waitFor();

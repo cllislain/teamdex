@@ -6,15 +6,16 @@ import { dirname, join } from 'node:path';
 
 const repo = join(import.meta.dirname, '..');
 const beside = dirname(repo);
-const wanted = readFileSync(join(repo, '.nvmrc'), 'utf8').trim();
+const least = Number(readFileSync(join(repo, '.nvmrc'), 'utf8'));
 const run = (command) => {
   console.log(`\n> ${command}`);
   execSync(command, { cwd: repo, stdio: 'inherit' });
 };
 
-if (process.versions.node.split('.')[0] !== wanted) {
+// Newer is fine. The packages say no themselves if one of them ever is not.
+if (Number(process.versions.node.split('.')[0]) < least) {
   console.error(
-    `teamdex needs Node ${wanted}; this terminal has ${process.versions.node}. Install it from nodejs.org.`,
+    `teamdex needs Node ${least} or newer; this terminal has ${process.versions.node}. Get it from nodejs.org.`,
   );
   process.exit(1);
 }

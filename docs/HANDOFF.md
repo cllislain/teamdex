@@ -103,6 +103,9 @@ every commit updates this file, small jobs, preview UI before building.
   `open` from the context shows addresses about one thing (`isPage`: a character, a note) beside the window on top, or at home. A link
   from outside, and "Open in a window", still make a window. `Window.tsx` steps aside for it, or puts it on top when there is no room.
 
+- 2026-12-24 — Node 22 or newer: Master has 26.15.1, and setup refused it. Setup, all tests, the dev server and the browser check were run on
+  26.15.1 as well as 22. CI stays on 22 (`.nvmrc`), the oldest that has to work.
+
 ## Checking the pages
 
 `npm run check` cannot see pixels. After changing a page: `npm run build && npm start`, then `npm run check:site` in another

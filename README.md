@@ -18,7 +18,7 @@ npm run check   # types, lint, format and all tests
 npm run build && npm start   # http://localhost:5178
 ```
 
-Requires Node 22 (see `.nvmrc`). In VS Code, press F5 to run it, Ctrl+Shift+B to build, and accept the recommended
+Requires Node 22 or newer. In VS Code, press F5 to run it, Ctrl+Shift+B to build, and accept the recommended
 extensions.
 
 ## How it fits together
