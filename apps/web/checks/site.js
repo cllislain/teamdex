@@ -200,7 +200,9 @@ if (wants('desk')) {
   const { page, state, open, saved, win, button, drag, context } = await visit(DESKTOP);
   const icon = (name) => page.getByRole('navigation', { name: 'Apps' }).getByRole('button', { name, exact: true });
   const isTop = (name) => win(name).evaluate((e) => e.classList.contains('top'));
+  /** Measures a window once it has stopped moving. */
   const box = async () => {
+    await win('Teams').evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished.catch(() => undefined))));
     const b = await win('Teams').boundingBox();
     return Object.fromEntries(Object.entries(b).map(([k, v]) => [k, Math.round(v)]));
   };
