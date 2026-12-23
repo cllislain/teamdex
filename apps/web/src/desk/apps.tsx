@@ -9,6 +9,7 @@ import { FileWindow, Files } from '../apps/Files.tsx';
 import { Gear } from '../apps/Gear.tsx';
 import { Guide } from '../apps/Guide.tsx';
 import { Lineups } from '../apps/Lineups.tsx';
+import { Mine } from '../apps/Mine.tsx';
 import { Memory } from '../apps/Memory.tsx';
 import { Pulls } from '../apps/Pulls.tsx';
 import { Settings } from '../apps/Settings.tsx';
@@ -53,6 +54,14 @@ export const APPS: readonly App[] = [
     size: { w: 1040, h: 680 },
     View: Costumes,
     pinned: true,
+    group: 'Database',
+  },
+  {
+    id: 'mine',
+    name: 'My costumes',
+    about: 'What you own, read from screenshots',
+    size: { w: 900, h: 680 },
+    View: Mine,
     group: 'Database',
   },
   {

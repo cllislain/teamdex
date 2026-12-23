@@ -1,5 +1,6 @@
 import { DAMAGE, ELEMENTS, type CharacterAttributes, type Damage, type Element } from '@teamdex/game-brown-dust-2';
 import type { ReactNode } from 'react';
+import { useTeamdex } from '../context.ts';
 import { useQuery } from '../router.tsx';
 import { ElementIcon } from './Picture.tsx';
 
@@ -91,7 +92,13 @@ export function passes(
   );
 }
 
-const FILTERS = ['q', 'element', 'stars', 'damage', 'have', 'sp', 'gives', 'target', 'kind'];
+/** Only costumes the owner has. There is nothing to choose until there is a list. */
+export function MineFilter({ text = 'Mine' }: { text?: string }) {
+  const { owned } = useTeamdex().save;
+  return Object.keys(owned).length > 0 && <Choice name="mine" label="Owned" options={[['yes', text]]} />;
+}
+
+const FILTERS = ['mine', 'q', 'element', 'stars', 'damage', 'have', 'sp', 'gives', 'target', 'kind'];
 
 export function ClearFilters() {
   const { query, setQuery } = useQuery();

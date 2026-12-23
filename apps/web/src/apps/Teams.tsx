@@ -5,7 +5,7 @@ import { play } from '../desk/sound.ts';
 import { useQuery } from '../router.tsx';
 import { currentTeam } from '../state.ts';
 import { BoardView } from '../ui/BoardView.tsx';
-import { AttributeFilters, ClearFilters, passes, SearchBox } from '../ui/Filters.tsx';
+import { AttributeFilters, ClearFilters, MineFilter, passes, SearchBox } from '../ui/Filters.tsx';
 import { ElementIcon, Portrait } from '../ui/Picture.tsx';
 import { Ghost } from '../ui/Ghost.tsx';
 import { TeamBar } from '../ui/TeamBar.tsx';
@@ -42,6 +42,7 @@ function Pool({ drag }: { drag: Drag }) {
   const found = units.filter(
     (u) =>
       passes(query, u) &&
+      (!query.has('mine') || u.id in save.owned) &&
       (!gives || u.skill?.gives?.includes(gives.id) === true) &&
       matches(query.get('q') ?? '', `${u.character} ${u.costume}`),
   );
@@ -51,6 +52,7 @@ function Pool({ drag }: { drag: Drag }) {
       <div className="filters">
         <SearchBox label="Name or costume" />
         <AttributeFilters />
+        <MineFilter />
         <ClearFilters />
       </div>
       <ul className="grid small-grid">

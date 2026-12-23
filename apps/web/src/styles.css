@@ -2889,3 +2889,84 @@ select.has {
 :root[data-glass='off'] :is(.start, .context, .toast) {
   background: var(--panel);
 }
+
+/* ---- my costumes ---- */
+.steps {
+  display: grid;
+  gap: 26px;
+  max-width: 74ch;
+}
+.steps > li {
+  display: grid;
+  gap: 10px;
+  counter-increment: step;
+}
+.steps > li > h3 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.steps > li > h3::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent) var(--gloss);
+  color: var(--on-accent);
+  font-size: 1rem;
+}
+.steps summary {
+  min-height: 32px;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.steps pre {
+  max-height: 260px;
+  margin: 6px 0 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border-radius: 10px;
+  background: var(--raised);
+  font-size: var(--small);
+  white-space: pre-wrap;
+}
+.reading {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0 24px;
+}
+.reading li {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.reading .who {
+  display: grid;
+  line-height: 1.25;
+}
+.reading small {
+  color: var(--muted);
+}
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  margin: 0 -16px -16px;
+  padding: 11px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.save-bar .check {
+  margin-right: auto;
+}

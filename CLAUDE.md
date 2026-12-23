@@ -46,7 +46,8 @@ Start here: docs/HOW_IT_WORKS.md. Continuing work: docs/HANDOFF.md.
   drops of gel, glossy pills, a dock with reflections. The gloss lives in `--gel`, `--gloss` and `--blur`; pages inside stay calm and
   readable. Only the window on top is see-through, and Settings can turn the glass off.
 - The cartridge's element colours the windows. Labels are paper or dark. The open team is on show, never also on the shelf. Real portraits, real skill icons.
-- What the owner has does not matter: everything counts at +5 with all potentials. Old levels stay in the save, unused.
+- Teams, battle and damage count everything at +5 with all potentials. What the owner has (`owned`, app My costumes) only filters
+  and marks; it never changes a number unless he asks for that.
 - Rejected, never bring back: the literal motherboard, cut corners, pink on black, Chakra Petch, landing pages, slogans, moody
   green, neon rainbows, pixel or voxel art, plain database pages.
 - The game's own full-body art (`idcard/bg/cutscene`, `home_wallpaper`) is mostly pin-ups. Use portraits, places and icons only.

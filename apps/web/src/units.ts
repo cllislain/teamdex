@@ -105,7 +105,7 @@ export const initials = (name: string): string =>
     .map((w) => w.charAt(0).toUpperCase())
     .join('');
 
-const plain = (text: string): string =>
+export const plain = (text: string): string =>
   text
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')

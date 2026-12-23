@@ -1,14 +1,14 @@
 import { brownDust2 as pack } from '@teamdex/game-brown-dust-2';
 import { useTeamdex } from '../context.ts';
 import { Link, useQuery } from '../router.tsx';
-import { AttributeFilters, ClearFilters, passes, SearchBox } from '../ui/Filters.tsx';
+import { AttributeFilters, ClearFilters, MineFilter, passes, SearchBox } from '../ui/Filters.tsx';
 import { Portrait } from '../ui/Picture.tsx';
 import { SkillText } from '../ui/SkillText.tsx';
 import { FULL, matches, spOf } from '../units.ts';
 
 /** Finds costumes by what they do. */
 export function Skills() {
-  const { units } = useTeamdex();
+  const { units, save } = useTeamdex();
   const { query, setQuery } = useQuery();
   const gives = query.get('gives');
   const target = query.get('target');
@@ -16,6 +16,7 @@ export function Skills() {
     (u) =>
       u.skill !== null &&
       passes(query, u) &&
+      (!query.has('mine') || u.id in save.owned) &&
       (gives === null || u.skill.gives?.includes(gives) === true) &&
       (target === null || u.skill.target === target) &&
       matches(query.get('q') ?? '', `${u.name} ${u.skill.skill ?? ''} ${u.skill.does.join(' ')}`),
@@ -56,6 +57,7 @@ export function Skills() {
           </select>
         </label>
         <AttributeFilters />
+        <MineFilter />
       </div>
       <p className="count">
         {found.length} {found.length === 1 ? 'skill' : 'skills'} <ClearFilters />

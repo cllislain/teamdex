@@ -44,6 +44,11 @@ Battle app, the Damage app and the terminal share it.
 Pictures come in sets (`games/brown-dust-2/src/pictures.ts`): portraits, outfits, gear, elements, buff signs and places, found
 by the id in their file name.
 
+## The list of owned costumes
+
+`teamdex-owned`, version 1: `{ "format", "version", "costumes": [{ "character", "costume", "level" }], "unsure": [text] }`. The level is
+0 to 5, or null when it was not readable. Anything else in the file is ignored, and a bare list of costumes works too.
+
 ## The console
 
 | Path in `apps/web/src` | What it does                                                                |

@@ -53,7 +53,7 @@ export type Action =
   | { readonly type: 'delete-team'; readonly id?: string }
   | { readonly type: 'undo' | 'dismiss' };
 
-type OwnPart = 'theme' | 'stats' | 'fight' | 'tiers' | 'tasks' | 'codes' | 'files' | 'pulls' | 'best' | 'bin';
+type OwnPart = 'owned' | 'theme' | 'stats' | 'fight' | 'tiers' | 'tasks' | 'codes' | 'files' | 'pulls' | 'best' | 'bin';
 
 const UNDO_STEPS = 30;
 

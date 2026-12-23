@@ -267,7 +267,7 @@ if (wants('desk')) {
   await win('Valze').waitFor();
   ok('Enter opens it on the right costume', page.url().endsWith('?costume=valze-dominant-santa'), page.url());
   await button('All apps').click();
-  ok('all 19 apps are listed', (await page.locator('.start-apps button').count()) === 19);
+  ok('all 20 apps are listed', (await page.locator('.start-apps button').count()) === 20);
   await page.keyboard.press('Escape');
   ok('Escape closes it', (await page.locator('.start').count()) === 0);
 
@@ -375,6 +375,74 @@ if (wants('apps')) {
   ok(
     'gear shows what the owner wrote down',
     (await win('Gear').locator('table').first().innerText()).includes('UR +9'),
+  );
+
+  // ---- what he owns, from an AI ----
+  await open('/mine');
+  const mine = win('My costumes');
+  await button('Copy the instructions', mine).click();
+  const told = await page.evaluate(() => navigator.clipboard.readText());
+  ok('the instructions hold every name', told.includes('Valze: ') && told.includes('Starlight Guardian'));
+  const [sheet] = await Promise.all([page.waitForEvent('download'), button('Picture sheet 5', mine).click()]);
+  ok('a picture sheet is a file', sheet.suggestedFilename() === 'costumes-5.png');
+  const answer = mine.getByRole('textbox', { name: 'The answer of the AI' });
+  await answer.fill('I see many nice costumes!');
+  await button('Read it', mine).click();
+  ok('an answer without a list is refused', (await mine.getByRole('alert').innerText()).includes('no costume list'));
+  const list = (costumes, unsure = []) => JSON.stringify({ format: 'teamdex-owned', version: 1, costumes, unsure });
+  await answer.fill(
+    'Here it is:\n```json\n' +
+      list(
+        [
+          { character: 'Valze', costume: 'Dominant Santa', level: 3 },
+          { character: 'Valze', costume: 'Night of Betrayel', level: 1 },
+          { character: 'Helena', costume: 'B-Rank Idol', level: null },
+        ],
+        ['Row 3, too dark'],
+      ) +
+      '\n```',
+  );
+  await button('Read it', mine).click();
+  ok(
+    'it says what was read',
+    (await mine.getByRole('status').innerText()).startsWith('2 read, 1 to check, 1 not recognised'),
+  );
+  const had = Object.keys(state.save.owned).length;
+  const level = (name) => mine.getByRole('combobox', { name: `Level of ${name}` });
+  ok('a guess waits for a yes', (await level('Valze (Night of Betrayal)').inputValue()) === '');
+  await level('Valze (Night of Betrayal)').selectOption('1');
+  await button('Save 3 costumes', mine).click();
+  await saved();
+  ok(
+    'the list is saved beside the old one',
+    state.save.owned['valze-dominant-santa'] === 3 &&
+      state.save.owned['valze-night-of-betrayal'] === 1 &&
+      state.save.owned['rou-stray-cat'] === 5 &&
+      Object.keys(state.save.owned).length === had + 3,
+    JSON.stringify(state.save.owned),
+  );
+  await level('Valze (Dominant Santa)').selectOption('5');
+  await saved();
+  ok('a level can be changed by hand', state.save.owned['valze-dominant-santa'] === 5);
+  await open('/mine?page=read');
+  await mine.locator('input[type=file]').setInputFiles(
+    ['Tyr', 'Tyr'].map((character, i) => ({
+      name: `answer-${i}.json`,
+      mimeType: 'application/json',
+      buffer: Buffer.from(list([{ character, costume: ['Starlight Guardian', 'Innocent Bunny'][i], level: i }])),
+    })),
+  );
+  await mine.getByRole('checkbox', { name: /^Forget the/ }).check();
+  await button('Save 2 costumes', mine).click();
+  await saved();
+  ok('several files, instead of the old list', Object.keys(state.save.owned).length === 2);
+  await open('/costumes');
+  await button('Mine', win('Costumes')).click();
+  ok('Costumes can show only his', (await tiles(win('Costumes'))) === 2);
+  await open('/lineups?q=tyr');
+  ok(
+    'meta teams say who is missing',
+    (await win('Meta teams').locator('.lineup').first().innerText()).includes('You have '),
   );
 
   // ---- teams ----
@@ -516,7 +584,20 @@ if (wants('apps')) {
 
 // ---- every app at every size, with both labels ----
 const APPS = [
-  ['characters', 'characters/valze', 'costumes', 'skills', 'gear', 'guide', 'teams', 'lineups', 'damage', 'tiers'],
+  [
+    'characters',
+    'characters/valze',
+    'costumes',
+    'mine',
+    'mine?page=list',
+    'skills',
+    'gear',
+    'guide',
+    'teams',
+    'lineups',
+    'damage',
+    'tiers',
+  ],
   ['today', 'pulls', 'codes', 'files', 'terminal', 'memory', 'settings', 'bin', 'battle', 'gallery'],
 ].flat();
 for (const [width, height, touch] of [

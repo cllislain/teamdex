@@ -1,6 +1,6 @@
 import { useTeamdex } from '../context.ts';
 import { Link, useQuery } from '../router.tsx';
-import { AttributeFilters, ClearFilters, passes, SearchBox } from '../ui/Filters.tsx';
+import { AttributeFilters, ClearFilters, MineFilter, passes, SearchBox } from '../ui/Filters.tsx';
 import { ElementIcon, Portrait } from '../ui/Picture.tsx';
 import { matches, spOf, type Unit } from '../units.ts';
 
@@ -13,13 +13,14 @@ function sorted(units: readonly Unit[], by: string | null): readonly Unit[] {
 }
 
 export function Costumes() {
-  const { units } = useTeamdex();
+  const { units, save } = useTeamdex();
   const { query, setQuery } = useQuery();
   const sp = query.get('sp');
   const by = query.get('sort');
   const found = units.filter(
     (u) =>
       passes(query, u) &&
+      (!query.has('mine') || u.id in save.owned) &&
       (sp === null || String(spOf(u)) === sp) &&
       matches(query.get('q') ?? '', `${u.character} ${u.costume}`),
   );
@@ -28,6 +29,7 @@ export function Costumes() {
       <div className="filters">
         <SearchBox label="Costume or character" />
         <AttributeFilters />
+        <MineFilter />
         <label>
           SP{' '}
           <select
@@ -74,6 +76,7 @@ export function Costumes() {
                 <span className="tile-name">{u.costume}</span>
                 <span className="tile-info">
                   <span>{u.character}</span>
+                  {u.id in save.owned && <span className="mine">+{save.owned[u.id]}</span>}
                   {cost !== null && <span>{cost} SP</span>}
                 </span>
               </Link>

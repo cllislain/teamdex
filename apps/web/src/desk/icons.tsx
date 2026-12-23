@@ -10,6 +10,7 @@ const SIGNS = {
   ),
   costumes: <path d="M8 3 2 6.5 4.2 11 7 9.8V21h10V9.8l2.8 1.2L22 6.5 16 3a4 4 0 0 1-8 0z" />,
   skills: <path d="M13.5 1.5 4 13.5h6.2L8.5 22.5 20 9.5h-6.8z" />,
+  mine: <path d="M4 2h16v20H4zm3 3v7h10V5zm9.2 9.3L10.9 19.6 8 16.7l-1.4 1.4 4.3 4.3 6.7-6.7z" />,
   gear: <path d="M12 2 3.5 5v6.5c0 5 3.6 8.8 8.5 10.5 4.9-1.7 8.5-5.5 8.5-10.5V5zM11 7h2v4h4v2h-4v4h-2v-4H7v-2h4z" />,
   teams: <path d="M3 4h5v7H3zm6.5 0h5v7h-5zM16 4h5v7h-5zM3 13h5v7H3zm6.5 0h5v7h-5zM16 13h5v7h-5z" />,
   lineups: (

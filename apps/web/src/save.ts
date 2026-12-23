@@ -102,7 +102,7 @@ const deskSchema = z.object({
 const parts = {
   /** null follows the system. */
   theme: z.enum(['light', 'dark']).nullable(),
-  /** Costumes the owner has, with their level. No app shows it now: he asked to plan without it (2026-12-23). */
+  /** Costumes the owner has, with their level. Kept by My costumes. Teams, battle and damage still plan with +5. */
   owned: z.record(unitId, z.number().int().min(0).max(5)),
   /** Free text per costume. */
   notes: z.record(unitId, z.string().max(4000)),

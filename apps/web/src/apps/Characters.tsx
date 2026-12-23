@@ -1,7 +1,7 @@
 import { useTeamdex } from '../context.ts';
 import { Icon } from '../desk/icons.tsx';
 import { Link, useQuery } from '../router.tsx';
-import { AttributeFilters, Choice, ClearFilters, passes, SearchBox } from '../ui/Filters.tsx';
+import { AttributeFilters, Choice, ClearFilters, MineFilter, passes, SearchBox } from '../ui/Filters.tsx';
 import { ElementIcon, Portrait, Stars } from '../ui/Picture.tsx';
 import { matches } from '../units.ts';
 
@@ -13,6 +13,7 @@ export function Characters() {
   const shown = characters.filter(
     (c) =>
       passes(query, c) &&
+      (!query.has('mine') || c.costumes.some((u) => u.id in save.owned)) &&
       (have === null || favourites.includes(c.slug)) &&
       matches(query.get('q') ?? '', `${c.name} ${c.costumes.map((u) => u.costume).join(' ')}`),
   );
@@ -21,6 +22,7 @@ export function Characters() {
       <div className="filters">
         <SearchBox label="Name or costume" />
         <AttributeFilters />
+        <MineFilter />
         <Choice
           name="have"
           label="Which ones"

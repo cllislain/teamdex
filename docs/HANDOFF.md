@@ -73,6 +73,11 @@ every commit updates this file, small jobs, preview UI before building.
   Aero. Styles, `Window.tsx`, and one optional save field, `desk.glass` (missing means on). Blur costs graphics power, so the 3D
   behind a window runs at 30 pictures a second.
 
+- 2026-12-23 — My costumes, his idea: an AI reads his screenshots and answers in JSON. `owned.ts` writes the instructions and reads the
+  answer (text around it, code blocks, misread names, several files); a guessed name never counts until he picks a level.
+  `ui/sheets.ts` draws portraits with names for lists that show no text; he downloads and sends those himself. The game's exact menu for
+  this list is not known here, so the steps say what must be on the screen instead. Not yet tried with a real AI and real screenshots.
+
 ## Checking the pages
 
 `npm run check` cannot see pixels. After changing a page: `npm run build && npm start`, then `npm run check:site` in another

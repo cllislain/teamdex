@@ -2,12 +2,14 @@ import { lineups, lineupSource, type Lineup } from '@teamdex/game-brown-dust-2';
 import { useTeamdex } from '../context.ts';
 import { arrange } from '../formation.ts';
 import { Link, useQuery } from '../router.tsx';
-import { Choice, ClearFilters, SearchBox } from '../ui/Filters.tsx';
+import { Choice, ClearFilters, MineFilter, SearchBox } from '../ui/Filters.tsx';
 import { Portrait } from '../ui/Picture.tsx';
 import { matches } from '../units.ts';
 
 function Team({ lineup }: { lineup: Lineup }) {
-  const { byId, dispatch, open } = useTeamdex();
+  const { save, byId, dispatch, open } = useTeamdex();
+  const { owned } = save;
+  const have = lineup.members.filter((m) => m.unitId in owned).length;
   return (
     <li className="lineup">
       <div className="lineup-head">
@@ -33,7 +35,11 @@ function Team({ lineup }: { lineup: Lineup }) {
           if (!unit) return null;
           return (
             <li key={m.unitId}>
-              <Link to={`/characters/${unit.slug}?costume=${unit.id}`} title={unit.name}>
+              <Link
+                to={`/characters/${unit.slug}?costume=${unit.id}`}
+                title={unit.name}
+                className={Object.keys(owned).length > 0 && !(unit.id in owned) ? 'missing' : undefined}
+              >
                 <span className="art" data-element={unit.attributes?.element}>
                   <Portrait unit={unit} lazy />
                 </span>
@@ -49,7 +55,9 @@ function Team({ lineup }: { lineup: Lineup }) {
         })}
       </ol>
       <p className="muted">
-        {lineup.kind === 'physical' ? 'Physical' : 'Magic'}. {lineup.opening} SP on turn 1.
+        {lineup.kind === 'physical' ? 'Physical' : 'Magic'}. {lineup.opening} SP on turn 1.{' '}
+        {Object.keys(owned).length > 0 &&
+          (have === lineup.members.length ? 'You have everyone.' : `You have ${have} of ${lineup.members.length}.`)}
       </p>
     </li>
   );
@@ -57,12 +65,13 @@ function Team({ lineup }: { lineup: Lineup }) {
 
 /** Teams other people run. */
 export function Lineups() {
-  const { byId } = useTeamdex();
+  const { byId, save } = useTeamdex();
   const { query } = useQuery();
   const kind = query.get('kind');
   const found = lineups.filter(
     (l) =>
       (kind === null || l.kind === kind) &&
+      (!query.has('mine') || l.members.every((m) => m.unitId in save.owned)) &&
       matches(query.get('q') ?? '', `${l.name} ${l.members.map((m) => byId.get(m.unitId)?.name ?? '').join(' ')}`),
   );
   return (
@@ -77,6 +86,7 @@ export function Lineups() {
             ['magic', 'Magic'],
           ]}
         />
+        <MineFilter text="I have everyone" />
       </div>
       <p className="count">
         {found.length} {found.length === 1 ? 'team' : 'teams'} <ClearFilters />
