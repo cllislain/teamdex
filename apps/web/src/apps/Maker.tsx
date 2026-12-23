@@ -177,7 +177,8 @@ export function Maker() {
 
   const { teams } = save;
   const best = teams
-    .filter((t) => t.modeId === order.wish.modeId && t.slots.length > 0)
+    // The board makes no difference to the estimate, the number of people does.
+    .filter((t) => t.slots.length > 0 && t.slots.length <= order.wish.size)
     .map((t) => ({ name: t.name, total: playTeam(t, byId, save, START).total }))
     .toSorted((a, b) => b.total - a.total)[0];
   const attackers = units

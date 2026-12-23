@@ -1,10 +1,13 @@
 import { brownDust2 as pack } from '@teamdex/game-brown-dust-2';
 import { useMemo, useState } from 'react';
+import { bestOrder } from '../best-order.ts';
 import { useTeamdex } from '../context.ts';
+import { playTeam } from '../fighters.ts';
 import { pulls, raises, type Pull } from '../helps.ts';
 import { Link } from '../router.tsx';
 import type { SavedTeam } from '../save.ts';
 import { spOf, type Unit } from '../units.ts';
+import { BestOrder } from './BestOrder.tsx';
 import { Meter } from './Meter.tsx';
 import { Portrait } from './Picture.tsx';
 
@@ -39,6 +42,10 @@ function saves(unit: Unit): string {
 export function Helps({ team }: { team: SavedTeam }) {
   const { save, byId } = useTeamdex();
   const up = useMemo(() => raises(team, byId, save, START), [team, byId, save]);
+  const order = useMemo(() => {
+    const now = playTeam(team, byId, save, START).total;
+    return now > 0 ? bestOrder(team, byId, save, START).total / now - 1 : 0;
+  }, [team, byId, save]);
   const [asked, setAsked] = useState<{ readonly for: typeof up; readonly pulls: readonly Pull[] } | null>(null);
   const [isBusy, setBusy] = useState(false);
   // An answer about another team, level or enemy says nothing about this one.
@@ -53,6 +60,14 @@ export function Helps({ team }: { team: SavedTeam }) {
     <section>
       <h3>What would help most</h3>
       {isFull && <p className="muted">Everyone counts at +5 now. Pick My levels above to see who to raise.</p>}
+      {order > 0.02 && (
+        <div className="row">
+          <p>
+            Another action order comes first: it adds <strong>{percent(order).slice(1)}</strong> and costs nothing.
+          </p>
+          <BestOrder team={team} />
+        </div>
+      )}
       {first && (
         <ol className="ranking helps">
           {useful.map((r) => (

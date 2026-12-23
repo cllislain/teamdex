@@ -683,7 +683,7 @@ if (wants('apps')) {
   const firstMove = battle.locator('.move').first();
   await firstMove.click();
   ok('a click changes what someone does', (await firstMove.innerText()).includes('Basic'), await firstMove.innerText());
-  await button('Best order', battle).click();
+  await button('Best order', battle).first().click();
   await page.locator('.toast').getByText(/order/).waitFor();
   ok('it looks for the best order', true);
   ok('all teams are ranked', (await battle.locator('.ranking:not(.helps) li').count()) === 4);

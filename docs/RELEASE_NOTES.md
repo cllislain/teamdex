@@ -5,7 +5,8 @@
 - Team maker, a new app: the strongest teams from the costumes you own, at your levels, in the fight you set up. Choose who it works for,
   who has to be on it, who not, and the content. One click puts a team on the shelf.
 - Teams: "Fill the team" finds the others when a board is not full yet.
-- Battle: What would help most. Which upgrade adds the most damage, and which costume you miss would add more.
+- Battle: What would help most. Which upgrade adds the most damage, and which costume you miss would add more. It says
+  first when another action order alone would do.
 - My costumes, My stats: your characters' real numbers from screenshots, read by an AI like your costumes. Battle, Damage and Team maker
   say who still counts with example numbers.
 - A team as a picture: copy it in Teams, or right-click its cartridge to save it.

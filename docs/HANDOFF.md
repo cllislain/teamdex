@@ -112,6 +112,9 @@ every commit updates this file, small jobs, preview UI before building.
   number at every level", which made +0 copies look far too good; its 60% to 100% comes from the skills where both ends are known.
   The button for new pictures was tested with throwaway repositories only, never on his real folder or against GitHub.
 
+- 2026-12-24 — Team maker compares with every team of his that is not bigger, whatever board it is on (his best one is a Guild Raid team of
+  five). What would help most says first when another action order alone would add damage: 251% for one of his teams.
+
 ## Checking the pages
 
 `npm run check` cannot see pixels. After changing a page: `npm run build && npm start`, then `npm run check:site` in another
