@@ -25,7 +25,17 @@ export interface Unit extends BrownDust2Unit {
   readonly outfit: string | null;
   /** True when only its picture is known. */
   readonly isNew: boolean;
+  /** The upgrade everything counts with: the owner's own, or +5. */
+  readonly level: number;
+  /** Whether its skill potentials count as open. */
+  readonly open: boolean;
+  /** On the owner's list. */
+  readonly mine: boolean;
 }
+
+/** The best a costume can be: +5 with every potential open. What the owner has not listed counts like this. */
+export const FULL = 5;
+const BEST = { level: FULL, open: true, mine: false } as const;
 
 export interface Character {
   readonly name: string;
@@ -58,6 +68,7 @@ export function buildUnits(pictures: Start['pictures'], saved: readonly string[]
       portrait: portraits.has(id) ? `/pictures/portrait/${id}.png` : null,
       outfit: outfits.has(id) ? `/pictures/outfit/${id}.png` : null,
       isNew,
+      ...BEST,
     };
   };
   const savedStandIns = saved.flatMap((id) => STAND_IN.exec(id)?.[1] ?? []);
@@ -81,20 +92,27 @@ export function buildCharacters(units: readonly Unit[], pictures: Start['picture
   });
 }
 
-export const elementPicture = (element: Element): string => `/pictures/element/${ELEMENTS[element].picture}.png`;
-
-/** SP at some level. Opened potentials take off what they take off at +5. */
-export function spAt(unit: Unit, level: number, potentials: boolean): number | null {
-  const sp = unit.numbers?.sp;
-  const cost = sp?.[Math.min(5, Math.max(0, level))];
-  if (!sp || cost === undefined) return null;
-  return potentials ? Math.max(0, cost - ((sp[5] ?? 0) - (sp[6] ?? 0))) : cost;
+/** Gives every costume the level the owner wrote down. `desk.levels` can ask for +5 everywhere instead. */
+export function withLevels(units: readonly Unit[], { owned, potentials, desk }: Save): readonly Unit[] {
+  const opened = new Set(potentials);
+  return units.map((u) => {
+    const level = Object.hasOwn(owned, u.id) ? owned[u.id] : undefined;
+    if (level === undefined) return u;
+    return desk.levels === 'full' ? { ...u, mine: true } : { ...u, level, open: opened.has(u.id), mine: true };
+  });
 }
 
-/** teamdex plans with every costume at its best: +5 with every potential open. */
-export const FULL = 5;
-export const spOf = (unit: Unit): number | null => spAt(unit, FULL, true);
-export const cooldownOf = (unit: Unit): number | null => unit.numbers?.cooldown?.[6] ?? null;
+export const elementPicture = (element: Element): string => `/pictures/element/${ELEMENTS[element].picture}.png`;
+
+/** SP or cooldown at some level. Open potentials take off what they take off at +5. */
+function numberAt(list: readonly number[] | undefined, level: number, open: boolean): number | null {
+  const value = list?.[level];
+  if (!list || value === undefined) return null;
+  return open ? Math.max(0, value - ((list[5] ?? 0) - (list[6] ?? 0))) : value;
+}
+export const spOf = (unit: Unit): number | null => numberAt(unit.numbers?.sp ?? undefined, unit.level, unit.open);
+export const cooldownOf = (unit: Unit): number | null =>
+  numberAt(unit.numbers?.cooldown ?? undefined, unit.level, unit.open);
 
 /** The first letters of a name's first two real words: "Adventurer of the Unknown" gives "AU". */
 export const initials = (name: string): string =>

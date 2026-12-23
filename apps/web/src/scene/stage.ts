@@ -31,6 +31,8 @@ export class Stage {
   /** Frames a second at most. */
   limit = 60;
   private readonly watch: ResizeObserver;
+  private readonly sight: IntersectionObserver;
+  private seen = true;
   private readonly update: StageOptions['update'];
   private readonly behind: StageOptions['behind'];
   private readonly canvas: HTMLCanvasElement;
@@ -61,6 +63,12 @@ export class Stage {
       this.fit();
     });
     this.watch.observe(canvas);
+    // Scrolled away or in a hidden window: nobody sees it.
+    this.sight = new IntersectionObserver((entries) => {
+      this.seen = entries.at(-1)?.isIntersecting ?? true;
+      this.wake();
+    });
+    this.sight.observe(canvas);
     this.fit();
     document.addEventListener('visibilitychange', this.wake);
     this.wake();
@@ -75,7 +83,7 @@ export class Stage {
   private readonly wake = (): void => {
     cancelAnimationFrame(this.frame);
     this.frame = 0;
-    if (!this.awake || document.hidden) return;
+    if (!this.awake || !this.seen || document.hidden) return;
     this.last = performance.now();
     this.frame = requestAnimationFrame(this.tick);
   };
@@ -86,7 +94,8 @@ export class Stage {
     if (passed < 1000 / this.limit - 2) return;
     this.last = now;
     // A slow PC gets a softer picture before it gets a slower one.
-    this.slow = passed > 34 ? this.slow + 1 : Math.max(0, this.slow - 1);
+    // Slow means slower than asked for, which behind a window or in calm mode is not much.
+    this.slow = passed > 1000 / this.limit + 18 ? this.slow + 1 : Math.max(0, this.slow - 1);
     if (this.slow > 40 && this.sharpness > 0.8) {
       this.sharpness = Math.max(0.8, this.sharpness - 0.35);
       this.renderer.setPixelRatio(this.sharpness);
@@ -138,6 +147,7 @@ export class Stage {
     cancelAnimationFrame(this.frame);
     document.removeEventListener('visibilitychange', this.wake);
     this.watch.disconnect();
+    this.sight.disconnect();
     discard(this.scene);
     this.scene.environment?.dispose();
     this.renderer.dispose();

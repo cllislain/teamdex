@@ -76,7 +76,18 @@ every commit updates this file, small jobs, preview UI before building.
 - 2026-12-23 — My costumes, his idea: an AI reads his screenshots and answers in JSON. `owned.ts` writes the instructions and reads the
   answer (text around it, code blocks, misread names, several files); a guessed name never counts until he picks a level.
   `ui/sheets.ts` draws portraits with names for lists that show no text; he downloads and sends those himself. The game's exact menu for
-  this list is not known here, so the steps say what must be on the screen instead. Not yet tried with a real AI and real screenshots.
+  this list is not known here, so the steps say what must be on the screen instead.
+
+- 2026-12-23 — Levels, speed and security. Master imported his roster with an AI: 152 costumes, so My costumes works on real
+  screenshots. Units now carry `level`, `open` and `mine` (`withLevels`). Potentials are not on the screenshots, so listed costumes
+  count without them until he ticks them on the character page.
+  - Speed: ETags for every file; hidden windows are in React's `Activity`, so their effects (3D, timers) stop; the window on top gets
+    fresh data at once and the rest a moment later; `onlyWindowsMoved` keeps window moves from redrawing apps; `Keep` limits how many
+    pictures 3D holds; 30 pictures a second when only weather moves. Measured before and after with a real browser.
+  - Security: requests from other sites and other local ports are refused by `Sec-Fetch-Site`, except for opening a page; only real
+    files in the picture folder are served; files are closed when a browser goes away; addresses are cut to what a save can hold;
+    imports and backups have a size limit; the save is flushed to disk before it replaces the old one; trusted types, COOP and
+    Permissions-Policy headers. zod's no-eval switch moved to the core, which loads first.
 
 ## Checking the pages
 

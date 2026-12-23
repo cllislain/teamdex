@@ -8,8 +8,8 @@ import { matches } from '../units.ts';
 
 function Team({ lineup }: { lineup: Lineup }) {
   const { save, byId, dispatch, open } = useTeamdex();
-  const { owned } = save;
-  const have = lineup.members.filter((m) => m.unitId in owned).length;
+  const hasList = Object.keys(save.owned).length > 0;
+  const have = lineup.members.filter((m) => byId.get(m.unitId)?.mine).length;
   return (
     <li className="lineup">
       <div className="lineup-head">
@@ -38,7 +38,7 @@ function Team({ lineup }: { lineup: Lineup }) {
               <Link
                 to={`/characters/${unit.slug}?costume=${unit.id}`}
                 title={unit.name}
-                className={Object.keys(owned).length > 0 && !(unit.id in owned) ? 'missing' : undefined}
+                className={hasList && !unit.mine ? 'missing' : undefined}
               >
                 <span className="art" data-element={unit.attributes?.element}>
                   <Portrait unit={unit} lazy />
@@ -56,7 +56,7 @@ function Team({ lineup }: { lineup: Lineup }) {
       </ol>
       <p className="muted">
         {lineup.kind === 'physical' ? 'Physical' : 'Magic'}. {lineup.opening} SP on turn 1.{' '}
-        {Object.keys(owned).length > 0 &&
+        {hasList &&
           (have === lineup.members.length ? 'You have everyone.' : `You have ${have} of ${lineup.members.length}.`)}
       </p>
     </li>
@@ -65,13 +65,13 @@ function Team({ lineup }: { lineup: Lineup }) {
 
 /** Teams other people run. */
 export function Lineups() {
-  const { byId, save } = useTeamdex();
+  const { byId } = useTeamdex();
   const { query } = useQuery();
   const kind = query.get('kind');
   const found = lineups.filter(
     (l) =>
       (kind === null || l.kind === kind) &&
-      (!query.has('mine') || l.members.every((m) => m.unitId in save.owned)) &&
+      (!query.has('mine') || l.members.every((m) => byId.get(m.unitId)?.mine)) &&
       matches(query.get('q') ?? '', `${l.name} ${l.members.map((m) => byId.get(m.unitId)?.name ?? '').join(' ')}`),
   );
   return (

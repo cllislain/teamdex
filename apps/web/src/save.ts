@@ -1,3 +1,4 @@
+import { LONGEST } from './desk/windows.ts';
 import {
   GEAR_GRADES,
   GEAR_SLOTS,
@@ -67,7 +68,7 @@ const windowSchema = z.object({
   /** One window per key: "gear", or "characters/tyr". */
   key: z.string().min(1).max(160),
   /** The address inside the window, filters included. */
-  to: z.string().startsWith('/').max(600),
+  to: z.string().startsWith('/').max(LONGEST),
   x: z.number(),
   y: z.number(),
   w: z.number().min(200).max(10000),
@@ -90,6 +91,8 @@ const deskSchema = z.object({
   volume: z.number().int().min(0).max(100),
   /** Unused since the console home came. */
   startup: z.boolean(),
+  /** What battle, damage and SP count with: the owner's levels, or +5 for everyone. Missing means his own. */
+  levels: z.enum(['mine', 'full']).optional(),
   /** See-through windows. Missing means on. */
   glass: z.boolean().optional(),
   clock24: z.boolean(),
@@ -102,7 +105,7 @@ const deskSchema = z.object({
 const parts = {
   /** null follows the system. */
   theme: z.enum(['light', 'dark']).nullable(),
-  /** Costumes the owner has, with their level. Kept by My costumes. Teams, battle and damage still plan with +5. */
+  /** Costumes the owner has, with their level. Kept by My costumes. SP, battle and damage count with it. */
   owned: z.record(unitId, z.number().int().min(0).max(5)),
   /** Free text per costume. */
   notes: z.record(unitId, z.string().max(4000)),

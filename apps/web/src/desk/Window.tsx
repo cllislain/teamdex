@@ -1,5 +1,5 @@
-import { useEffect, useRef, type Dispatch, type PointerEvent, type ReactNode } from 'react';
-import { PlaceContext } from '../router.tsx';
+import { useMemo, useEffect, useRef, type Dispatch, type PointerEvent, type ReactNode } from 'react';
+import { PlaceContext, type Place } from '../router.tsx';
 import type { SavedWindow } from '../save.ts';
 import type { Action } from '../state.ts';
 import { Icon, type Sign } from './icons.tsx';
@@ -109,6 +109,16 @@ export function Window({ window, title, sign, isTop, desk, phone, dispatch, open
     );
   }
 
+  const inside = useMemo<Place>(
+    () => ({
+      to,
+      open,
+      navigate: (next) => {
+        dispatch({ type: 'windows', change: (w) => navigate(w, key, next) });
+      },
+    }),
+    [to, open, key, dispatch],
+  );
   const act = (sound: 'close' | 'tick', change: (w: Parameters<typeof hide>[0]) => ReturnType<typeof hide>) => () => {
     play(sound);
     dispatch({ type: 'windows', change });
@@ -179,17 +189,7 @@ export function Window({ window, title, sign, isTop, desk, phone, dispatch, open
         </h2>
       </header>
       <div className="window-body">
-        <PlaceContext
-          value={{
-            to,
-            open,
-            navigate: (next) => {
-              dispatch({ type: 'windows', change: (w) => navigate(w, key, next) });
-            },
-          }}
-        >
-          {children}
-        </PlaceContext>
+        <PlaceContext value={inside}>{children}</PlaceContext>
       </div>
       {place === 'free' &&
         !phone &&

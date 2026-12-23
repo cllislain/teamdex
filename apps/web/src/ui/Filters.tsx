@@ -44,6 +44,7 @@ export function SearchBox({ label }: { label: string }) {
       placeholder={label}
       aria-label={label}
       autoComplete="off"
+      maxLength={120}
       value={query.get('q') ?? ''}
       onChange={(e) => {
         setQuery({ q: e.target.value });
@@ -93,9 +94,13 @@ export function passes(
 }
 
 /** Only costumes the owner has. There is nothing to choose until there is a list. */
-export function MineFilter({ text = 'Mine' }: { text?: string }) {
+export function MineFilter({ text = 'Mine', missing = false }: { text?: string; missing?: boolean }) {
   const { owned } = useTeamdex().save;
-  return Object.keys(owned).length > 0 && <Choice name="mine" label="Owned" options={[['yes', text]]} />;
+  return (
+    Object.keys(owned).length > 0 && (
+      <Choice name="mine" label="Owned" options={[['yes', text], ...(missing ? [['no', 'Missing'] as const] : [])]} />
+    )
+  );
 }
 
 const FILTERS = ['mine', 'q', 'element', 'stars', 'damage', 'have', 'sp', 'gives', 'target', 'kind'];

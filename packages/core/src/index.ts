@@ -1,3 +1,5 @@
+import './no-eval.ts';
+
 export { defineGamePack, findMode, packDataSchema } from './pack.ts';
 export type { BuffCategory, GamePack, GamePackInput, Mode, PackData } from './pack.ts';
 export { validateTeam } from './team.ts';

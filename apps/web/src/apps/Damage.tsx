@@ -12,11 +12,12 @@ import { statsOf } from '../fighters.ts';
 import { useQuery } from '../router.tsx';
 import { currentTeam } from '../state.ts';
 import { FoeEditor } from '../ui/FoeEditor.tsx';
+import { LevelsNote } from '../ui/Level.tsx';
 import { NumberField } from '../ui/NumberField.tsx';
 import { Meter } from '../ui/Meter.tsx';
 import { Portrait } from '../ui/Picture.tsx';
 import { StatsEditor } from '../ui/StatsEditor.tsx';
-import { FULL, type Unit } from '../units.ts';
+import type { Unit } from '../units.ts';
 
 const BUFFS = {
   raise: 'ATK or M.ATK up',
@@ -39,7 +40,7 @@ function buffsFrom(unit: Unit, before: readonly Unit[]): Buffs {
   for (const mate of before) {
     for (const b of mate.skill?.buffs ?? []) {
       if (b.who === 'self') continue;
-      const value = valueAt(b.main ?? b.value, FULL);
+      const value = valueAt(b.main ?? b.value, mate.level);
       if (b.stat === (magic ? 'matk' : 'atk')) sum.raise += value;
       else if (b.stat === 'crit-rate') sum.critRate += value;
       else if (b.stat === 'crit-dmg') sum.critDamage += value;
@@ -69,7 +70,7 @@ export function DamageApp() {
   const [chains, setChains] = useState(0);
   if (!unit?.skill?.attack || !unit.attributes) return null;
   const { attack, dots = [] } = unit.skill;
-  const level = FULL;
+  const { level } = unit;
   const stats = statsOf(save, unit);
   const { fight } = save;
   const hits = valueAt(attack.hits, level);
@@ -159,6 +160,7 @@ export function DamageApp() {
           </div>
         </dl>
       </div>
+      <LevelsNote units={[unit]} />
       {dots.length > 0 && tick > 0 && (
         <p className="muted">
           Plus {dots[0]?.name}: about {show(tick)} each turn for {valueAt(dots[0]?.turns ?? 0, level)} turns, before any

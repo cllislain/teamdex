@@ -139,7 +139,12 @@ if (wants('home')) {
   await page.waitForTimeout(100);
   ok('an arrow key picks the next one', (await title()).startsWith('Valze'), await title());
   ok('the plastic follows', (await root('accent')) === 'dark');
-  ok('it says when turn 1 costs too much', (await now.innerText()).includes('17 of 15 SP on turn 1, 2 short'));
+  // Teresse is +1 on his list, and costs more there than at +5.
+  ok(
+    'it says when turn 1 costs too much, at his levels',
+    (await now.innerText()).includes('18 of 15 SP on turn 1, 3 short'),
+    await now.innerText(),
+  );
   ok('Enter can go on from there', await button('Open team', now).evaluate((e) => e === document.activeElement));
   ok('the one before is back on the shelf', await button('Physical nuke', shelf).isVisible());
   await page.keyboard.press('ArrowRight');
@@ -243,7 +248,7 @@ if (wants('desk')) {
   ok('and its key brings it back', await win('Teams').isVisible());
   await win('Teams').focus();
   await page.keyboard.press('Alt+ArrowRight');
-  await page.waitForTimeout(250);
+  await page.waitForTimeout(600);
   ok('Alt and an arrow snaps it', (await box()).x === 720, await show());
   await saved();
   await page.reload();
@@ -436,7 +441,18 @@ if (wants('apps')) {
   await button('Save 2 costumes', mine).click();
   await saved();
   ok('several files, instead of the old list', Object.keys(state.save.owned).length === 2);
-  await open('/costumes');
+  await open('/characters/tyr?costume=tyr-starlight-guardian');
+  const tyr = win('Tyr');
+  await tyr.getByRole('combobox', { name: /^Level of/ }).selectOption('4');
+  await tyr.getByRole('checkbox', { name: 'Skill potentials open' }).check();
+  await saved();
+  ok(
+    'level and potentials are set on the character page',
+    state.save.owned['tyr-starlight-guardian'] === 4 && state.save.potentials.includes('tyr-starlight-guardian'),
+  );
+  await open('/costumes?q=starlight');
+  ok('Costumes shows the level', (await win('Costumes').locator('.level').innerText()) === '+4');
+  await open('/costumes?q=');
   await button('Mine', win('Costumes')).click();
   ok('Costumes can show only his', (await tiles(win('Costumes'))) === 2);
   await open('/lineups?q=tyr');
@@ -502,11 +518,20 @@ if (wants('apps')) {
   );
 
   // ---- battle and damage ----
+  await open('/characters/levia?costume=levia-track-and-field-captain');
+  await win('Levia')
+    .getByRole('combobox', { name: /^Level of/ })
+    .selectOption('0');
+  await saved();
   await open('/battle');
   const battle = win('Battle');
   const total = () => battle.locator('.total strong').innerText();
   const first = await total();
   ok('the battle adds up', /^[\d.]+[KM]$/.test(first), first);
+  await button('Everyone +5', battle).click();
+  const best = await total();
+  await button('My levels', battle).click();
+  ok('his own levels change the battle', best !== (await total()), `${best} ${await total()}`);
   await battle.getByRole('combobox', { name: 'Enemy element' }).selectOption('light');
   ok('the better element hits harder', (await total()) !== first, await total());
   const firstMove = battle.locator('.move').first();

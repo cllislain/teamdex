@@ -13,7 +13,7 @@ export function Characters() {
   const shown = characters.filter(
     (c) =>
       passes(query, c) &&
-      (!query.has('mine') || c.costumes.some((u) => u.id in save.owned)) &&
+      (!query.has('mine') || c.costumes.some((u) => u.mine)) &&
       (have === null || favourites.includes(c.slug)) &&
       matches(query.get('q') ?? '', `${c.name} ${c.costumes.map((u) => u.costume).join(' ')}`),
   );

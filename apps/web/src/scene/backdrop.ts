@@ -16,6 +16,7 @@ import {
   Vector3,
   type Texture,
 } from 'three';
+import { Keep } from './keep.ts';
 import type { Place, Weather } from './places.ts';
 
 const WEATHER: Readonly<Record<Weather, number>> = {
@@ -87,7 +88,21 @@ export class Backdrop {
   readonly camera = new PerspectiveCamera(50, 1, 0.1, 50);
   private readonly view;
   private readonly air;
-  private readonly known = new Map<string, Promise<Texture>>();
+  /** Two on the screen while it changes, and the way back. */
+  private readonly known = new Keep<Promise<Texture | null>>(
+    4,
+    (url) =>
+      loader.loadAsync(url).then(
+        (t) => {
+          t.colorSpace = SRGBColorSpace;
+          t.generateMipmaps = false;
+          t.minFilter = LinearFilter;
+          return t;
+        },
+        () => null,
+      ),
+    (texture) => void texture.then((t) => t?.dispose()),
+  );
   private showing = '';
   private dimGoal = 1;
   private readonly aim = { x: 0, y: 0, nowX: 0, nowY: 0 };
@@ -132,24 +147,11 @@ export class Backdrop {
     this.scene.add(points);
   }
 
-  private load(url: string): Promise<Texture> {
-    const found =
-      this.known.get(url) ??
-      loader.loadAsync(url).then((t) => {
-        t.colorSpace = SRGBColorSpace;
-        t.generateMipmaps = false;
-        t.minFilter = LinearFilter;
-        return t;
-      });
-    this.known.set(url, found);
-    return found;
-  }
-
   /** Goes to a place. `now` skips the journey. */
   async go(place: Place, url: string, now: boolean): Promise<void> {
     if (this.showing === url) return;
     this.showing = url;
-    const texture = await this.load(url).catch(() => null);
+    const texture = await this.known.get(url);
     if (texture === null || this.showing !== url) return;
     const { a, b, mixer, shapeA, shapeB } = this.view;
     if (mixer.value > 0.5) {
@@ -196,12 +198,6 @@ export class Backdrop {
   }
 
   dispose(): void {
-    for (const t of this.known.values())
-      void t.then(
-        (x) => {
-          x.dispose();
-        },
-        () => undefined,
-      );
+    this.known.clear();
   }
 }

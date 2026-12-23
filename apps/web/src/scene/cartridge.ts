@@ -11,6 +11,7 @@ import {
   SRGBColorSpace,
   type Object3D,
 } from 'three';
+import { Keep } from './keep.ts';
 
 export interface Label {
   readonly title: string;
@@ -48,11 +49,9 @@ const INK = '#1b1c20';
 const TITLE = '"Dela Gothic One", sans-serif';
 const TEXT = '"Reddit Sans Variable", sans-serif';
 
-const images = new Map<string, Promise<HTMLImageElement | null>>();
-function image(url: string | null): Promise<HTMLImageElement | null> {
-  if (url === null) return Promise.resolve(null);
-  const found =
-    images.get(url) ??
+const images = new Keep(
+  48,
+  (url) =>
     new Promise<HTMLImageElement | null>((done) => {
       const img = new Image();
       img.onload = () => {
@@ -62,10 +61,10 @@ function image(url: string | null): Promise<HTMLImageElement | null> {
         done(null);
       };
       img.src = url;
-    });
-  images.set(url, found);
-  return found;
-}
+    }),
+);
+const image = (url: string | null): Promise<HTMLImageElement | null> =>
+  url === null ? Promise.resolve(null) : images.get(url);
 
 /** Breaks a title over lines and picks the biggest size that fits. */
 function fitTitle(pen: CanvasRenderingContext2D, title: string, width: number, height: number) {

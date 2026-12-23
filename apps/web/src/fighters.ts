@@ -1,6 +1,6 @@
 import { fight, type BattleLog, type Fighter, type Stats } from '@teamdex/game-brown-dust-2';
 import type { Save, SavedTeam } from './save.ts';
-import { cooldownOf, FULL, spOf, type Unit } from './units.ts';
+import { cooldownOf, spOf, type Unit } from './units.ts';
 
 /**
  * Numbers to start from until the owner types his own: BD2 Guide's "developing" build of an attacker, with UR gear at +9.
@@ -20,7 +20,7 @@ export function fighterOf(unit: Unit, save: Save, held: boolean): Fighter {
     element: unit.attributes?.element ?? null,
     damage: unit.attributes?.damage ?? 'physical',
     skill: unit.skill,
-    level: FULL,
+    level: unit.level,
     sp: spOf(unit),
     // Three turns is the most common cooldown; it stands in where nobody lists one.
     cooldown: cooldownOf(unit) ?? 3,

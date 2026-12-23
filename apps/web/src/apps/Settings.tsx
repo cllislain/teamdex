@@ -60,6 +60,7 @@ export function Settings() {
   const upload = async (file: File | undefined) => {
     if (!file) return;
     try {
+      if (file.size > 8 * 1024 * 1024) throw new Error('Too big for a backup.');
       const read = anySaveSchema.parse(JSON.parse(await file.text()));
       dispatch({ type: 'load', save: fitSave(read, units).save });
       setProblem(null);
@@ -111,6 +112,17 @@ export function Settings() {
         ]}
         onPick={(style) => {
           set({ glass: style === 'glass' });
+        }}
+      />
+      <Pick
+        label="Battle, damage and SP count with"
+        value={desk.levels ?? 'mine'}
+        options={[
+          ['mine', 'My levels'],
+          ['full', 'Everyone +5'],
+        ]}
+        onPick={(levels) => {
+          set({ levels });
         }}
       />
       <Pick

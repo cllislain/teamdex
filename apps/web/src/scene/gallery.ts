@@ -9,7 +9,7 @@ export interface GalleryCard extends Label {
 }
 
 /** How many cartridges stand on each side of the one in front. */
-const SIDE = 7;
+const SIDE = 5;
 
 /** A row of cartridges. The one in the middle faces you and turns with the pointer. */
 export class GalleryScene {

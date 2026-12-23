@@ -9,6 +9,7 @@ import { pictureAt, placeOf } from '../scene/places.ts';
 import { leadOf } from '../lead.ts';
 import { currentTeam } from '../state.ts';
 import { FoeEditor } from '../ui/FoeEditor.tsx';
+import { LevelsNote } from '../ui/Level.tsx';
 import { Meter } from '../ui/Meter.tsx';
 import { Portrait } from '../ui/Picture.tsx';
 import { StatsEditor } from '../ui/StatsEditor.tsx';
@@ -106,6 +107,7 @@ export function Battle() {
     setArena(made);
     return () => {
       made.dispose();
+      setArena(null);
     };
   }, []);
   useEffect(() => {
@@ -210,6 +212,7 @@ export function Battle() {
         </div>
       </div>
 
+      <LevelsNote units={team.slots.flatMap((s) => byId.get(s.unitId) ?? [])} />
       <div className="scroll-x">
         <table className="moves">
           <thead>

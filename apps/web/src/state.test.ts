@@ -2,7 +2,7 @@ import { brownDust2, lineups } from '@teamdex/game-brown-dust-2';
 import { describe, expect, it } from 'vitest';
 import { arrange } from './formation.ts';
 import { anySaveSchema, emptySave, saveSchema, VALZE as VALZE_TEAMS, type GearPiece, type Save } from './save.ts';
-import { createReducer, currentTeam, initialState, type Action, type State } from './state.ts';
+import { createReducer, currentTeam, initialState, onlyWindowsMoved, type Action, type State } from './state.ts';
 import { turnOne } from './team-rules.ts';
 import { buildUnits, spOf } from './units.ts';
 
@@ -265,6 +265,23 @@ describe('the desktop', () => {
     const on = run([{ type: 'favourite', slug: 'valze' }]);
     expect(on.save.favourites).toEqual(['valze']);
     expect(run([{ type: 'favourite', slug: 'valze' }], on).save.favourites).toEqual([]);
+  });
+});
+
+describe('onlyWindowsMoved', () => {
+  const start = initialState(nuke);
+  it('tells a moved window from anything an app shows', () => {
+    const moved = run([{ type: 'windows', change: (w) => [...w] }], start);
+    expect(moved).not.toBe(start);
+    expect(onlyWindowsMoved(start, moved)).toBe(true);
+    for (const action of [
+      { type: 'say', text: 'Hi' },
+      { type: 'desk', part: { volume: 10 } },
+      { type: 'favourite', slug: 'tyr' },
+      { type: 'pick-up', unitId: TYR },
+      { type: 'hold', unitId: TYR },
+    ] as const satisfies readonly Action[])
+      expect(onlyWindowsMoved(start, run([action], start))).toBe(false);
   });
 });
 

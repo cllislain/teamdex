@@ -1,7 +1,7 @@
-import { createReadStream } from 'node:fs';
-import { readdir } from 'node:fs/promises';
+import { open, readdir } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type RequestListener, type Server, type ServerResponse } from 'node:http';
 import { extname, join } from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import { PICTURE_SETS, pictureSets, type PictureSet } from '@teamdex/game-brown-dust-2';
 import { saveSchema, type Start } from '../src/save.ts';
 import { readSave, writeSave } from './save-file.ts';
@@ -28,7 +28,15 @@ const TYPES: Readonly<Record<string, string>> = {
 const PAGE = /^\/(?:(?!(?:api|assets|pictures)(?:\/|$))[a-z]+(?:\/[a-z0-9-]+)?)?$/;
 const POLICY =
   "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; " +
-  "base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+  "base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'";
+const HEADERS = {
+  'content-security-policy': POLICY,
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'no-referrer',
+  'cross-origin-resource-policy': 'same-origin',
+  'cross-origin-opener-policy': 'same-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=()',
+} as const;
 
 type Pictures = Readonly<Record<PictureSet, ReadonlyMap<string, string>>>;
 
@@ -37,8 +45,10 @@ async function findPictures(root: string): Promise<Pictures> {
   const sets = await Promise.all(
     pictureSets.map(async (set) => {
       const { folder, idOf } = PICTURE_SETS[set];
-      const files = await readdir(join(root, folder)).catch(() => []);
-      const byId = files.flatMap((file) => {
+      const files = await readdir(join(root, folder), { withFileTypes: true }).catch(() => []);
+      // Only real files: a link in a downloaded folder could point at anything on this PC.
+      const names = files.flatMap((f) => (f.isFile() ? [f.name] : []));
+      const byId = names.flatMap((file) => {
         const id = idOf(file);
         return id === null ? [] : [[id, join(root, folder, file)] as const];
       });
@@ -64,16 +74,22 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.end(JSON.stringify(body));
 }
 
-function sendFile(res: ServerResponse, path: string, cache: string): void {
-  const stream = createReadStream(path);
-  stream.once('error', () => {
-    if (!res.headersSent) res.writeHead(404);
-    res.end();
-  });
-  stream.once('open', () => {
-    res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'cache-control': cache });
-    stream.pipe(res);
-  });
+/** Sends a file, or only says that the browser still has the right one. */
+async function sendFile(req: IncomingMessage, res: ServerResponse, path: string, cache: string): Promise<void> {
+  const file = await open(path).catch(() => null);
+  if (!file) return void res.writeHead(404).end();
+  try {
+    const { size, mtimeMs } = await file.stat();
+    const etag = `"${size.toString(36)}-${Math.round(mtimeMs).toString(36)}"`;
+    res.setHeader('etag', etag);
+    res.setHeader('cache-control', cache);
+    if (req.headers['if-none-match'] === etag) return void res.writeHead(304).end();
+    res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'content-length': size });
+    // Unlike pipe(), this also closes the file when the browser goes away halfway.
+    await pipeline(file.createReadStream({ autoClose: false }), res).catch(() => undefined);
+  } finally {
+    await file.close();
+  }
 }
 
 /** Answers teamdex's requests, from this PC only: other websites cannot use it. */
@@ -117,12 +133,14 @@ export function createHandler(folders: Folders): RequestListener {
     const port = req.socket.localPort ?? 0;
     const names = [`localhost:${port}`, `127.0.0.1:${port}`];
     if (!names.includes(req.headers.host ?? '')) return void res.writeHead(403).end();
-    res.setHeader('content-security-policy', POLICY);
-    res.setHeader('x-content-type-options', 'nosniff');
-    res.setHeader('referrer-policy', 'no-referrer');
-    res.setHeader('cross-origin-resource-policy', 'same-origin');
+    for (const [name, value] of Object.entries(HEADERS)) res.setHeader(name, value);
 
     const path = (req.url ?? '/').split('?')[0] ?? '/';
+    // Browsers say where a request comes from. Another site may link to a page here, but not use what is behind it;
+    // that goes for other programs on this PC with a page of their own, too.
+    const from = req.headers['sec-fetch-site'];
+    const isOutside = from !== undefined && from !== 'same-origin' && from !== 'none';
+    if (isOutside && !PAGE.test(path)) return void res.writeHead(403).end();
     if (path === '/api/save' && req.method === 'PUT') return save(req, res);
     if (req.method !== 'GET') return void res.writeHead(405).end();
     if (path === '/api/start') return start(res);
@@ -131,9 +149,10 @@ export function createHandler(folders: Folders): RequestListener {
     const [, set, id] = /^\/pictures\/([a-z]+)\/(\d{1,6})\.png$/.exec(path) ?? [];
     if (id !== undefined) pictures ??= await findPictures(folders.pictures);
     const picture = pictureSets.includes(set as PictureSet) ? pictures?.[set as PictureSet].get(id ?? '') : undefined;
-    if (PAGE.test(path)) sendFile(res, join(folders.client, 'index.html'), 'no-cache');
-    else if (asset !== undefined) sendFile(res, join(folders.client, 'assets', asset), 'max-age=31536000, immutable');
-    else if (picture !== undefined) sendFile(res, picture, 'no-cache');
+    if (PAGE.test(path)) await sendFile(req, res, join(folders.client, 'index.html'), 'no-cache');
+    else if (asset !== undefined)
+      await sendFile(req, res, join(folders.client, 'assets', asset), 'private, max-age=31536000, immutable');
+    else if (picture !== undefined) await sendFile(req, res, picture, 'private, no-cache');
     else res.writeHead(404).end();
   }
 
@@ -146,4 +165,5 @@ export function createHandler(folders: Folders): RequestListener {
   };
 }
 
-export const createTeamdexServer = (folders: Folders): Server => createServer(createHandler(folders));
+export const createTeamdexServer = (folders: Folders): Server =>
+  createServer({ requestTimeout: 30_000, headersTimeout: 10_000 }, createHandler(folders));

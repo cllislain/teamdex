@@ -2970,3 +2970,22 @@ select.has {
 .save-bar .check {
   margin-right: auto;
 }
+.art > .level {
+  position: absolute;
+  right: 0;
+  top: 0;
+  padding: 1px 8px 2px;
+  border-radius: 0 0 0 10px;
+  background: var(--shell) var(--gloss);
+  color: var(--white);
+  font-size: var(--small);
+}
+.levels-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.my-level select {
+  width: 124px;
+}

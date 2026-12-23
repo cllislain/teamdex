@@ -43,6 +43,7 @@ export function Gallery() {
     setScene(made);
     return () => {
       made.dispose();
+      setScene(null);
     };
   }, []);
   const faces = useRef<{ readonly cards: readonly GalleryCard[]; readonly index: number }>({ cards: [], index: 0 });

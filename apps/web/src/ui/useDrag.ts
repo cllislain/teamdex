@@ -21,6 +21,8 @@ function tileAt(x: number, y: number): Tile | null {
 /** The browser sends a click after a drag. It is not a tap, so nothing should hear it. */
 function swallowClick(): void {
   const swallow = (e: MouseEvent) => {
+    // Enter on a button is a click without a pointer, and never comes from a drag.
+    if (e.detail === 0) return;
     e.stopPropagation();
     e.preventDefault();
   };

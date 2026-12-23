@@ -50,7 +50,9 @@ ${[...names].map(([character, costumes]) => `${character}: ${costumes.join('; ')
 `;
 }
 
-const text = z.string().max(300);
+/** The biggest answer worth reading. Every costume there is takes about 20 KB. */
+export const MAX_ANSWER = 1_000_000;
+const text = z.string().max(120);
 const entrySchema = z.object({
   character: text.optional(),
   costume: text.optional(),
@@ -58,12 +60,13 @@ const entrySchema = z.object({
   level: z.union([z.number(), text]).nullish(),
 });
 const fileSchema = z.object({
-  costumes: z.array(z.unknown()).max(2000),
+  costumes: z.array(z.unknown()).max(1000),
   unsure: z.array(z.unknown()).max(500).optional(),
 });
 
 /** An AI often talks around the JSON or puts it in a code block, so this takes the part from the first bracket to the last. */
 function json(from: string): unknown {
+  if (from.length > MAX_ANSWER) return undefined;
   const start = from.search(/[[{]/);
   const end = Math.max(from.lastIndexOf('}'), from.lastIndexOf(']'));
   if (start < 0 || end < start) return undefined;

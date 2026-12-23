@@ -1,5 +1,15 @@
 # Release notes
 
+## 2026-12-23, last of the day
+
+- Your own levels count now: SP, cooldowns, battle, damage and the back of the cartridge. Costumes that are not on your list still
+  count at +5, and the battle says who. One button counts everyone at +5.
+- Costumes shows your levels, and can show only yours or only what is missing. Set a level, and whether its skill potentials are
+  open, on the character's page.
+- Faster: pictures are only loaded again when they changed, minimised windows stop working, and typing redraws one window.
+- Safer: other websites and programs on this PC get nothing from teamdex, and your save survives a power cut while it is written.
+- Fixed: a very long link could stop teamdex from saving.
+
 ## 2026-12-23, late night
 
 - The cartridge on show leaves the shelf, so there is no empty box any more.

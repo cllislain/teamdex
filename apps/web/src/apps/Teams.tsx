@@ -42,7 +42,7 @@ function Pool({ drag }: { drag: Drag }) {
   const found = units.filter(
     (u) =>
       passes(query, u) &&
-      (!query.has('mine') || u.id in save.owned) &&
+      (!query.has('mine') || u.mine) &&
       (!gives || u.skill?.gives?.includes(gives.id) === true) &&
       matches(query.get('q') ?? '', `${u.character} ${u.costume}`),
   );

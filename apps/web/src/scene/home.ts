@@ -66,6 +66,7 @@ export class HomeScene {
   private landed = true;
   private hot: string | null = null;
   private calm = false;
+  private busyUntil = 0;
   private fresh = true;
   private aim = { x: 0, y: 0 };
   private readonly spots: () => Spots;
@@ -102,6 +103,7 @@ export class HomeScene {
   setTeams(teams: readonly HomeTeam[], chosen: string): void {
     this.teams = teams;
     this.chosen = chosen;
+    this.stir();
     const shell = teams.find((t) => t.id === chosen)?.label.shell;
     if (shell !== undefined) this.lamp.color = new Color(shell).lerp(new Color('#ffffff'), 0.45);
   }
@@ -112,11 +114,12 @@ export class HomeScene {
     this.going = 0;
     this.landed = !seated;
     this.backdrop.setDim(seated ? 0.8 : 1);
-    this.pace();
+    this.stir();
   }
   /** Shows the back of the chosen one. */
   setTurned(turned: boolean): void {
     this.turned = turned;
+    this.stir();
   }
   setCalm(calm: boolean): void {
     this.calm = calm;
@@ -124,10 +127,17 @@ export class HomeScene {
   }
   /** Slower behind a window: the glass has to be blurred again for every picture. */
   private pace(): void {
-    this.stage.limit = this.calm ? 20 : this.seated && this.landed ? 30 : 60;
+    const isBusy = performance.now() < this.busyUntil;
+    this.stage.limit = this.calm ? 20 : isBusy ? 60 : 30;
+  }
+  /** Something moves for a moment. Snow and lamps alone are fine at half the pictures. */
+  private stir(): void {
+    this.busyUntil = performance.now() + 2500;
+    this.pace();
   }
   setHot(id: string | null): void {
     this.hot = id;
+    this.stir();
   }
   setCovered(covered: boolean): void {
     this.stage.covered = covered;
@@ -144,6 +154,8 @@ export class HomeScene {
   point(x: number, y: number): void {
     this.aim = { x: (x / innerWidth) * 2 - 1, y: (y / innerHeight) * 2 - 1 };
     this.backdrop.point(this.aim.x, this.aim.y);
+    // Behind a window the cartridges are away, so the pointer moves nothing but the view.
+    if (!this.seated) this.stir();
   }
 
   private drop(id: string): void {
@@ -202,6 +214,7 @@ export class HomeScene {
     // One unit is one pixel of the page, at the depth the cartridges stand.
     camera.position.set(0, 0, h / 2 / Math.tan(MathUtils.degToRad(VIEW / 2)));
     this.going += step;
+    this.pace();
     const spots = this.spots();
     const ids = new Set(this.teams.map((t) => t.id));
     for (const id of [...this.entries.keys()]) if (!ids.has(id)) this.drop(id);
@@ -254,7 +267,6 @@ export class HomeScene {
       shadow.material.opacity = isChosen && this.seated ? 0 : 0.62;
       if (isChosen && this.seated && !this.landed && this.going > 0.34 && Math.abs(now.y - goal.y) < 5) {
         this.landed = true;
-        this.pace();
         this.onSeat();
       }
     });

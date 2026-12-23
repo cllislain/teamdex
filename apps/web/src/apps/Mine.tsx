@@ -1,38 +1,17 @@
 import { useMemo, useState } from 'react';
 import { useTeamdex } from '../context.ts';
-import { instructions, readOwned, together, type Found, type Owned, type Reading } from '../owned.ts';
+import { instructions, MAX_ANSWER, readOwned, together, type Found, type Owned, type Reading } from '../owned.ts';
 import { Link, useQuery } from '../router.tsx';
 import { AttributeFilters, Choice, ClearFilters, passes, SearchBox } from '../ui/Filters.tsx';
+import { Level, MyLevel } from '../ui/Level.tsx';
 import { ElementIcon, Portrait } from '../ui/Picture.tsx';
 import { makeSheet, PER_SHEET } from '../ui/sheets.ts';
-import { matches, type Unit } from '../units.ts';
+import { matches } from '../units.ts';
 
-const LEVELS = [0, 1, 2, 3, 4, 5] as const;
 const PAGES = [
   ['read', 'From screenshots'],
   ['list', 'My list'],
 ] as const;
-
-/** A costume's level, or that he does not have it. */
-function Level({ unit, level, onPick }: { unit: Unit; level: number | null; onPick: (level: number | null) => void }) {
-  return (
-    <select
-      className={level === null ? undefined : 'has'}
-      aria-label={`Level of ${unit.name}`}
-      value={level ?? ''}
-      onChange={(e) => {
-        onPick(e.target.value === '' ? null : Number(e.target.value));
-      }}
-    >
-      <option value="">Not mine</option>
-      {LEVELS.map((n) => (
-        <option key={n} value={n}>
-          +{n}
-        </option>
-      ))}
-    </select>
-  );
-}
 
 /** What the owner can still change before anything is saved. */
 function Review({ reading, onDone }: { reading: Reading; onDone: () => void }) {
@@ -166,7 +145,9 @@ function FromScreenshots() {
     setReading(all);
   };
   const files = async (list: FileList | null) => {
-    if (list && list.length > 0) read(await Promise.all([...list].slice(0, 30).map((f) => f.text())));
+    if (!list || list.length === 0) return;
+    const texts = [...list].slice(0, 30).map((f) => (f.size > MAX_ANSWER ? Promise.resolve('') : f.text()));
+    read(await Promise.all(texts));
   };
   const download = async (index: number) => {
     setBusy(index);
@@ -291,15 +272,13 @@ function FromScreenshots() {
 }
 
 function MyList() {
-  const { units, save, dispatch } = useTeamdex();
+  const { units, save } = useTeamdex();
   const { query } = useQuery();
   const owned: Owned = save.owned;
   const which = query.get('show') ?? 'mine';
   const found = units.filter(
     (u) =>
-      (which === 'all' || (which === 'mine') === u.id in owned) &&
-      passes(query, u) &&
-      matches(query.get('q') ?? '', u.name),
+      (which === 'all' || (which === 'mine') === u.mine) && passes(query, u) && matches(query.get('q') ?? '', u.name),
   );
   return (
     <>
@@ -333,14 +312,7 @@ function MyList() {
                 <span>{u.character}</span>
               </span>
             </Link>
-            <Level
-              unit={u}
-              level={owned[u.id] ?? null}
-              onPick={(level) => {
-                const { [u.id]: _, ...rest } = owned;
-                dispatch({ type: 'set', part: { owned: level === null ? rest : { ...rest, [u.id]: level } } });
-              }}
-            />
+            <MyLevel unit={u} />
           </li>
         ))}
       </ul>

@@ -53,7 +53,25 @@ export type Action =
   | { readonly type: 'delete-team'; readonly id?: string }
   | { readonly type: 'undo' | 'dismiss' };
 
-type OwnPart = 'owned' | 'theme' | 'stats' | 'fight' | 'tiers' | 'tasks' | 'codes' | 'files' | 'pulls' | 'best' | 'bin';
+type OwnPart =
+  | 'owned'
+  | 'potentials'
+  | 'theme'
+  | 'stats'
+  | 'fight'
+  | 'tiers'
+  | 'tasks'
+  | 'codes'
+  | 'files'
+  | 'pulls'
+  | 'best'
+  | 'bin';
+
+const alike = (a: object, b: object, apart: string): boolean =>
+  Object.keys({ ...a, ...b }).every((k) => k === apart || a[k as keyof typeof a] === b[k as keyof typeof b]);
+/** True when nothing changed but where the windows are. No app shows that, so none has to draw again. */
+export const onlyWindowsMoved = (a: State, b: State): boolean =>
+  alike(a, b, 'save') && alike(a.save, b.save, 'desk') && alike(a.save.desk, b.save.desk, 'windows');
 
 const UNDO_STEPS = 30;
 

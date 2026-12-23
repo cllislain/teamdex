@@ -1,5 +1,5 @@
 import { once } from 'node:events';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readdir, readFile, readlink, rm, symlink, writeFile } from 'node:fs/promises';
 import { request, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -38,6 +38,7 @@ afterEach(async () => {
 
 interface Answer {
   status: number;
+  etag: string;
   body: string;
   policy: string;
 }
@@ -51,7 +52,12 @@ function ask(path: string, method = 'GET', headers: Record<string, string> = {},
       res.on('data', (part: string) => (text += part));
       res.on('end', () => {
         const policy = res.headers['content-security-policy'];
-        resolve({ status: res.statusCode ?? 0, body: text, policy: typeof policy === 'string' ? policy : '' });
+        resolve({
+          status: res.statusCode ?? 0,
+          etag: res.headers.etag ?? '',
+          body: text,
+          policy: typeof policy === 'string' ? policy : '',
+        });
       });
     });
     req.on('error', reject);
@@ -120,6 +126,51 @@ describe('the local server', () => {
   ])('gives nothing away for %s', async (path) => {
     await put(JSON.stringify(emptySave()));
     expect((await ask(path)).status).toBe(404);
+  });
+
+  it('sends a picture once, and again only when it changed', async () => {
+    const path = '/pictures/portrait/000101.png';
+    const { etag } = await ask(path);
+    expect(await ask(path, 'GET', { 'if-none-match': etag })).toMatchObject({ status: 304, body: '' });
+    await writeFile(join(portraits, 'illust_inven_char000101_1.png'), 'a new picture');
+    expect(await ask(path, 'GET', { 'if-none-match': etag })).toMatchObject({ status: 200, body: 'a new picture' });
+  });
+
+  it.each(['cross-site', 'same-site'])('lets a %s page link here, but not use what is behind it', async (from) => {
+    const headers = { 'sec-fetch-site': from };
+    expect((await ask('/teams', 'GET', headers)).status).toBe(200);
+    for (const path of ['/api/start', '/pictures/portrait/000101.png', '/assets/app-1.js'])
+      expect((await ask(path, 'GET', headers)).status).toBe(403);
+    expect((await put(JSON.stringify(emptySave()), headers)).status).toBe(403);
+    expect((await ask('/api/start', 'GET', { 'sec-fetch-site': 'same-origin' })).status).toBe(200);
+  });
+
+  // Making links needs extra rights on Windows, so this one runs elsewhere.
+  it.skipIf(process.platform === 'win32')('does not follow links in the picture folder', async () => {
+    await writeFile(join(dir, 'secret.txt'), 'secret');
+    await symlink(join(dir, 'secret.txt'), join(portraits, 'illust_inven_char000103_3.png'));
+    expect((await ask('/pictures/portrait/000103.png')).status).toBe(404);
+  });
+
+  it('closes pictures nobody waited for', async () => {
+    await writeFile(join(portraits, 'illust_inven_char000104_4.png'), Buffer.alloc(8_000_000));
+    await ask('/api/start');
+    const path = '/pictures/portrait/000104.png';
+    for (let i = 0; i < 40; i++) {
+      await new Promise<void>((done) => {
+        const req = request({ host: '127.0.0.1', port, path }, (res) => {
+          res.once('data', () => {
+            res.destroy();
+            done();
+          });
+        });
+        req.end();
+      });
+    }
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const open = process.platform === 'linux' ? await readdir('/proc/self/fd') : [];
+    const names = await Promise.all(open.map((fd) => readlink(`/proc/self/fd/${fd}`).catch(() => '')));
+    expect(names.filter((n) => n.includes('000104'))).toEqual([]);
   });
 
   it('refuses other host names, so another website cannot reach it', async () => {

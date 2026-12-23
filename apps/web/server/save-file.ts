@@ -21,6 +21,7 @@ export async function readSave(path: string): Promise<Save | null> {
  */
 export async function writeSave(path: string, save: Save): Promise<void> {
   if ((await readSave(path)) !== null) await copyFile(path, `${path}.bak`);
-  await writeFile(`${path}.tmp`, `${JSON.stringify(save, null, 2)}\n`);
+  // On the disk for real before it takes the old one's place, and readable by this user only.
+  await writeFile(`${path}.tmp`, `${JSON.stringify(save, null, 2)}\n`, { flush: true, mode: 0o600 });
   await rename(`${path}.tmp`, path);
 }

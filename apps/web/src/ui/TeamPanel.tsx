@@ -72,7 +72,9 @@ function Order({ team }: Props) {
               <Portrait unit={unit} className="small" />
               <span className="who">
                 <Link to={`/characters/${unit.slug}?costume=${unit.id}`}>{unit.character}</Link>
-                <small>{waits ? 'Waits until turn 3' : unit.costume}</small>
+                <small>
+                  {waits ? 'Waits until turn 3' : unit.costume} +{unit.level}
+                </small>
               </span>
               <span className="cost">{spOf(unit) ?? '?'} SP</span>
               <span className="tools">

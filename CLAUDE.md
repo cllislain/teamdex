@@ -28,7 +28,7 @@ Start here: docs/HOW_IT_WORKS.md. Continuing work: docs/HANDOFF.md.
 3. Player data lives in `teamdex-save.json` beside the repo. Check it with zod on both sides, write it in one step, and
    never replace a file that cannot be read. The server answers 127.0.0.1 only, checks the Host header, and checks the
    Origin of every write.
-4. Strict CSP, no outside scripts. No localStorage (lint-enforced; sessionStorage for per-tab conveniences).
+4. Strict CSP with trusted types, no outside scripts. No localStorage (lint-enforced; sessionStorage for per-tab conveniences).
 5. Outside data (scraped wiki content, game packs, user Markdown) is untrusted: validate with zod, render as text.
 6. If teamdex is ever hosted, stop and plan first: forced row-level security, sign-in, and no game art (rule 9).
 7. Packages: exact versions at least two weeks old, audited, code read. Prefer small own code over big plugins with
@@ -46,8 +46,9 @@ Start here: docs/HOW_IT_WORKS.md. Continuing work: docs/HANDOFF.md.
   drops of gel, glossy pills, a dock with reflections. The gloss lives in `--gel`, `--gloss` and `--blur`; pages inside stay calm and
   readable. Only the window on top is see-through, and Settings can turn the glass off.
 - The cartridge's element colours the windows. Labels are paper or dark. The open team is on show, never also on the shelf. Real portraits, real skill icons.
-- Teams, battle and damage count everything at +5 with all potentials. What the owner has (`owned`, app My costumes) only filters
-  and marks; it never changes a number unless he asks for that.
+- SP, cooldown, battle and damage count with the owner's own levels (his answer, 2026-12-23). A costume he has not listed counts at
+  +5 with all potentials, and the app says so. `desk.levels` = `full` counts everyone at +5. `withLevels` in `units.ts` is the only
+  place that decides this.
 - Rejected, never bring back: the literal motherboard, cut corners, pink on black, Chakra Petch, landing pages, slogans, moody
   green, neon rainbows, pixel or voxel art, plain database pages.
 - The game's own full-body art (`idcard/bg/cutscene`, `home_wallpaper`) is mostly pin-ups. Use portraits, places and icons only.

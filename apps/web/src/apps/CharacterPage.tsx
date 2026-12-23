@@ -6,7 +6,8 @@ import { usePlace, useQuery } from '../router.tsx';
 import { GearEditor } from '../ui/GearEditor.tsx';
 import { ElementIcon, Picture, Portrait, Stars } from '../ui/Picture.tsx';
 import { SkillText } from '../ui/SkillText.tsx';
-import { FULL, type Unit } from '../units.ts';
+import { MyLevel, MyPotentials } from '../ui/Level.tsx';
+import type { Unit } from '../units.ts';
 
 /** SP and cooldown at every level, with the owner's own level marked. */
 function LevelTable({ numbers, level }: { numbers: CostumeNumbers; level: number | undefined }) {
@@ -44,7 +45,7 @@ function LevelTable({ numbers, level }: { numbers: CostumeNumbers; level: number
 function Costume({ unit }: { unit: Unit }) {
   const { save, dispatch, open } = useTeamdex();
   const [looked, setLooked] = useState<number | null>(null);
-  const level = looked ?? FULL;
+  const level = looked ?? unit.level;
   const teams = save.teams.filter((t) => t.slots.some((s) => s.unitId === unit.id));
   return (
     <section className="costume" aria-label={unit.costume}>
@@ -61,6 +62,11 @@ function Costume({ unit }: { unit: Unit }) {
         >
           Add to team
         </button>
+      </div>
+      <div className="row my-level">
+        <span>Mine</span>
+        <MyLevel unit={unit} />
+        {Object.hasOwn(save.owned, unit.id) && <MyPotentials unit={unit} />}
       </div>
       <div className="skill-head">
         <h4>{unit.skill?.skill ?? 'Skill'}</h4>

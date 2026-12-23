@@ -17,10 +17,11 @@ export function Costumes() {
   const { query, setQuery } = useQuery();
   const sp = query.get('sp');
   const by = query.get('sort');
+  const mine = query.get('mine');
   const found = units.filter(
     (u) =>
       passes(query, u) &&
-      (!query.has('mine') || u.id in save.owned) &&
+      (mine === null || (mine === 'yes') === u.mine) &&
       (sp === null || String(spOf(u)) === sp) &&
       matches(query.get('q') ?? '', `${u.character} ${u.costume}`),
   );
@@ -29,7 +30,7 @@ export function Costumes() {
       <div className="filters">
         <SearchBox label="Costume or character" />
         <AttributeFilters />
-        <MineFilter />
+        <MineFilter missing />
         <label>
           SP{' '}
           <select
@@ -61,7 +62,8 @@ export function Costumes() {
         </label>
       </div>
       <p className="count">
-        {found.length} {found.length === 1 ? 'costume' : 'costumes'} <ClearFilters />
+        {found.length} {found.length === 1 ? 'costume' : 'costumes'} <ClearFilters />{' '}
+        <Link to="/mine">{Object.keys(save.owned).length > 0 ? 'Update my levels' : 'Fill in the ones I have'}</Link>
       </p>
       <ul className="grid">
         {sorted(found, by).map((u) => {
@@ -72,11 +74,11 @@ export function Costumes() {
                 <span className="art" data-element={u.attributes?.element}>
                   <Portrait unit={u} lazy />
                   {u.attributes && <ElementIcon element={u.attributes.element} />}
+                  {u.mine && <b className="level">+{save.owned[u.id]}</b>}
                 </span>
                 <span className="tile-name">{u.costume}</span>
                 <span className="tile-info">
                   <span>{u.character}</span>
-                  {u.id in save.owned && <span className="mine">+{save.owned[u.id]}</span>}
                   {cost !== null && <span>{cost} SP</span>}
                 </span>
               </Link>

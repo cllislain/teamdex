@@ -75,6 +75,7 @@ export class Arena {
         this.update(step * this.speed, time);
       },
     });
+    this.stage.limit = 30;
     const { scene, camera } = this.stage;
     scene.environmentIntensity = 0.45;
     this.backdrop.setDim(0.62);
@@ -173,6 +174,8 @@ export class Arena {
 
   private next(): void {
     this.index++;
+    // Between fights only snow and lamps move, and they are fine at half the pictures.
+    this.stage.limit = this.index < this.queue.length ? 60 : 30;
     this.clock = 0;
     this.landed = 0;
     this.onStep(this.index < this.queue.length ? this.index : -1);

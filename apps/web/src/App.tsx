@@ -1,14 +1,18 @@
 import { brownDust2 as pack } from '@teamdex/game-brown-dust-2';
 import {
+  Activity,
   Component,
   Suspense,
   useCallback,
+  useDeferredValue,
   useEffect,
   useLayoutEffect,
   useMemo,
   useReducer,
   useRef,
   useState,
+  memo,
+  type ComponentType,
   type ReactNode,
 } from 'react';
 import { sendSave } from './api.ts';
@@ -24,9 +28,9 @@ import * as windows from './desk/windows.ts';
 import { leadOf } from './lead.ts';
 import type { Save, Start as StartData } from './save.ts';
 import { Saver, type SaveStatus } from './saver.ts';
-import { createReducer, currentTeam, initialState, type State } from './state.ts';
+import { createReducer, currentTeam, initialState, onlyWindowsMoved, type State } from './state.ts';
 import { Portrait } from './ui/Picture.tsx';
-import { buildCharacters, type Unit } from './units.ts';
+import { buildCharacters, withLevels, type Unit } from './units.ts';
 
 const STATUS: Readonly<Record<SaveStatus, string>> = {
   saved: 'Saved',
@@ -43,6 +47,10 @@ interface Props {
 }
 
 const solidSystem = () => matchMedia('(prefers-reduced-transparency: reduce)').matches;
+
+/** An app draws again when what it reads has changed, not whenever the desktop does. */
+const Content = memo(({ View }: { readonly View: ComponentType }) => <View />);
+Content.displayName = 'Content';
 
 /** Keeps one broken app from taking the desktop with it. */
 class Safe extends Component<{ readonly children: ReactNode }, { readonly broken: boolean }> {
@@ -85,15 +93,15 @@ function Clock({ clock24, onOpen }: { clock24: boolean; onOpen: () => void }) {
   );
 }
 
-export function App({ save: firstSave, units, pictures, lost }: Props) {
-  const byId = useMemo(() => new Map(units.map((u) => [u.id, u])), [units]);
-  const characters = useMemo(() => buildCharacters(units, pictures), [units, pictures]);
-  const reducer = useMemo(() => createReducer(pack, byId), [byId]);
+export function App({ save: firstSave, units: all, pictures, lost }: Props) {
+  // The rules for a team do not depend on levels, so the reducer never has to change.
+  const [reducer] = useState(() => createReducer(pack, new Map(all.map((u) => [u.id, u]))));
+  const [firstCharacters] = useState(() => buildCharacters(all, pictures));
   const { desk, phone } = useDeskSize();
   const [state, dispatch] = useReducer(reducer, null, (): State => {
     // A link straight to a page opens that window on top of whatever was open before.
     const to = location.pathname + location.search;
-    const opened = to === '/' ? null : resolve(to, { characters, save: firstSave });
+    const opened = to === '/' ? null : resolve(to, { characters: firstCharacters, save: firstSave });
     const start = opened
       ? {
           ...firstSave,
@@ -110,6 +118,12 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
     return { ...initialState(start), note: text === null ? null : { text } };
   });
   const { save, note } = state;
+  const { owned, potentials } = save;
+  const { levels } = save.desk;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only these parts of the save change a level
+  const units = useMemo(() => withLevels(all, save), [all, owned, potentials, levels]);
+  const byId = useMemo(() => new Map(units.map((u) => [u.id, u])), [units]);
+  const characters = useMemo(() => buildCharacters(units, pictures), [units, pictures]);
   const [status, setStatus] = useState<SaveStatus>('saved');
   const [saver] = useState(() => new Saver(sendSave, setStatus));
   const [saved] = useState(save);
@@ -178,6 +192,10 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
   useEffect(() => {
     openNow.current = open;
   }, [open]);
+  // The same function for good, so handing it on redraws nothing.
+  const openAnything = useCallback((to: string) => {
+    openNow.current(to);
+  }, []);
   const address = top?.to ?? '/';
   useEffect(() => {
     if (location.pathname + location.search === address) return;
@@ -261,10 +279,15 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
     if (what === 'restart') setTimeout(turnOn, 900);
   };
 
+  const [seen, setSeen] = useState(state);
+  const shared = onlyWindowsMoved(seen, state) ? seen : state;
+  if (shared !== seen) setSeen(shared);
   const value: Teamdex = useMemo(
-    () => ({ state, save, dispatch, units, byId, characters, status, open }),
-    [state, save, units, byId, characters, status, open],
+    () => ({ state: shared, save: shared.save, dispatch, units, byId, characters, status, open: openAnything }),
+    [shared, units, byId, characters, status, openAnything],
   );
+  // Only the window on top has to keep up with every key. The rest follows as soon as there is time.
+  const later = useDeferredValue(value);
   const calm = still || save.desk.scene === 'calm';
   const fix = note?.fix;
   const pick = (id: string) => {
@@ -375,15 +398,17 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
         }}
       >
         {colours.steel !== undefined && (
-          <Home
-            slot={slot}
-            calm={calm}
-            flat={save.desk.scene === 'off'}
-            lit={on}
-            seated={top !== undefined}
-            covered={top !== undefined && (phone || top.place === 'full')}
-            shells={colours}
-          />
+          <TeamdexContext value={top ? later : value}>
+            <Home
+              slot={slot}
+              calm={calm}
+              flat={save.desk.scene === 'off'}
+              lit={on}
+              seated={top !== undefined}
+              covered={top !== undefined && (phone || top.place === 'full')}
+              shells={colours}
+            />
+          </TeamdexContext>
         )}
         {on ? (
           <>
@@ -406,12 +431,17 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
                         desk={desk}
                         phone={phone}
                         dispatch={dispatch}
-                        open={open}
+                        open={openAnything}
                         onSnap={setSnap}
                       >
                         <Safe>
                           <Suspense fallback={<p className="app muted">Loading</p>}>
-                            <View />
+                            <TeamdexContext value={w === top ? value : later}>
+                              {/* A hidden window keeps what was typed in it, but stops working: no drawing, no timers. */}
+                              <Activity mode={w.hidden ? 'hidden' : 'visible'}>
+                                <Content View={View} />
+                              </Activity>
+                            </TeamdexContext>
                           </Suspense>
                         </Safe>
                       </Window>

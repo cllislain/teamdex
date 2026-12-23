@@ -1,4 +1,4 @@
-import './no-eval.ts';
+import '@teamdex/core';
 import '@fontsource-variable/reddit-sans/wght.css';
 import '@fontsource/dela-gothic-one/latin-400.css';
 import { createRoot } from 'react-dom/client';

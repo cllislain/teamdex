@@ -8,6 +8,7 @@ import {
   hideAll,
   keyOf,
   moveTo,
+  navigate,
   open,
   put,
   resize,
@@ -25,6 +26,12 @@ describe('windows', () => {
     expect(keyOf('/gear?q=a')).toBe('gear');
     expect(open(two, '/gear', size, desk)).toHaveLength(2);
     expect(two.map((w) => w.key)).toEqual(['gear', 'characters/tyr']);
+  });
+
+  it('never keeps an address too long to be saved', () => {
+    const long = `/gear?q=${'x'.repeat(2000)}`;
+    expect(topWindow(open([], long, size, desk))?.to).toBe('/gear');
+    expect(navigate(two, 'gear', long)[0]?.to).toBe('/gear');
   });
 
   it('brings an open window up and keeps its filters, unless the address brings its own', () => {

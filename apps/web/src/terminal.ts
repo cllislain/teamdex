@@ -7,7 +7,7 @@ import { playTeam } from './fighters.ts';
 import { ACCENTS } from './save.ts';
 import { currentTeam } from './state.ts';
 import { turnOne } from './team-rules.ts';
-import { FULL, matches, spOf, type Unit } from './units.ts';
+import { matches, spOf, type Unit } from './units.ts';
 
 export type Line = string | { readonly text: string; readonly to: string };
 type Run = (words: string, desk: Teamdex) => readonly Line[];
@@ -49,8 +49,8 @@ export const COMMANDS: Readonly<Record<string, readonly [about: string, run: Run
       if (!isUnit(unit)) return unit;
       return [
         link(unit),
-        `${spOf(unit) ?? '?'} SP, at +5`,
-        ...(unit.skill ? linesAt(unit.skill, FULL) : ['Nobody lists this skill yet.']),
+        `${spOf(unit) ?? '?'} SP, at +${unit.level}`,
+        ...(unit.skill ? linesAt(unit.skill, unit.level) : ['Nobody lists this skill yet.']),
       ];
     },
   ],

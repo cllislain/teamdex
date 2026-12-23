@@ -4,11 +4,11 @@ import { Link, useQuery } from '../router.tsx';
 import { AttributeFilters, ClearFilters, MineFilter, passes, SearchBox } from '../ui/Filters.tsx';
 import { Portrait } from '../ui/Picture.tsx';
 import { SkillText } from '../ui/SkillText.tsx';
-import { FULL, matches, spOf } from '../units.ts';
+import { matches, spOf } from '../units.ts';
 
 /** Finds costumes by what they do. */
 export function Skills() {
-  const { units, save } = useTeamdex();
+  const { units } = useTeamdex();
   const { query, setQuery } = useQuery();
   const gives = query.get('gives');
   const target = query.get('target');
@@ -16,7 +16,7 @@ export function Skills() {
     (u) =>
       u.skill !== null &&
       passes(query, u) &&
-      (!query.has('mine') || u.id in save.owned) &&
+      (!query.has('mine') || u.mine) &&
       (gives === null || u.skill.gives?.includes(gives) === true) &&
       (target === null || u.skill.target === target) &&
       matches(query.get('q') ?? '', `${u.name} ${u.skill.skill ?? ''} ${u.skill.does.join(' ')}`),
@@ -72,9 +72,11 @@ export function Skills() {
               <Link to={`/characters/${u.slug}?costume=${u.id}`}>
                 {u.character}, {u.costume}
               </Link>
-              {u.skill && <SkillText skill={u.skill} level={FULL} note={false} />}
+              {u.skill && <SkillText skill={u.skill} level={u.level} note={false} />}
             </div>
-            <span className="muted">{spOf(u) ?? '?'} SP</span>
+            <span className="muted">
+              +{u.level}, {spOf(u) ?? '?'} SP
+            </span>
           </li>
         ))}
       </ul>

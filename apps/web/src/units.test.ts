@@ -1,7 +1,7 @@
 import { roster } from '@teamdex/game-brown-dust-2';
 import { describe, expect, it } from 'vitest';
 import { emptySave, newTeam } from './save.ts';
-import { buildCharacters, buildUnits, fitSave, initials, matches, spOf } from './units.ts';
+import { buildCharacters, buildUnits, fitSave, initials, matches, spOf, withLevels } from './units.ts';
 
 const all = roster.flatMap((u) => u.gameId ?? []);
 const none = { portrait: [], outfit: [], gear: [], element: [], place: [], buff: [], emblem: [] };
@@ -50,14 +50,31 @@ describe('buildCharacters', () => {
   });
 });
 
-describe('spOf', () => {
-  it('counts the best level, with every potential', () => {
-    const all = new Map(buildUnits(none).map((u) => [u.id, u]));
-    const sp = (id: string) => {
-      const unit = all.get(id);
-      return unit ? spOf(unit) : undefined;
-    };
-    expect([sp('rou-red-riding-hood'), sp('tyr-starlight-guardian'), sp('wiggle-bomb-fanatic')]).toEqual([2, 4, null]);
+describe('levels', () => {
+  const units = buildUnits(none);
+  const ROU = 'rou-red-riding-hood';
+  const save = emptySave();
+  const rou = (part: Partial<typeof save>) => {
+    const unit = withLevels(units, { ...save, ...part }).find((u) => u.id === ROU);
+    if (!unit) throw new Error('Rou is missing');
+    return unit;
+  };
+
+  it('counts what the owner has not listed at its best', () => {
+    expect(rou({})).toMatchObject({ level: 5, open: true, mine: false });
+    expect(spOf(rou({}))).toBe(2);
+    const wiggle = units.find((u) => u.id === 'wiggle-bomb-fanatic');
+    expect(wiggle && spOf(wiggle)).toBeNull();
+  });
+
+  it('counts his own level, and potentials only once they are open', () => {
+    expect([0, 1, 3].map((level) => spOf(rou({ owned: { [ROU]: level } })))).toEqual([4, 4, 3]);
+    expect(spOf(rou({ owned: { [ROU]: 1 }, potentials: [ROU] }))).toBe(3);
+  });
+
+  it('can count everyone at +5 anyway, and still knows whose they are', () => {
+    const unit = rou({ owned: { [ROU]: 1 }, desk: { ...save.desk, levels: 'full' } });
+    expect(unit).toMatchObject({ level: 5, open: true, mine: true });
   });
 });
 

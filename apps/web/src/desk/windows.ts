@@ -17,6 +17,10 @@ const ICONS = 124;
 /** One window per app, and one per character or file: "/characters/tyr?costume=x" is "characters/tyr". */
 export const keyOf = (to: string): string => (to.split('?')[0] ?? '').split('/').filter(Boolean).slice(0, 2).join('/');
 
+/** The save takes no longer addresses, so a link that long loses its filters instead of blocking every save. */
+export const LONGEST = 600;
+const cut = (to: string): string => (to.length <= LONGEST ? to : (to.split('?')[0] ?? '/').slice(0, LONGEST));
+
 /** The window on top, unless everything is hidden. */
 export const topWindow = (windows: Windows): SavedWindow | undefined => windows.findLast((w) => !w.hidden);
 
@@ -31,7 +35,8 @@ export function focus(windows: Windows, key: string): Windows {
 }
 
 /** Opens an address: in its own window if that is already there, else in a new one a step beside the last. */
-export function open(windows: Windows, to: string, size: Size, desk: Size): Windows {
+export function open(windows: Windows, address: string, size: Size, desk: Size): Windows {
+  const to = cut(address);
   const key = keyOf(to);
   const there = windows.find((w) => w.key === key);
   if (there) {
@@ -51,7 +56,7 @@ export function open(windows: Windows, to: string, size: Size, desk: Size): Wind
 export const close = (windows: Windows, key: string): Windows => windows.filter((w) => w.key !== key);
 export const hide = (windows: Windows, key: string): Windows => change(windows, key, { hidden: true });
 export const hideAll = (windows: Windows): Windows => windows.map((w) => ({ ...w, hidden: true }));
-export const navigate = (windows: Windows, key: string, to: string): Windows => change(windows, key, { to });
+export const navigate = (windows: Windows, key: string, to: string): Windows => change(windows, key, { to: cut(to) });
 export const put = (windows: Windows, key: string, place: SavedWindow['place']): Windows =>
   focus(change(windows, key, { place }), key);
 
