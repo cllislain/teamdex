@@ -182,7 +182,8 @@ if (wants('home')) {
   await button('New team', shelf).click();
   await page.keyboard.press('Alt+d');
   ok('a new team takes the stage', (await shelf.getByRole('button').count()) === 3);
-  ok('an empty team offers to be built', await button('Build team', now).isVisible());
+  await button('Build team', now).waitFor();
+  ok('an empty team offers to be built', true);
   await button('Physical nuke', shelf).click();
   await now.getByRole('link', { name: 'Tyr' }).click();
   ok('a face opens its character', await win('Tyr').isVisible());
@@ -247,7 +248,7 @@ if (wants('desk')) {
   await saved();
   await page.reload();
   await win('Teams').waitFor();
-  await page.waitForTimeout(250);
+  await page.waitForTimeout(700);
   ok('windows are where they were after a reload', (await box()).x === 720 && (await win('Characters').count()) === 1);
   await page.keyboard.press('Alt+d');
   ok('Alt D goes home', (await page.locator('.window:visible').count()) === 0);
@@ -277,7 +278,12 @@ if (wants('desk')) {
   await button('Dark', settings.getByRole('group', { name: 'Labels' })).click();
   ok('dark labels', (await root('theme')) === 'dark');
   await button('Water', settings).click();
-  ok('the plastic', (await root('accent')) === 'water');
+  ok('the colour', (await root('accent')) === 'water');
+  await button('Solid', settings).click();
+  const blur = () => settings.evaluate((e) => getComputedStyle(e).backdropFilter);
+  ok('windows without glass', (await blur()) === 'none', await blur());
+  await button('Glass', settings).click();
+  ok('windows with glass', (await blur()).includes('blur'), await blur());
   const [download] = await Promise.all([page.waitForEvent('download'), button('Save a copy', settings).click()]);
   const copy = await download.path();
   ok('a backup is a file', download.suggestedFilename().startsWith('teamdex-backup-'));

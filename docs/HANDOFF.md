@@ -69,6 +69,10 @@ every commit updates this file, small jobs, preview UI before building.
   on the shelf, so the shelf now leaves out the open team. The back of a cartridge (`printBack` in `scene/cartridge.ts`) is only
   painted when somebody turns it over; `Formation` in `Home.tsx` says the same to screen readers and stands in without 3D.
 
+- 2026-12-23 — Window style, a commit of its own so it can be taken back alone: "a mix of apple's style and frutiger", read as Frutiger
+  Aero. Styles, `Window.tsx`, and one optional save field, `desk.glass` (missing means on). Blur costs graphics power, so the 3D
+  behind a window runs at 30 pictures a second.
+
 ## Checking the pages
 
 `npm run check` cannot see pixels. After changing a page: `npm run build && npm start`, then `npm run check:site` in another

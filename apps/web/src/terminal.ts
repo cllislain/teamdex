@@ -137,7 +137,7 @@ export const COMMANDS: Readonly<Record<string, readonly [about: string, run: Run
     },
   ],
   plastic: [
-    `the colour of the plastic: ${ACCENTS.join(', ')}`,
+    `the colour of the windows: ${ACCENTS.join(', ')}`,
     (words, { dispatch }) => {
       const accent = ACCENTS.find((a) => a === words.toLowerCase());
       if (!accent) return [`One of ${ACCENTS.join(', ')}.`];

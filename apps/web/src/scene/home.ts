@@ -111,7 +111,8 @@ export class HomeScene {
     this.seated = seated;
     this.going = 0;
     this.landed = !seated;
-    this.backdrop.setDim(seated ? 0.65 : 1);
+    this.backdrop.setDim(seated ? 0.8 : 1);
+    this.pace();
   }
   /** Shows the back of the chosen one. */
   setTurned(turned: boolean): void {
@@ -119,7 +120,11 @@ export class HomeScene {
   }
   setCalm(calm: boolean): void {
     this.calm = calm;
-    this.stage.limit = calm ? 20 : 60;
+    this.pace();
+  }
+  /** Slower behind a window: the glass has to be blurred again for every picture. */
+  private pace(): void {
+    this.stage.limit = this.calm ? 20 : this.seated && this.landed ? 30 : 60;
   }
   setHot(id: string | null): void {
     this.hot = id;
@@ -129,7 +134,7 @@ export class HomeScene {
   }
   /** Fades to black, for the power button. */
   setLit(lit: boolean): void {
-    this.backdrop.setDim(lit ? (this.seated ? 0.65 : 1) : 0);
+    this.backdrop.setDim(lit ? (this.seated ? 0.8 : 1) : 0);
     if (!lit) {
       for (const id of [...this.entries.keys()]) this.drop(id);
       this.teams = [];
@@ -249,6 +254,7 @@ export class HomeScene {
       shadow.material.opacity = isChosen && this.seated ? 0 : 0.62;
       if (isChosen && this.seated && !this.landed && this.going > 0.34 && Math.abs(now.y - goal.y) < 5) {
         this.landed = true;
+        this.pace();
         this.onSeat();
       }
     });

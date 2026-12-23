@@ -42,10 +42,13 @@ Start here: docs/HOW_IT_WORKS.md. Continuing work: docs/HANDOFF.md.
 - teamdex is a retro games console inside the browser (the owner's own answers, 2026-12-23): every team is a 3D cartridge on a
   shelf, apps open in windows, and the cartridge goes into the slot while one is open. The calm of a PS5 or Steam Deck home,
   the plastic and paper of old packaging, and Brown Dust 2's own painted places behind it. Motion 4 out of 5.
-- The cartridge's element sets the plastic. Windows are plastic around a paper (or dark) label. Real portraits, real skill icons.
+- Windows, the bar and controls mix Apple's Aqua and glass with Frutiger Aero (asked for on 2026-12-23): tinted glass frames, three
+  drops of gel, glossy pills, a dock with reflections. The gloss lives in `--gel`, `--gloss` and `--blur`; pages inside stay calm and
+  readable. Only the window on top is see-through, and Settings can turn the glass off.
+- The cartridge's element colours the windows. Labels are paper or dark. The open team is on show, never also on the shelf. Real portraits, real skill icons.
 - What the owner has does not matter: everything counts at +5 with all potentials. Old levels stay in the save, unused.
 - Rejected, never bring back: the literal motherboard, cut corners, pink on black, Chakra Petch, landing pages, slogans, moody
-  green, glass blur, neon rainbows, pixel or voxel art, plain database pages.
+  green, neon rainbows, pixel or voxel art, plain database pages.
 - The game's own full-body art (`idcard/bg/cutscene`, `home_wallpaper`) is mostly pin-ups. Use portraits, places and icons only.
 - 3D has a job: the teams, the battle, the gallery. It rests when covered, slows down behind windows, and teamdex works without it.
 - Mobile first (390), then tablet (768–1194), then desktop (1440). Check all three.

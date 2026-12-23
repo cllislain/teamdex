@@ -90,6 +90,8 @@ const deskSchema = z.object({
   volume: z.number().int().min(0).max(100),
   /** Unused since the console home came. */
   startup: z.boolean(),
+  /** See-through windows. Missing means on. */
+  glass: z.boolean().optional(),
   clock24: z.boolean(),
   /** The hour in UTC at which a new game day starts. */
   resetHour: z.number().int().min(0).max(23),

@@ -1,12 +1,12 @@
 /* Colours live here and nowhere else. tests/repo/theme-tokens.test.ts holds the file to it. */
 :root {
-  --panel: #f1eee8;
-  --raised: #e3dfd6;
-  --line: #c8c2b6;
-  --field: #fbfaf7;
-  --text: #1b1c20;
-  --muted: #57544d;
-  --art: #dcd7cd;
+  --panel: #f4f8fb;
+  --raised: #e2eaf1;
+  --line: #bccad6;
+  --field: #ffffff;
+  --text: #141b24;
+  --muted: #4a5766;
+  --art: #d5dfe8;
   --bad: #a3261d;
   --good: #1d6640;
   --fire: #a1362a;
@@ -16,19 +16,25 @@
   --dark: #713a61;
   --steel: #474b53;
   --on-accent: #ffffff;
-  --console: #d3cec4;
-  --console-edge: #ebe7de;
+  --console: #dbe6ee;
+  --console-edge: #ffffff;
   --hole: #26272b;
+  --gel: linear-gradient(
+    color-mix(in srgb, var(--white) 95%, transparent),
+    color-mix(in srgb, var(--white) 45%, transparent) 49%,
+    transparent 50%,
+    color-mix(in srgb, var(--white) 60%, transparent)
+  );
   color-scheme: light;
 }
 :root[data-theme='dark'] {
-  --panel: #232428;
-  --raised: #303238;
-  --line: #494c55;
-  --field: #18191c;
-  --text: #f2efe9;
-  --muted: #b3aea4;
-  --art: #cfcac0;
+  --panel: #1b222b;
+  --raised: #2a333f;
+  --line: #43505f;
+  --field: #12171e;
+  --text: #eff4f8;
+  --muted: #aab8c5;
+  --art: #c3ced8;
   --bad: #ff9c8d;
   --good: #7fd3a2;
   --fire: #f59a87;
@@ -38,26 +44,43 @@
   --dark: #e3a2cf;
   --steel: #c5c9d1;
   --on-accent: #1b1c20;
-  --console: #2f3136;
-  --console-edge: #474a52;
+  --console: #26303b;
+  --console-edge: #53616f;
   --hole: #121315;
+  --gel: linear-gradient(
+    color-mix(in srgb, var(--white) 20%, transparent),
+    color-mix(in srgb, var(--white) 7%, transparent) 49%,
+    transparent 50%,
+    color-mix(in srgb, var(--white) 8%, transparent)
+  );
   color-scheme: dark;
 }
 :root {
-  /* The plastics. They are the same in both builds, and white text reads on all of them. */
+  /* The colours of plastic and glass. They are the same in both builds, and white text reads on all of them. */
   --shell-fire: #a63c2f;
   --shell-water: #2f6299;
   --shell-wind: #2b6d48;
   --shell-light: #8a620f;
   --shell-dark: #6d3a5e;
   --shell-steel: #4b4f58;
-  --key-database: #2a686d;
-  --key-teams: #a63c2f;
-  --key-daily: #8a620f;
-  --key-console: #4b4f58;
+  --key-database: #0e6d8c;
+  --key-teams: #b8372a;
+  --key-daily: #9a5a08;
+  --key-console: #4a5768;
   --white: #ffffff;
   --shade: #101114;
   --lamp: #ff5a44;
+  --orb-close: #f0544c;
+  --orb-hide: #f2b32c;
+  --orb-full: #43b649;
+  /* The shine on anything coloured: bright above, a hard edge in the middle, light coming back from below. */
+  --gloss: linear-gradient(
+    color-mix(in srgb, var(--white) 36%, transparent),
+    color-mix(in srgb, var(--white) 7%, transparent) 49%,
+    transparent 50%,
+    color-mix(in srgb, var(--white) 18%, transparent)
+  );
+  --blur: blur(22px) saturate(170%);
   --accent: var(--steel);
   --shell: var(--shell-steel);
   --bar: 76px;
@@ -195,10 +218,15 @@ select,
 input:not([type='checkbox'], [type='range'], [type='file']),
 textarea {
   min-height: 36px;
-  padding: 5px 13px;
+  padding: 5px 15px;
   border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--raised);
+  border-radius: 22px;
+  background: var(--raised) var(--gel);
+}
+button,
+.button,
+select {
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shade) 16%, transparent);
 }
 button,
 .button {
@@ -216,7 +244,9 @@ button,
 }
 input:not([type='checkbox'], [type='range'], [type='file']),
 textarea {
+  border-radius: 10px;
   background: var(--field);
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--shade) 16%, transparent);
   min-width: 0;
   caret-color: var(--accent);
 }
@@ -253,11 +283,12 @@ button:disabled {
 }
 button[aria-pressed='true'],
 button.main {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent) var(--gloss);
+  border-color: color-mix(in srgb, var(--accent) 80%, var(--shade));
   color: var(--on-accent);
 }
 button.link {
+  box-shadow: none;
   display: inline;
   min-height: 0;
   padding: 0;
@@ -268,6 +299,7 @@ button.link {
   text-decoration: underline;
 }
 button.quiet {
+  box-shadow: none;
   width: 36px;
   padding: 0;
   border-color: transparent; /* theme-ok: no colour */
@@ -315,7 +347,8 @@ input[type='range'] {
 .meter > span {
   display: block;
   height: 100%;
-  background: var(--accent);
+  border-radius: 4px;
+  background: var(--accent) var(--gloss);
 }
 @media (pointer: coarse) {
   button:not(.link, .edge),
@@ -448,13 +481,14 @@ input[type='range'] {
   border: 2px solid color-mix(in srgb, var(--white) 70%, transparent);
   border-radius: 25px;
   background: color-mix(in srgb, var(--shade) 55%, transparent);
+  backdrop-filter: blur(8px);
   color: var(--white);
   font-size: 1.0625rem;
   font-weight: 700;
 }
 .acts .main {
-  border-color: var(--panel);
-  background: var(--panel);
+  border-color: var(--white);
+  background: var(--raised) var(--gel);
   color: var(--text);
 }
 @media (hover: hover) {
@@ -658,6 +692,7 @@ input[type='range'] {
 }
 
 /* ---- the console ---- */
+/* A shelf of glass, with the keys standing on it. */
 .console {
   position: absolute;
   inset: auto 0 0;
@@ -667,10 +702,23 @@ input[type='range'] {
   gap: 10px;
   height: var(--bar);
   padding: 0 14px;
-  border-top: 3px solid var(--console-edge);
-  background: var(--console);
+  border-top: 1px solid var(--console-edge);
+  background: color-mix(in srgb, var(--console) 84%, transparent)
+    linear-gradient(
+      color-mix(in srgb, var(--white) 34%, transparent),
+      color-mix(in srgb, var(--white) 8%, transparent) 44%,
+      transparent 45%
+    );
+  backdrop-filter: var(--blur);
 }
-/* Scrolls when there are many keys. The room above and beside them is for their names. */
+:root[data-theme='dark'] .console {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--white) 14%, transparent),
+    color-mix(in srgb, var(--white) 4%, transparent) 44%,
+    transparent 45%
+  );
+}
+/* Scrolls when there are many keys. The room above them is for their names. */
 .console nav {
   display: flex;
   flex: 1;
@@ -678,10 +726,10 @@ input[type='range'] {
   gap: 7px;
   align-self: stretch;
   min-width: 0;
-  margin: -54px 0 0 -64px;
-  padding: 54px 0 0 64px;
+  margin: -54px 0 0;
+  padding: 54px 12px 0 24px;
   overflow: auto hidden;
-  scroll-padding: 0 24px 0 80px;
+  scroll-padding: 0 24px;
   scrollbar-width: none;
   pointer-events: none;
 }
@@ -696,27 +744,35 @@ input[type='range'] {
   height: 48px;
   padding: 0;
   border: 0;
-  border-radius: 14px;
-  background: var(--key-console);
+  border-radius: 13px;
+  background: var(--key-console) var(--gloss);
   color: var(--white);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--white) 65%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--shade) 22%, transparent);
+}
+.key {
+  top: -5px;
+  -webkit-box-reflect: below 2px linear-gradient(transparent 62%, color-mix(in srgb, var(--shade) 34%, transparent));
 }
 .key[aria-pressed='true'] {
-  background: var(--key-console);
+  background: var(--key-console) var(--gloss);
   color: var(--white);
 }
 .key[data-group='Database'] {
-  background: var(--key-database);
+  background-color: var(--key-database);
 }
 .key[data-group='Teams'] {
-  background: var(--key-teams);
+  background-color: var(--key-teams);
 }
 .key[data-group='Every day'] {
-  background: var(--key-daily);
+  background-color: var(--key-daily);
 }
 .key .sign,
 .start-button .sign {
   width: 24px;
   height: 24px;
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--shade) 45%, transparent));
 }
 .key .picture {
   width: 100%;
@@ -727,14 +783,15 @@ input[type='range'] {
 .key[data-running='true']::after {
   content: '';
   position: absolute;
-  inset: auto 17px -8px;
-  height: 4px;
-  border-radius: 2px;
+  inset: auto auto -9px calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   background: var(--muted);
 }
 .key[aria-pressed='true']::after {
-  inset-inline: 10px;
   background: var(--lamp);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--lamp) 35%, transparent);
 }
 .tip {
   position: absolute;
@@ -756,10 +813,18 @@ input[type='range'] {
 }
 @media (hover: hover) {
   .key {
+    transform-origin: 50% 100%;
     transition: transform 160ms var(--out);
   }
   .key:hover {
-    transform: translateY(-4px);
+    transform: scale(1.24);
+  }
+  .key:hover + .key,
+  .key:has(+ .key:hover) {
+    transform: scale(1.1);
+  }
+  .key:hover .tip {
+    font-size: 0.66rem;
   }
   .key:hover .tip {
     opacity: 1;
@@ -772,16 +837,34 @@ input[type='range'] {
   transform: translate(-50%, 0);
 }
 
-/* Its edge is the console's own colour, so keys that scroll by go under it. */
+/* The orb: every app is behind it. */
 .start-button {
   z-index: 1;
-  box-shadow:
-    0 0 0 9px var(--console),
-    -14px 0 0 9px var(--console);
-  background: var(--hole);
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--shell) var(--gloss);
+}
+.start-button::before {
+  content: '';
+  position: absolute;
+  inset: 3px 10px 62%;
+  border-radius: 50%;
+  background: linear-gradient(
+    color-mix(in srgb, var(--white) 80%, transparent),
+    color-mix(in srgb, var(--white) 10%, transparent)
+  );
+}
+.start-button .sign {
+  position: relative;
+  top: 3px;
+  width: 26px;
+  height: 26px;
 }
 .start-button[aria-expanded='true'] {
-  background: var(--shell);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--white) 65%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--white) 70%, transparent);
 }
 .gap {
   width: 2px;
@@ -834,7 +917,7 @@ input[type='range'] {
   gap: 4px;
 }
 .status {
-  color: var(--muted);
+  color: var(--text);
   font-size: var(--small);
 }
 .status.bad {
@@ -859,7 +942,6 @@ input[type='range'] {
   line-height: 1.2;
 }
 .clock small {
-  color: var(--muted);
   font-weight: 500;
 }
 .asleep {
@@ -892,23 +974,27 @@ input[type='range'] {
   position: absolute;
   inset: 0;
 }
-/* A window is a cartridge too: plastic around a label. */
+/* Glass in the colour of the cartridge, around a bright page. Only the window on top is see-through. */
 .window {
   position: absolute;
   display: flex;
   flex-direction: column;
   padding: 0 7px 7px;
   pointer-events: auto;
-  border-radius: 16px;
-  background: var(--shell-steel);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--shell-steel) 94%, transparent);
   color: var(--text);
-  box-shadow: 0 18px 44px color-mix(in srgb, var(--shade) 48%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--white) 38%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--shade) 45%, transparent),
+    0 22px 54px color-mix(in srgb, var(--shade) 55%, transparent);
   outline: 0;
   transition: background-color 200ms;
   animation: open 220ms var(--out);
 }
 .window.top {
-  background: var(--shell);
+  background: color-mix(in srgb, var(--shell) 80%, transparent);
+  backdrop-filter: var(--blur);
 }
 .window.full,
 .window.left,
@@ -925,62 +1011,107 @@ input[type='range'] {
   }
 }
 .titlebar {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(66px, 1fr) minmax(0, auto) minmax(66px, 1fr);
   align-items: center;
-  gap: 11px;
   flex: none;
-  height: 46px;
-  padding: 0 0 0 10px;
+  height: 42px;
+  margin: 0 -7px;
+  padding: 0 14px;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(
+    color-mix(in srgb, var(--white) 34%, transparent),
+    color-mix(in srgb, var(--white) 6%, transparent) 49%,
+    transparent 50%
+  );
   color: var(--white);
   cursor: default;
   user-select: none;
   touch-action: none;
 }
-/* Grip ridges, where you hold a cartridge. */
-.grip {
-  width: 19px;
-  height: 20px;
-  flex: none;
-  background: repeating-linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--shade) 45%, transparent) 0 3px,
-    transparent 3px 8px
-  ); /* theme-ok: three grooves */
-}
 .titlebar h2 {
-  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
-  overflow: hidden;
-  font-size: 1.0625rem;
+  font-size: 1rem;
   font-weight: 700;
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--shade) 60%, transparent);
+}
+.titlebar h2 span {
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.titlebar h2 .sign {
+  width: 16px;
+}
 .window-tools {
   display: flex;
-  gap: 2px;
+  margin-left: -5px;
 }
 .window-tools button {
-  width: 40px;
+  position: relative;
+  width: 24px;
   min-height: 34px;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--white);
+  box-shadow: none;
+  color: var(--shade);
+}
+/* Three drops of gel. What each does shows when you are near. */
+.window-tools button::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 8px) calc(50% - 8px);
+  border-radius: 50%;
+  background: var(--orb, var(--muted))
+    radial-gradient(
+      ellipse 72% 46% at 50% 24%,
+      color-mix(in srgb, var(--white) 88%, transparent),
+      color-mix(in srgb, var(--white) 14%, transparent) 96%,
+      transparent
+    );
+  box-shadow:
+    inset 0 -3px 4px color-mix(in srgb, var(--white) 45%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--shade) 42%, transparent),
+    0 1px 0 1px color-mix(in srgb, var(--white) 30%, transparent);
+}
+.window.top .closer {
+  --orb: var(--orb-close);
+}
+.window.top .hider {
+  --orb: var(--orb-hide);
+}
+.window.top .filler {
+  --orb: var(--orb-full);
+}
+.window-tools .sign {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  opacity: 0;
+}
+.window-tools:is(:hover, :focus-within) .sign {
+  opacity: 0.8;
 }
 @media (pointer: coarse) {
+  .window-tools {
+    margin-left: -12px;
+  }
   .window-tools button {
     width: 44px;
     min-height: 44px;
   }
-}
-.window-tools .sign {
-  width: 14px;
-  height: 14px;
-}
-@media (hover: hover) {
-  .window-tools button:hover {
-    background: color-mix(in srgb, var(--shade) 34%, transparent);
+  .window-tools button::before {
+    inset: calc(50% - 11px);
+  }
+  .window-tools .sign {
+    width: 11px;
+    height: 11px;
+    opacity: 0.8;
   }
 }
 .window-body {
@@ -988,8 +1119,10 @@ input[type='range'] {
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  border-radius: 10px;
-  background: var(--panel);
+  border-radius: 8px;
+  background: var(--panel) linear-gradient(color-mix(in srgb, var(--accent) 13%, transparent), transparent 210px)
+    no-repeat;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--shade) 35%, transparent);
   container: window / inline-size;
   scrollbar-color: var(--line) transparent; /* theme-ok: no colour */
 }
@@ -1077,8 +1210,12 @@ input[type='range'] {
   position: absolute;
   z-index: 30;
   border-radius: 16px;
-  background: var(--panel);
-  box-shadow: 0 18px 44px color-mix(in srgb, var(--shade) 50%, transparent);
+  background: color-mix(in srgb, var(--panel) 93%, transparent);
+  backdrop-filter: var(--blur);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--white) 40%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--shade) 30%, transparent),
+    0 22px 54px color-mix(in srgb, var(--shade) 50%, transparent);
 }
 .context,
 .toast {
@@ -1113,6 +1250,7 @@ input[type='range'] {
   border: 0;
   outline: 0;
   background: none;
+  box-shadow: none;
   color: var(--text);
   font-size: 1.125rem;
 }
@@ -1147,18 +1285,19 @@ input[type='range'] {
   flex: none;
   width: 42px;
   height: 42px;
-  border-radius: 12px;
-  background: var(--key-console);
+  border-radius: 11px;
+  background: var(--key-console) var(--gloss);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--white) 60%, transparent);
   color: var(--white);
 }
 [data-group='Database'] > .app-tile {
-  background: var(--key-database);
+  background-color: var(--key-database);
 }
 [data-group='Teams'] > .app-tile {
-  background: var(--key-teams);
+  background-color: var(--key-teams);
 }
 [data-group='Every day'] > .app-tile {
-  background: var(--key-daily);
+  background-color: var(--key-daily);
 }
 .app-tile .sign {
   width: 21px;
@@ -1394,7 +1533,9 @@ th.with-picture .buffs {
   align-items: center;
   gap: 8px;
 }
-.filters .search {
+.filters .search:not([type='checkbox']) {
+  padding-inline: 16px;
+  border-radius: 22px;
   flex: 1 1 190px;
   max-width: 280px;
 }
@@ -1413,13 +1554,13 @@ th.with-picture .buffs {
   margin-left: -1px;
 }
 .choice button:first-child {
-  border-radius: 9px 0 0 9px;
+  border-radius: 22px 0 0 22px;
 }
 .choice button:last-child {
-  border-radius: 0 9px 9px 0;
+  border-radius: 0 22px 22px 0;
 }
 .choice button:only-child {
-  border-radius: 9px;
+  border-radius: 22px;
 }
 .choice button[aria-pressed='true'] {
   position: relative;
@@ -2373,6 +2514,7 @@ select.has {
   border: 0;
   outline: 0;
   background: none;
+  box-shadow: none;
   color: var(--text);
 }
 .settings {
@@ -2620,6 +2762,9 @@ select.has {
   gap: 8px;
   padding: 0 10px;
 }
+.phone .console nav {
+  padding-left: 4px;
+}
 .phone .tip,
 .phone .system > :not(.status.bad) {
   display: none;
@@ -2698,4 +2843,49 @@ select.has {
   aspect-ratio: 3 / 2;
   border-radius: 6px;
   object-fit: cover;
+}
+
+/* ---- buttons that are more than a line of text ---- */
+.move,
+.who-button,
+.place-now,
+.places li button,
+.file-grid button,
+.start-apps button,
+.start-favourites button,
+.context button,
+.favourite {
+  border-radius: 11px;
+}
+.tile,
+.lineup,
+.results > div {
+  background: var(--raised) var(--gel);
+  background-size: 100% 200%;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--shade) 14%, transparent);
+}
+.start-apps button,
+.context button,
+.tray,
+.clock,
+.stage > button,
+.shelf button {
+  box-shadow: none;
+}
+
+/* ---- without glass: a choice in Settings, or the system's ---- */
+:root[data-glass='off'] {
+  --blur: none;
+}
+:root[data-glass='off'] .console {
+  background-color: var(--console);
+}
+:root[data-glass='off'] .window {
+  background: var(--shell-steel);
+}
+:root[data-glass='off'] .window.top {
+  background: var(--shell);
+}
+:root[data-glass='off'] :is(.start, .context, .toast) {
+  background: var(--panel);
 }

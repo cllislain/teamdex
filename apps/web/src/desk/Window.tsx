@@ -142,21 +142,29 @@ export function Window({ window, title, sign, isTop, desk, phone, dispatch, open
       }}
     >
       <header className="titlebar" onPointerDown={drag} onDoubleClick={phone ? undefined : grow}>
-        <i className="grip" aria-hidden="true" />
-        <Icon sign={sign} />
-        <h2>{title}</h2>
         <span className="window-tools">
           <button
             type="button"
+            className="closer"
+            aria-label={`Close ${title}`}
+            title="Close"
+            onClick={act('close', (x) => close(x, key))}
+          >
+            <Icon sign="close" />
+          </button>
+          <button
+            type="button"
+            className="hider"
             aria-label={`Minimise ${title}`}
             title="Minimise"
-            onClick={act('tick', (w) => hide(w, key))}
+            onClick={act('tick', (x) => hide(x, key))}
           >
             <Icon sign="hide" />
           </button>
           {!phone && (
             <button
               type="button"
+              className="filler"
               aria-label={`${place === 'full' ? 'Restore' : 'Maximise'} ${title}`}
               title={place === 'full' ? 'Restore' : 'Maximise'}
               onClick={grow}
@@ -164,16 +172,11 @@ export function Window({ window, title, sign, isTop, desk, phone, dispatch, open
               <Icon sign={place === 'full' ? 'free' : 'full'} />
             </button>
           )}
-          <button
-            type="button"
-            className="closer"
-            aria-label={`Close ${title}`}
-            title="Close"
-            onClick={act('close', (w) => close(w, key))}
-          >
-            <Icon sign="close" />
-          </button>
         </span>
+        <h2>
+          <Icon sign={sign} />
+          <span>{title}</span>
+        </h2>
       </header>
       <div className="window-body">
         <PlaceContext

@@ -42,6 +42,8 @@ interface Props {
   readonly lost: readonly string[];
 }
 
+const solidSystem = () => matchMedia('(prefers-reduced-transparency: reduce)').matches;
+
 /** Keeps one broken app from taking the desktop with it. */
 class Safe extends Component<{ readonly children: ReactNode }, { readonly broken: boolean }> {
   override state = { broken: false };
@@ -120,7 +122,7 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
   );
   const [snap, setSnap] = useState<'full' | 'left' | 'right' | null>(null);
 
-  const { labels } = save.desk;
+  const { labels, glass = !solidSystem() } = save.desk;
   const theme = labels === 'ink' || (labels === 'system' && systemDark) ? 'dark' : 'light';
   const team = currentTeam(save);
   // The room takes its colour from the cartridge, and the cartridge from whoever the team works for.
@@ -149,11 +151,12 @@ export function App({ save: firstSave, units, pictures, lost }: Props) {
     const { dataset } = document.documentElement;
     dataset.theme = theme;
     dataset.accent = accent;
+    dataset.glass = glass ? 'on' : 'off';
     const style = getComputedStyle(document.documentElement);
     const read = (name: string) => [name, style.getPropertyValue(`--shell-${name}`).trim()] as const;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the colours live in the stylesheet; only the page knows them
     setColours(Object.fromEntries(['fire', 'water', 'wind', 'light', 'dark', 'steel'].map(read)));
-  }, [theme, accent]);
+  }, [theme, accent, glass]);
   useEffect(() => {
     setVolume(save.desk.volume);
   }, [save.desk.volume]);

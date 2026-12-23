@@ -8,7 +8,7 @@ const block = (start: string): string => {
   return css.slice(from, css.indexOf('}', from));
 };
 const light = block(':root {');
-const shared = block(':root {\n  /* The plastics');
+const shared = block(':root {\n  /* The colours of plastic');
 const dark = block(":root[data-theme='dark'] {");
 const token = (name: string, theme: string): string =>
   new RegExp(`--${name}: (#[0-9a-f]{6})`).exec(theme)?.[1] ??

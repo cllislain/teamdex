@@ -84,8 +84,8 @@ export function Settings() {
         }}
       />
       <div className="setting">
-        <span>Plastic</span>
-        <div className="swatches" role="group" aria-label="Plastic">
+        <span>Colour</span>
+        <div className="swatches" role="group" aria-label="Colour">
           {ACCENTS.map((a) => (
             <button
               key={a}
@@ -102,6 +102,17 @@ export function Settings() {
           ))}
         </div>
       </div>
+      <Pick
+        label="Windows"
+        value={desk.glass === false ? 'solid' : 'glass'}
+        options={[
+          ['glass', 'Glass'],
+          ['solid', 'Solid'],
+        ]}
+        onPick={(style) => {
+          set({ glass: style === 'glass' });
+        }}
+      />
       <Pick
         label="3D home"
         value={desk.scene}
