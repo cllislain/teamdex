@@ -5,7 +5,7 @@ import { useStillness } from '../desk/useDesk.ts';
 import { useQuery } from '../router.tsx';
 import { GalleryScene, type GalleryCard } from '../scene/gallery.ts';
 import { pictureAt, placeOf } from '../scene/places.ts';
-import { AttributeFilters, ClearFilters, passes, SearchBox } from '../ui/Filters.tsx';
+import { AttributeFilters, ClearFilters, MineFilter, passes, SearchBox } from '../ui/Filters.tsx';
 import { Portrait } from '../ui/Picture.tsx';
 import { matches } from '../units.ts';
 
@@ -21,7 +21,7 @@ export function Gallery() {
   const search = query.toString();
   const cards = useMemo(() => {
     const now = new URLSearchParams(search);
-    return units.filter((u) => passes(now, u) && matches(now.get('q') ?? '', u.name));
+    return units.filter((u) => passes(now, u) && (!now.has('mine') || u.mine) && matches(now.get('q') ?? '', u.name));
   }, [units, search]);
   // The chosen card is not part of what is filtered, so it must not rebuild the shelf.
   const ids = cards.map((c) => c.id).join();
@@ -99,10 +99,12 @@ export function Gallery() {
       <div className="filters">
         <SearchBox label="Name or costume" />
         <AttributeFilters />
+        <MineFilter />
         <ClearFilters />
       </div>
       <div
         className="showcase"
+        data-costume={unit?.id}
         onPointerMove={(e) => {
           const box = e.currentTarget.getBoundingClientRect();
           scene?.point(((e.clientX - box.left) / box.width) * 2 - 1, ((e.clientY - box.top) / box.height) * 2 - 1);

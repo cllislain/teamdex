@@ -1,6 +1,7 @@
 import { findMode, type GamePack } from '@teamdex/core';
 import { GEAR_SLOTS } from '@teamdex/game-brown-dust-2';
-import type { Windows } from './desk/windows.ts';
+import { appOf, type Windows } from './desk/windows.ts';
+import { spotFor } from './formation.ts';
 import { newTeam, type Desk, type GearPiece, type Save, type SavedTeam, type Slot } from './save.ts';
 import { place, reorder, takeOff, toggleHold, type Tile, type Units } from './team-rules.ts';
 
@@ -14,8 +15,8 @@ export interface Note {
 
 export interface State {
   readonly save: Save;
-  /** Older versions of the teams, newest last. */
-  readonly past: readonly Pick<Save, 'teams' | 'currentId' | 'bin'>[];
+  /** The parts of the save that changed, as they were before, newest last. */
+  readonly past: readonly Partial<Save>[];
   /** The unit picked up by tap or keyboard, waiting for a tile. */
   readonly carry: string | null;
   readonly note: Note | null;
@@ -23,6 +24,11 @@ export interface State {
 
 export type Action =
   | { readonly type: 'place'; readonly unitId: string; readonly tile: Tile }
+  /** Finds her a tile. */
+  | { readonly type: 'join'; readonly unitId: string }
+  /** Other tiles or another order for the same people. */
+  | { readonly type: 'slots'; readonly slots: readonly Slot[]; readonly held?: readonly string[]; readonly say: string }
+  | { readonly type: 'move-team'; readonly id: string; readonly by: -1 | 1 }
   | { readonly type: 'take-off' | 'hold' | 'pick-up' | 'carry'; readonly unitId: string }
   | { readonly type: 'note'; readonly unitId: string; readonly text: string }
   | { readonly type: 'gear'; readonly slug: string; readonly slot: number; readonly piece: GearPiece | null }
@@ -43,7 +49,12 @@ export type Action =
     }
   | { readonly type: 'favourite'; readonly slug: string }
   /** Replaces whole parts of the save that only one app writes. */
-  | { readonly type: 'set'; readonly part: Partial<Pick<Save, OwnPart>> }
+  | {
+      readonly type: 'set';
+      readonly part: Partial<Pick<Save, OwnPart>>;
+      /** Says this, and offers to undo it. */
+      readonly say?: string;
+    }
   | { readonly type: 'desk'; readonly part: Partial<Desk> }
   | { readonly type: 'windows'; readonly change: (windows: Windows) => Windows }
   /** A whole other save, from a backup. */
@@ -54,7 +65,9 @@ export type Action =
   | { readonly type: 'undo' | 'dismiss' };
 
 type OwnPart =
+  | 'favourites'
   | 'owned'
+  | 'plans'
   | 'potentials'
   | 'theme'
   | 'stats'
@@ -67,11 +80,11 @@ type OwnPart =
   | 'best'
   | 'bin';
 
-const alike = (a: object, b: object, apart: string): boolean =>
-  Object.keys({ ...a, ...b }).every((k) => k === apart || a[k as keyof typeof a] === b[k as keyof typeof b]);
+const alike = (a: object, b: object, apart: readonly string[]): boolean =>
+  Object.keys({ ...a, ...b }).every((k) => apart.includes(k) || a[k as keyof typeof a] === b[k as keyof typeof b]);
 /** True when nothing changed but where the windows are. No app shows that, so none has to draw again. */
 export const onlyWindowsMoved = (a: State, b: State): boolean =>
-  alike(a, b, 'save') && alike(a.save, b.save, 'desk') && alike(a.save.desk, b.save.desk, 'windows');
+  alike(a, b, ['save']) && alike(a.save, b.save, ['desk']) && alike(a.save.desk, b.save.desk, ['windows', 'spots']);
 
 const UNDO_STEPS = 30;
 
@@ -83,16 +96,16 @@ export function currentTeam(save: Save): SavedTeam {
 
 export const initialState = (save: Save): State => ({ save, past: [], carry: null, note: null });
 
+/** Changes parts of the save, and keeps them as they were for Undo. */
+function remember(state: State, part: Partial<Save>): State {
+  const before = Object.fromEntries(Object.keys(part).map((k) => [k, state.save[k as keyof Save]])) as Partial<Save>;
+  return { ...state, save: { ...state.save, ...part }, past: [...state.past, before].slice(-UNDO_STEPS) };
+}
+
 /** A change to the teams that Undo can take back. */
 function change(state: State, next: Partial<Pick<Save, 'teams' | 'currentId' | 'bin'>>): State {
   const { teams, currentId, bin } = state.save;
-  return {
-    ...state,
-    save: { ...state.save, ...next },
-    past: [...state.past, { teams, currentId, bin }].slice(-UNDO_STEPS),
-    note: null,
-    carry: null,
-  };
+  return { ...remember(state, { teams, currentId, bin, ...next }), note: null, carry: null };
 }
 
 function changeTeam(state: State, next: SavedTeam): State {
@@ -123,6 +136,30 @@ export const createReducer =
         const costume = units.get(action.unitId)?.costume ?? '';
         const fix = result.swap && { label: `Swap to ${costume}`, unitId: action.unitId, tile: result.swap };
         return { ...state, carry: null, note: { text: result.why, ...(fix && { fix }) } };
+      }
+      case 'join': {
+        const unit = units.get(action.unitId);
+        const field = findMode(pack, team.modeId)?.battlefield ?? { rows: 3, cols: 4 };
+        if (!unit) return state;
+        const tile = spotFor(action.unitId, units, team.slots, field);
+        const next = createReducer(pack, units)(state, { type: 'place', unitId: action.unitId, tile });
+        return next.note ? next : { ...next, note: { text: `${unit.character} joins ${team.name}.`, undo: true } };
+      }
+      case 'slots': {
+        const held = [...(action.held ?? team.held)];
+        return {
+          ...changeTeam(state, { ...team, slots: [...action.slots], held }),
+          note: { text: action.say, undo: true },
+        };
+      }
+      case 'move-team': {
+        const teams = [...state.save.teams];
+        const from = teams.findIndex((t) => t.id === action.id);
+        const [a, b] = [teams[from], teams[from + action.by]];
+        if (!a || !b) return state;
+        teams[from] = b;
+        teams[from + action.by] = a;
+        return change(state, { teams });
       }
       case 'take-off':
         return changeTeam(state, takeOff(team, action.unitId));
@@ -207,16 +244,33 @@ export const createReducer =
       case 'favourite':
         return { ...state, save: { ...state.save, favourites: toggle(state.save.favourites, action.slug) } };
       case 'set':
-        return { ...state, save: { ...state.save, ...action.part } };
+        return action.say === undefined
+          ? { ...state, save: { ...state.save, ...action.part } }
+          : { ...remember(state, action.part), note: { text: action.say, undo: true } };
       case 'desk':
         return { ...state, save: { ...state.save, desk: { ...state.save.desk, ...action.part } } };
       case 'windows': {
         const windows = action.change(state.save.desk.windows);
         if (windows === state.save.desk.windows) return state;
-        return { ...state, save: { ...state.save, desk: { ...state.save.desk, windows: [...windows] } } };
+        const { desk } = state.save;
+        const closed = desk.windows.filter((w) => !windows.some((x) => x.key === w.key));
+        // An app opens where it was closed.
+        const spots = Object.fromEntries(
+          closed.map(({ key, x, y, w, h, place }) => [appOf(key), { x, y, w, h, place }] as const),
+        );
+        const next = {
+          ...desk,
+          windows: [...windows],
+          ...(closed.length > 0 && { spots: { ...desk.spots, ...spots } }),
+        };
+        return { ...state, save: { ...state.save, desk: next } };
       }
       case 'load':
-        return { ...initialState(action.save), note: { text: 'The backup is loaded.' } };
+        return {
+          ...initialState(action.save),
+          past: [...state.past, state.save].slice(-UNDO_STEPS),
+          note: { text: 'The backup is loaded.', undo: true },
+        };
       case 'say':
         return { ...state, note: { text: action.text } };
       case 'undo': {

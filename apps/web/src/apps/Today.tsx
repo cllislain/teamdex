@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useTeamdex } from '../context.ts';
-import { gameDay, inWords, isDone, untilReset } from '../days.ts';
+import { daysUntil, gameDay, inWords, isDone, untilReset } from '../days.ts';
 import { Icon } from '../desk/icons.tsx';
 import { play } from '../desk/sound.ts';
 import { useMinute } from '../desk/useDesk.ts';
+import { Link } from '../router.tsx';
 import type { Save } from '../save.ts';
 
 /** What there is to do each day and week. Ticks clear themselves at the reset. */
@@ -14,9 +15,13 @@ export function Today() {
   const today = gameDay(now.getTime(), resetHour);
   const [text, setText] = useState('');
   const [every, setEvery] = useState<'day' | 'week'>('day');
-  const write = (tasks: Save['tasks']) => {
-    dispatch({ type: 'set', part: { tasks } });
+  const write = (tasks: Save['tasks'], say?: string) => {
+    dispatch({ type: 'set', part: { tasks }, ...(say !== undefined && { say }) });
   };
+  const ending = save.codes.filter((c) => {
+    const days = c.until === null || c.used ? -1 : daysUntil(c.until, today);
+    return days >= 0 && days <= 10;
+  });
   return (
     <div className="app">
       <p className="today-head">
@@ -28,12 +33,28 @@ export function Today() {
         const done = tasks.filter((t) => isDone(t.done, kind, today)).length;
         return (
           <section key={kind}>
-            <h3>
-              {kind === 'day' ? 'Every day' : 'Every week'}{' '}
-              <small className="muted">
-                {done} of {tasks.length}
-              </small>
-            </h3>
+            <div className="lineup-head">
+              <h3>
+                {kind === 'day' ? 'Every day' : 'Every week'}{' '}
+                <small className="muted">
+                  {done} of {tasks.length}
+                </small>
+              </h3>
+              {done < tasks.length && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    play('good');
+                    write(
+                      save.tasks.map((t) => (t.every === kind ? { ...t, done: today } : t)),
+                      kind === 'day' ? 'Done for today.' : 'Done for this week.',
+                    );
+                  }}
+                >
+                  All done
+                </button>
+              )}
+            </div>
             <ul className="tasks">
               {tasks.map((task) => {
                 const ticked = isDone(task.done, kind, today);
@@ -56,7 +77,10 @@ export function Today() {
                       aria-label={`Remove ${task.text}`}
                       title="Remove"
                       onClick={() => {
-                        write(save.tasks.filter((t) => t.id !== task.id));
+                        write(
+                          save.tasks.filter((t) => t.id !== task.id),
+                          `${task.text} is off the list.`,
+                        );
                       }}
                     >
                       <Icon sign="close" />
@@ -68,6 +92,12 @@ export function Today() {
           </section>
         );
       })}
+      {ending.length > 0 && (
+        <p>
+          {ending.length === 1 ? 'One code ends' : `${ending.length} codes end`} soon:{' '}
+          {ending.map((c) => c.code).join(', ')}. <Link to="/codes">Open Codes</Link>
+        </p>
+      )}
       <form
         className="row"
         onSubmit={(e) => {

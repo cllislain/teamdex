@@ -1,10 +1,25 @@
-import { startSchema, type Save, type Start } from './save.ts';
+import { z } from 'zod';
+import { anySaveSchema, startSchema, type Save, type Start } from './save.ts';
+
+const daysSchema = z.array(z.string().regex(/^\d{4}-\d\d-\d\d$/)).max(400);
 
 /** Everything the page needs to open. Throws when teamdex is not running or its save file cannot be read. */
 export async function loadStart(): Promise<Start> {
   const answer = await fetch('/api/start');
   if (!answer.ok) throw new Error('Your save file could not be read.');
   return startSchema.parse(await answer.json());
+}
+
+/** The days there is a backup of, newest first. */
+export async function loadDays(): Promise<string[]> {
+  const answer = await fetch('/api/backups');
+  return answer.ok ? daysSchema.parse(await answer.json()) : [];
+}
+/** The save as that day began. */
+export async function loadDay(day: string): Promise<Save> {
+  const answer = await fetch(`/api/backups/${day}`);
+  if (!answer.ok) throw new Error('That day could not be read.');
+  return anySaveSchema.parse(await answer.json());
 }
 
 /** `leaving` lets the request finish while the page closes. */

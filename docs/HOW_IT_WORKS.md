@@ -77,6 +77,7 @@ Colours come from `styles.css` alone. 3D reads them from there too.
 - It listens on 127.0.0.1 and refuses any other host name, so neither the network nor another website can reach it.
 - Every answer carries a strict Content Security Policy: only its own files run.
 - Other sites, and other programs with a page on this PC, may link to teamdex but get no data, pictures or scripts from it.
+- The first save of a day keeps the one before it in `teamdex-backups`, for 60 days.
 - A save must come from the page itself, is checked against `apps/web/src/save.ts`, and is written in one step.
 - The picture folders are read again on every page load. A portrait the data file does not know becomes a stand-in unit
   (`unitForNewPortrait` in the pack), so a `git pull` in the picture folder is enough to use a new costume.

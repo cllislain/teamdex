@@ -26,7 +26,21 @@ export function NumberField({ label, value, min = 0, max, unit, onChange }: Prop
             const next = Number(text);
             if (text.trim() !== '' && Number.isFinite(next) && next >= min && next <= max) onChange(next);
           }}
+          onFocus={(e) => {
+            e.target.select();
+          }}
+          onKeyDown={(e) => {
+            const by = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+            if (by === undefined) return;
+            e.preventDefault();
+            setTyped(null);
+            onChange(Math.min(max, Math.max(min, value + by * (e.shiftKey ? 10 : 1))));
+          }}
           onBlur={() => {
+            // Too much becomes the most there can be, instead of nothing at all.
+            const last = Number(typed);
+            if (typed !== null && typed.trim() !== '' && Number.isFinite(last))
+              onChange(Math.min(max, Math.max(min, last)));
             setTyped(null);
           }}
         />

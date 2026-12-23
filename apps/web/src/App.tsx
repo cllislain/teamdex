@@ -19,14 +19,16 @@ import { sendSave } from './api.ts';
 import { TeamdexContext, type Teamdex } from './context.ts';
 import { APPS, resolve } from './desk/apps.tsx';
 import { Home } from './desk/Home.tsx';
-import { Icon, Mark, type Sign } from './desk/icons.tsx';
+import { Icon, Mark } from './desk/icons.tsx';
 import { play, setVolume } from './desk/sound.ts';
+import { Menu, type MenuAt } from './desk/Menu.tsx';
+import { costumeMenu, teamMenu } from './desk/menus.ts';
 import { Start } from './desk/Start.tsx';
 import { useDarkSystem, useDeskSize, useMinute, useStillness } from './desk/useDesk.ts';
 import { Window } from './desk/Window.tsx';
 import * as windows from './desk/windows.ts';
 import { leadOf } from './lead.ts';
-import type { Save, Start as StartData } from './save.ts';
+import type { Save, SavedWindow, Start as StartData } from './save.ts';
 import { Saver, type SaveStatus } from './saver.ts';
 import { createReducer, currentTeam, initialState, onlyWindowsMoved, type State } from './state.ts';
 import { Portrait } from './ui/Picture.tsx';
@@ -131,9 +133,7 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
   const systemDark = useDarkSystem();
   const [on, setOn] = useState(true);
   const [menu, setMenu] = useState(false);
-  const [context, setContext] = useState<{ readonly x: number; readonly y: number; readonly team?: string } | null>(
-    null,
-  );
+  const [context, setContext] = useState<MenuAt | null>(null);
   const [snap, setSnap] = useState<'full' | 'left' | 'right' | null>(null);
 
   const { labels, glass = !solidSystem() } = save.desk;
@@ -176,6 +176,7 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
   }, [save.desk.volume]);
 
   // ---- windows and the address bar ----
+  const { spots } = save.desk;
   const open = useCallback(
     (to: string) => {
       const opened = resolve(to, { characters, save });
@@ -184,9 +185,12 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
         return;
       }
       play('open');
-      dispatch({ type: 'windows', change: (w) => windows.open(w, to, opened.size, desk) });
+      dispatch({
+        type: 'windows',
+        change: (w) => windows.open(w, to, opened.size, desk, spots?.[windows.appOf(windows.keyOf(to))]),
+      });
     },
-    [characters, save, desk],
+    [characters, save, desk, spots],
   );
   const openNow = useRef(open);
   useEffect(() => {
@@ -194,7 +198,10 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
   }, [open]);
   // The same function for good, so handing it on redraws nothing.
   const openAnything = useCallback((to: string) => {
-    openNow.current(to);
+    // A moment later, so what was only just made can be opened too.
+    setTimeout(() => {
+      openNow.current(to);
+    });
   }, []);
   const address = top?.to ?? '/';
   useEffect(() => {
@@ -237,6 +244,19 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
       } else if (e.altKey && e.key.toLowerCase() === 'w' && topKey !== undefined) {
         e.preventDefault();
         dispatch({ type: 'windows', change: (w) => windows.close(w, topKey) });
+      } else if (e.altKey && e.code === 'Backquote') {
+        e.preventDefault();
+        dispatch({ type: 'windows', change: windows.cycle });
+      } else if (e.altKey && /^Digit[1-9]$/.test(e.code)) {
+        e.preventDefault();
+        document.querySelectorAll<HTMLElement>('.console .key')[Number(e.code.slice(5)) - 1]?.click();
+      } else if (e.key === '/' && !typing && !command) {
+        e.preventDefault();
+        const field = document.querySelector<HTMLInputElement>('.window.top input[type=search]');
+        if (field) field.select();
+        else setMenu(true);
+      } else if (e.key === '?' && !typing) {
+        openNow.current('/guide?page=keys');
       } else if (e.altKey && e.key.toLowerCase() === 'd') {
         e.preventDefault();
         dispatch({ type: 'windows', change: windows.hideAll });
@@ -290,86 +310,126 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
   const later = useDeferredValue(value);
   const calm = still || save.desk.scene === 'calm';
   const fix = note?.fix;
-  const pick = (id: string) => {
-    dispatch({ type: 'switch-team', id });
+  const tools = { save, dispatch, open };
+  const pins = save.desk.pins ?? APPS.filter((a) => a.pinned).map((a) => a.id);
+  const pinned = pins.flatMap((id) => APPS.find((a) => a.id === id) ?? []);
+  const change = (what: (w: windows.Windows) => windows.Windows) => {
+    dispatch({ type: 'windows', change: what });
   };
-  const teamItems = (id: string): readonly (readonly [string, Sign, () => void])[] => [
-    [
-      'Open team',
-      'teams',
-      () => {
-        pick(id);
-        open('/teams');
+  /** For a key on the console, or an app in the list of all apps. */
+  const appMenu = (key: string): Omit<MenuAt, 'x' | 'y'> => {
+    const id = windows.appOf(key);
+    const app = APPS.find((a) => a.id === id);
+    const isOpen = list.some((w) => w.key === key);
+    const isPinned = pins.includes(id);
+    const show = (place: SavedWindow['place']) => () => {
+      if (!isOpen) open(`/${key}`);
+      change((w) => windows.put(w, key, place));
+    };
+    return {
+      title: resolve(list.find((w) => w.key === key)?.to ?? `/${key}`, { characters, save })?.title ?? app?.name ?? key,
+      items: [
+        ...(phone
+          ? []
+          : ([
+              { name: 'Fill the screen', sign: 'full', run: show('full') },
+              { name: 'Left half', sign: 'back', run: show('left') },
+              { name: 'Right half', sign: 'next', run: show('right') },
+            ] as const)),
+        ...(app
+          ? [
+              {
+                name: isPinned ? 'Take off the bar' : 'Keep on the bar',
+                sign: 'star',
+                run: () => {
+                  dispatch({ type: 'desk', part: { pins: isPinned ? pins.filter((p) => p !== id) : [...pins, id] } });
+                },
+              } as const,
+            ]
+          : []),
+        ...(isOpen
+          ? [
+              {
+                name: 'Close',
+                sign: 'close',
+                run: () => {
+                  change((w) => windows.close(w, key));
+                },
+              } as const,
+            ]
+          : []),
+      ],
+    };
+  };
+  const deskMenu = (): Omit<MenuAt, 'x' | 'y'> => ({
+    items: [
+      {
+        name: 'New team',
+        sign: 'teams',
+        run: () => {
+          dispatch({ type: 'new-team', id: crypto.randomUUID() });
+          open('/teams');
+        },
+      },
+      {
+        name: 'Meta teams',
+        sign: 'lineups',
+        run: () => {
+          open('/lineups');
+        },
+      },
+      {
+        name: theme === 'dark' ? 'Light labels' : 'Dark labels',
+        sign: 'desk',
+        run: () => {
+          dispatch({ type: 'desk', part: { labels: theme === 'dark' ? 'paper' : 'ink' } });
+        },
+      },
+      ...(list.length > 0
+        ? [
+            {
+              name: 'Close all windows',
+              sign: 'close',
+              run: () => {
+                change(() => []);
+              },
+            } as const,
+          ]
+        : []),
+      {
+        name: 'Settings',
+        sign: 'settings',
+        run: () => {
+          open('/settings');
+        },
+      },
+      {
+        name: 'Shut down',
+        sign: 'power',
+        run: () => {
+          shutDown('off');
+        },
       },
     ],
-    [
-      'Fight',
-      'battle',
-      () => {
-        pick(id);
-        open('/battle');
-      },
-    ],
-    [
-      'Make a copy',
-      'files',
-      () => {
-        pick(id);
-        dispatch({ type: 'copy-team', id: crypto.randomUUID() });
-      },
-    ],
-    [
-      'Put in the bin',
-      'bin',
-      () => {
-        dispatch({ type: 'delete-team', id });
-      },
-    ],
-  ];
-  const deskItems: readonly (readonly [string, Sign, () => void])[] = [
-    [
-      'Open teams',
-      'teams',
-      () => {
-        open('/teams');
-      },
-    ],
-    [
-      'Meta teams',
-      'lineups',
-      () => {
-        open('/lineups');
-      },
-    ],
-    [
-      theme === 'dark' ? 'Light labels' : 'Dark labels',
-      'desk',
-      () => {
-        dispatch({ type: 'desk', part: { labels: theme === 'dark' ? 'paper' : 'ink' } });
-      },
-    ],
-    [
-      'Settings',
-      'settings',
-      () => {
-        open('/settings');
-      },
-    ],
-    [
-      'Shut down',
-      'power',
-      () => {
-        shutDown('off');
-      },
-    ],
-  ];
+  });
+  /** The menu for whatever is under the pointer, or null where the browser's own is of more use. */
+  const menuFor = (target: Element): Omit<MenuAt, 'x' | 'y'> | null => {
+    const about = (name: string) => target.closest<HTMLElement>(`[data-${name}]`)?.dataset[name];
+    if (target.closest('input, textarea, select')) return null;
+    const unit = byId.get(about('costume') ?? '');
+    if (unit) return costumeMenu(unit, tools);
+    const key = about('key');
+    if (key !== undefined) return appMenu(key);
+    const id = about('team');
+    if (id !== undefined) return teamMenu(id, tools);
+    return target.closest('.window, .console, .start') ? null : deskMenu();
+  };
 
   const keys = useRef<HTMLElement>(null);
   useEffect(() => {
     keys.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   }, [topKey]);
 
-  const pinned = APPS.filter((a) => a.pinned);
   // Characters, notes and apps that are not on the console get a place beside it while they are open.
   const guests = list.filter((w) => !pinned.some((a) => a.id === w.key)).toSorted((a, b) => a.key.localeCompare(b.key));
   const press = (key: string) => {
@@ -386,15 +446,15 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
       <div
         className={phone ? 'desk phone' : 'desk'}
         onContextMenu={(e) => {
-          // Windows and the console keep the browser's own menu, for copying text and links.
-          if (!on || (e.target as Element).closest('.window, .console, .start')) return;
+          // Shift asks for the browser's own menu.
+          const found = on && !e.shiftKey ? menuFor(e.target as Element) : null;
+          if (!found) return;
           e.preventDefault();
-          const id = (e.target as Element).closest<HTMLElement>('[data-team]')?.dataset.team;
-          setContext({
-            x: Math.min(e.clientX, innerWidth - 236),
-            y: Math.min(e.clientY, innerHeight - 270),
-            ...(id !== undefined && { team: id }),
-          });
+          // The menu key has no pointer, so the menu opens on the thing itself.
+          const box = (e.target as Element).getBoundingClientRect();
+          const byKey = e.clientX === 0 && e.clientY === 0;
+          setMenu(false);
+          setContext({ ...found, x: byKey ? box.left : e.clientX, y: byKey ? box.bottom : e.clientY });
         }}
       >
         {colours.steel !== undefined && (
@@ -496,22 +556,12 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
               />
             )}
             {context && (
-              <ul className="context" role="menu" style={{ left: context.x, top: context.y }}>
-                {(context.team === undefined ? deskItems : teamItems(context.team)).map(([name, sign, run]) => (
-                  <li key={name} role="none">
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setContext(null);
-                        run();
-                      }}
-                    >
-                      <Icon sign={sign} /> {name}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <Menu
+                menu={context}
+                onClose={() => {
+                  setContext(null);
+                }}
+              />
             )}
             {menu && (
               <Start
@@ -544,7 +594,11 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
                       key={a.id}
                       type="button"
                       className="key"
+                      data-key={a.id}
                       data-group={a.group}
+                      onAuxClick={(e) => {
+                        if (e.button === 1) change((w) => windows.close(w, a.id));
+                      }}
                       aria-label={a.name}
                       aria-pressed={open_ !== undefined && open_ === top}
                       data-running={open_ !== undefined}
@@ -570,6 +624,10 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
                       key={w.key}
                       type="button"
                       className="key"
+                      data-key={w.key}
+                      onAuxClick={(e) => {
+                        if (e.button === 1) change((x) => windows.close(x, w.key));
+                      }}
                       aria-label={app.title}
                       aria-pressed={w === top}
                       data-running

@@ -1,12 +1,16 @@
-import { lineups, lineupSource, type Lineup } from '@teamdex/game-brown-dust-2';
+import { brownDust2 as pack, lineups, lineupSource, type Lineup } from '@teamdex/game-brown-dust-2';
+import { useMemo } from 'react';
 import { useTeamdex } from '../context.ts';
+import { playTeam } from '../fighters.ts';
 import { arrange } from '../formation.ts';
 import { Link, useQuery } from '../router.tsx';
 import { Choice, ClearFilters, MineFilter, SearchBox } from '../ui/Filters.tsx';
 import { Portrait } from '../ui/Picture.tsx';
+import { short } from '../scene/short.ts';
+import { newTeam } from '../save.ts';
 import { matches } from '../units.ts';
 
-function Team({ lineup }: { lineup: Lineup }) {
+function Team({ lineup, damage }: { lineup: Lineup; damage: number }) {
   const { save, byId, dispatch, open } = useTeamdex();
   const hasList = Object.keys(save.owned).length > 0;
   const have = lineup.members.filter((m) => byId.get(m.unitId)?.mine).length;
@@ -34,7 +38,7 @@ function Team({ lineup }: { lineup: Lineup }) {
           const unit = byId.get(m.unitId);
           if (!unit) return null;
           return (
-            <li key={m.unitId}>
+            <li key={m.unitId} data-costume={m.unitId}>
               <Link
                 to={`/characters/${unit.slug}?costume=${unit.id}`}
                 title={unit.name}
@@ -49,13 +53,15 @@ function Team({ lineup }: { lineup: Lineup }) {
               <small>
                 +{m.level}
                 {m.burst > 0 && ` Burst ${m.burst}`}
+                {unit.mine && `, yours +${save.owned[unit.id] ?? 0}`}
               </small>
             </li>
           );
         })}
       </ol>
       <p className="muted">
-        {lineup.kind === 'physical' ? 'Physical' : 'Magic'}. {lineup.opening} SP on turn 1.{' '}
+        {lineup.kind === 'physical' ? 'Physical' : 'Magic'}. {lineup.opening} SP on turn 1. About {short(damage)} in
+        your fight{hasList && ', at your levels'}.{' '}
         {hasList &&
           (have === lineup.members.length ? 'You have everyone.' : `You have ${have} of ${lineup.members.length}.`)}
       </p>
@@ -65,15 +71,29 @@ function Team({ lineup }: { lineup: Lineup }) {
 
 /** Teams other people run. */
 export function Lineups() {
-  const { byId } = useTeamdex();
+  const { byId, save } = useTeamdex();
   const { query } = useQuery();
   const kind = query.get('kind');
-  const found = lineups.filter(
+  // Each one plays the fight set in Battle, with his own levels.
+  const damage = useMemo(() => {
+    const start = pack.sharedResource?.start ?? 0;
+    const play = (l: Lineup) => {
+      const slots = arrange(
+        l.members.map((m) => m.unitId),
+        byId,
+      );
+      return playTeam({ ...newTeam(l.id, l.name), slots }, byId, save, start).total;
+    };
+    return new Map(lineups.map((l) => [l.id, play(l)]));
+  }, [byId, save]);
+  const isRanked = query.get('sort') === 'damage';
+  const matching = lineups.filter(
     (l) =>
       (kind === null || l.kind === kind) &&
       (!query.has('mine') || l.members.every((m) => byId.get(m.unitId)?.mine)) &&
       matches(query.get('q') ?? '', `${l.name} ${l.members.map((m) => byId.get(m.unitId)?.name ?? '').join(' ')}`),
   );
+  const found = isRanked ? matching.toSorted((a, b) => (damage.get(b.id) ?? 0) - (damage.get(a.id) ?? 0)) : matching;
   return (
     <div className="app">
       <div className="filters">
@@ -87,13 +107,14 @@ export function Lineups() {
           ]}
         />
         <MineFilter text="I have everyone" />
+        <Choice name="sort" label="Sort" options={[['damage', 'Strongest for me']]} />
       </div>
       <p className="count">
         {found.length} {found.length === 1 ? 'team' : 'teams'} <ClearFilters />
       </p>
       <ul className="lineups">
-        {found.slice(0, 40).map((l) => (
-          <Team key={l.id} lineup={l} />
+        {found.map((l) => (
+          <Team key={l.id} lineup={l} damage={damage.get(l.id) ?? 0} />
         ))}
       </ul>
       {found.length === 0 && <p>No team matches.</p>}

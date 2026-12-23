@@ -18,6 +18,7 @@ import { Backdrop } from './backdrop.ts';
 import { dropCartridge, makeCartridge, type Label } from './cartridge.ts';
 import { CARD, drawn, glow, makeCard, type BoardCard } from './card.ts';
 import type { Place } from './places.ts';
+import { short } from './short.ts';
 import { discard, ease, Stage } from './stage.ts';
 
 /** One thing to show: a card acts, or damage over time lands. */
@@ -33,9 +34,6 @@ const FONT = '"Dela Gothic One", sans-serif';
 const STEP_X = 2.5;
 const STEP_Z = 1.75;
 const CORE = new Vector3(0, 1.98, -7.6);
-
-export const short = (n: number): string =>
-  n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e4 ? `${Math.round(n / 1000)}K` : Math.round(n).toLocaleString('en');
 
 interface Flying {
   readonly thing: Sprite | Mesh<PlaneGeometry, MeshBasicMaterial>;

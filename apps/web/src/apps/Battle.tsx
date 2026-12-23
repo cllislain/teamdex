@@ -3,12 +3,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTeamdex } from '../context.ts';
 import { useStillness } from '../desk/useDesk.ts';
 import { playTeam } from '../fighters.ts';
-import { Arena, short, type Step } from '../scene/arena.ts';
+import { Arena, type Step } from '../scene/arena.ts';
+import { short } from '../scene/short.ts';
 import type { BoardCard } from '../scene/card.ts';
 import { pictureAt, placeOf } from '../scene/places.ts';
 import { leadOf } from '../lead.ts';
 import { currentTeam } from '../state.ts';
 import { FoeEditor } from '../ui/FoeEditor.tsx';
+import { BestOrder } from '../ui/BestOrder.tsx';
 import { LevelsNote } from '../ui/Level.tsx';
 import { Meter } from '../ui/Meter.tsx';
 import { Portrait } from '../ui/Picture.tsx';
@@ -47,7 +49,8 @@ export function Battle() {
   const [step, setStep] = useState(-1);
   const [fast, setFast] = useState(false);
   const [chosen, setChosen] = useState<string | null>(null);
-  const [ranked, setRanked] = useState(false);
+  // Many teams take a moment to play, so then he has to ask.
+  const [ranked, setRanked] = useState(save.teams.length <= 12);
   const editing = byId.get(chosen ?? '') ?? byId.get(team.slots.at(-1)?.unitId ?? '');
 
   const steps = useMemo(
@@ -212,7 +215,22 @@ export function Battle() {
         </div>
       </div>
 
-      <LevelsNote units={team.slots.flatMap((s) => byId.get(s.unitId) ?? [])} />
+      <div className="row">
+        <BestOrder team={team} />
+        {Object.keys(plan).length > 0 && (
+          <button
+            type="button"
+            title="Forgets every move you changed for this team"
+            onClick={() => {
+              const { [team.id]: _, ...plans } = save.plans;
+              dispatch({ type: 'set', part: { plans }, say: 'Everyone uses their skill whenever they can.' });
+            }}
+          >
+            Forget my moves
+          </button>
+        )}
+        <LevelsNote units={team.slots.flatMap((s) => byId.get(s.unitId) ?? [])} />
+      </div>
       <div className="scroll-x">
         <table className="moves">
           <thead>
@@ -235,7 +253,7 @@ export function Battle() {
               if (!unit) return null;
               const total = log.byUnit.get(unit.id) ?? 0;
               return (
-                <tr key={unit.id}>
+                <tr key={unit.id} data-costume={unit.id}>
                   <th scope="row">
                     <button
                       type="button"

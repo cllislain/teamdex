@@ -1,5 +1,21 @@
 # Release notes
 
+## 2026-12-23, quality of life
+
+- Right-click a costume anywhere: open the page, add to the team, damage, raise or lower the level, potentials, favourite.
+- Best order: one button tries every action order in your fight and keeps the strongest. In Teams and Battle.
+- Teams: your own costumes first, strongest on top. Double-click finds a place. Arrange for me. Copy as text.
+- Damage fills in the team's buffs by itself. Meta teams shows all 100 (it stopped at 40) with the damage at your levels, and can
+  sort by it.
+- My costumes: potentials for the whole list at once, and a new import shows what is new or changed.
+- Undo works for everything: levels, tier lists, tasks, codes, pulls, notes, even a loaded backup.
+- teamdex keeps your save as every day began, for 60 days. Settings can go back to any of them.
+- The bar: right-click to keep or remove apps, middle click to close. Windows open where you closed them.
+- Keys: / to search, Alt 1 to 9 for the bar, Alt ` for the next window, ? for all of them. Numbers go up and down with the arrows.
+- Tier list: press 1 to 5, drop in front of someone, only yours. Today: tick all, and codes that end soon. Pulls raise your levels.
+- Characters: to the next one with an arrow, the teams they are on, and how many meta teams use them.
+- Fixed: a new note opens at once, and "Open team" stands out with dark labels too.
+
 ## 2026-12-23, last of the day
 
 - Your own levels count now: SP, cooldowns, battle, damage and the back of the cartridge. Costumes that are not on your list still

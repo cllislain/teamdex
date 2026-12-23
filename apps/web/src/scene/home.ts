@@ -237,8 +237,8 @@ export class HomeScene {
       entry ??= this.add(
         team,
         key,
-        { ...goal, y: this.fresh && !this.calm ? -goal.size : goal.y + 30 },
-        this.fresh ? 0.25 + Math.min(i, 9) * 0.07 : 0,
+        { ...goal, y: this.seated ? goal.y : this.fresh && !this.calm ? -goal.size : goal.y + 30 },
+        this.fresh && !this.seated ? 0.25 + Math.min(i, 9) * 0.07 : 0,
       );
       if (entry.wait > 0) {
         entry.wait -= step;

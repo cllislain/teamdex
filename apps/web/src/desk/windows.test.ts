@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   boxOf,
   close,
+  cycle,
   fit,
   focus,
   hide,
@@ -14,6 +15,7 @@ import {
   resize,
   snapAt,
   topWindow,
+  turnTo,
 } from './windows.ts';
 
 const desk = { w: 1400, h: 800 };
@@ -26,6 +28,20 @@ describe('windows', () => {
     expect(keyOf('/gear?q=a')).toBe('gear');
     expect(open(two, '/gear', size, desk)).toHaveLength(2);
     expect(two.map((w) => w.key)).toEqual(['gear', 'characters/tyr']);
+  });
+
+  it('turns to another page in the same window, or to the window that has it', () => {
+    const next = turnTo(two, 'characters/tyr', '/characters/rou');
+    expect(next.map((w) => w.key)).toEqual(['gear', 'characters/rou']);
+    expect(next[1]).toMatchObject({ x: two[1]?.x, w: two[1]?.w });
+    const both = open(two, '/characters/rou', size, desk);
+    expect(turnTo(both, 'characters/tyr', '/characters/rou').map((w) => w.key)).toEqual(['gear', 'characters/rou']);
+  });
+
+  it('goes round through the windows', () => {
+    expect(topWindow(cycle(two))?.key).toBe('gear');
+    expect(topWindow(cycle(cycle(two)))?.key).toBe('characters/tyr');
+    expect(cycle(hideAll(two))).toEqual(hideAll(two));
   });
 
   it('never keeps an address too long to be saved', () => {

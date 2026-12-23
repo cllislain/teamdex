@@ -49,7 +49,7 @@ export function MyLevel({ unit }: { unit: Unit }) {
 }
 
 /** Whether the skill potentials of a costume are open. Only matters for one he has. */
-export function MyPotentials({ unit }: { unit: Unit }) {
+export function MyPotentials({ unit, short = false }: { unit: Unit; short?: boolean }) {
   const { save, dispatch } = useTeamdex();
   const { potentials } = save;
   const isOpen = potentials.includes(unit.id);
@@ -57,13 +57,14 @@ export function MyPotentials({ unit }: { unit: Unit }) {
     <label className="check">
       <input
         type="checkbox"
+        aria-label={short ? `Skill potentials of ${unit.name} open` : undefined}
         checked={isOpen}
         onChange={() => {
           const next = isOpen ? potentials.filter((id) => id !== unit.id) : [...potentials, unit.id];
           dispatch({ type: 'set', part: { potentials: next } });
         }}
       />
-      Skill potentials open
+      {short ? <span title="Skill potentials open">Pot.</span> : 'Skill potentials open'}
     </label>
   );
 }

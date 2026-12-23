@@ -107,7 +107,7 @@ async function visit(options, change = () => {}) {
     await page.locator('.status', { hasText: /^Saved$/ }).waitFor();
   };
   const win = (name) => page.getByRole('dialog', { name, exact: true });
-  const button = (name, scope = page) => scope.getByRole('button', { name, exact: true });
+  const button = (name, scope = page) => scope.getByRole('button', { name, exact: typeof name === 'string' });
   const drag = async (fromX, fromY, toX, toY) => {
     await page.mouse.move(fromX, fromY);
     await page.mouse.down();
@@ -170,13 +170,15 @@ if (wants('home')) {
   await saved();
   ok('a click picks one too, and it is saved', state.save.currentId === 'nuke');
   await button('Fight', now).click();
-  ok('Fight opens the battle', await win('Battle').isVisible());
+  await win('Battle').waitFor();
+  ok('Fight opens the battle', true);
   await page.waitForTimeout(400);
   ok('the shelf steps aside', !(await shelf.isVisible()));
   await button('Close Battle').click();
   await button('Open team', now).click();
   const teams = win('Teams');
-  ok('Open team opens the board', await teams.isVisible());
+  await teams.waitFor();
+  ok('Open team opens the board', true);
   await teams.locator('.place-now').click();
   await button('Neon street', teams).click();
   await saved();
@@ -191,7 +193,24 @@ if (wants('home')) {
   ok('an empty team offers to be built', true);
   await button('Physical nuke', shelf).click();
   await now.getByRole('link', { name: 'Tyr' }).click();
-  ok('a face opens its character', await win('Tyr').isVisible());
+  await win('Tyr').waitFor();
+  ok('a face opens its character', true);
+  await button('Next character', win('Tyr')).click();
+  await page.waitForTimeout(150);
+  ok(
+    'and turns to the next one in the same window',
+    (await win('Tyr').count()) === 0 && (await page.locator('.window.top').count()) === 1,
+  );
+  await page.keyboard.press('Alt+d');
+  await button('Valze, Night of Betrayal', shelf).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Rename' }).click();
+  await win('Teams').getByRole('textbox', { name: 'Team name' }).fill('Bleed');
+  await page.keyboard.press('Enter');
+  await saved();
+  ok(
+    'a cartridge can be renamed from its menu',
+    state.save.teams.some((t) => t.name === 'Bleed'),
+  );
   ok('no errors at home', state.errors.length === 0, state.errors.slice(0, 3).join(' | '));
   await context.close();
 }
@@ -265,11 +284,43 @@ if (wants('desk')) {
   await button('Close Settings').click();
   ok('close removes it', (await win('Settings').count()) === 0);
 
+  // ---- the bar ----
+  await icon('Gallery').click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Take off the bar' }).click();
+  ok('a key can leave the bar', (await icon('Gallery').count()) === 0);
+  await button('All apps').click();
+  await page
+    .locator('.start-apps')
+    .getByRole('button', { name: /^Guide/ })
+    .click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Keep on the bar' }).click();
+  ok('and another app can get one', await icon('Guide').isVisible());
+  await page.keyboard.press('Alt+1');
+  await win('Characters').waitFor();
+  await page.keyboard.press('/');
+  ok(
+    'a slash goes to the search',
+    await win('Characters')
+      .getByRole('searchbox')
+      .evaluate((e) => e === document.activeElement),
+  );
+  await icon('Characters').click({ button: 'middle' });
+  ok('a middle click closes the window', (await win('Characters').count()) === 0);
+  await icon('Teams').click();
+  const wide = await box();
+  await drag(wide.x + 300, wide.y + 20, wide.x + 260, wide.y + 90);
+  const put = await show();
+  await button('Close Teams').click();
+  await icon('Teams').click();
+  await win('Teams').waitFor();
+  ok('a window opens where it was closed', (await show()) === put, `${put} ${await show()}`);
+
   // ---- start menu and search ----
   await page.keyboard.press('Control+k');
   const search = page.getByRole('combobox', { name: 'Search everything' });
   await search.fill('dominant san');
-  ok('search finds a costume', (await page.getByRole('option').first().innerText()).includes('Dominant Santa'));
+  const hit = await page.locator('.hits [role=option]').first().innerText();
+  ok('search finds a costume', hit.includes('Dominant Santa'), hit);
   await page.keyboard.press('Enter');
   await win('Valze').waitFor();
   ok('Enter opens it on the right costume', page.url().endsWith('?costume=valze-dominant-santa'), page.url());
@@ -361,6 +412,13 @@ if (wants('apps')) {
   await button('Favourites', people).click();
   ok('favourites', (await tiles(people)) === 1);
   await open('/costumes');
+  await win('Costumes').locator('[data-costume="rou-red-riding-hood"]').click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Raise to +2' }).click();
+  await saved();
+  ok('a right click raises a level', state.save.owned['rou-red-riding-hood'] === 2);
+  await page.keyboard.press('Control+z');
+  await saved();
+  ok('and Ctrl Z takes it back', state.save.owned['rou-red-riding-hood'] === 1);
   ok('lists all 194 costumes', (await tiles(win('Costumes'))) === 194);
   const broken = await page.evaluate(async () => {
     const images = [...document.images];
@@ -428,6 +486,13 @@ if (wants('apps')) {
       Object.keys(state.save.owned).length === had + 3,
     JSON.stringify(state.save.owned),
   );
+  await button(/^Open for all/, mine).click();
+  await saved();
+  ok(
+    'potentials open for the whole list',
+    state.save.potentials.length === had + 3,
+    String(state.save.potentials.length),
+  );
   await level('Valze (Dominant Santa)').selectOption('5');
   await saved();
   ok('a level can be changed by hand', state.save.owned['valze-dominant-santa'] === 5);
@@ -470,6 +535,11 @@ if (wants('apps')) {
   const who = async (row, col) => (await tile(row, col).getAttribute('aria-label')).split(': ')[1];
   await page.waitForTimeout(250);
   ok('the board shows the open team', (await who(1, 1)).startsWith('Tyr'));
+  ok(
+    'he picks from what he has',
+    (await teams.locator('.pool .tile').count()) === Object.keys(state.save.owned).length,
+  );
+  await button('All', teams).click();
   await move(tile(1, 1), tile(0, 3));
   ok('drag to an empty tile', (await who(0, 3)).startsWith('Tyr') && (await who(1, 1)) === 'empty');
   await move(teams.locator('[data-unit="darian-prophetic-dream"]'), tile(0, 3));
@@ -496,6 +566,19 @@ if (wants('apps')) {
   await tile(1, 1).focus();
   await page.keyboard.press('Enter');
   ok('the keyboard can place her too', (await who(1, 1)).startsWith('Tyr'));
+  await teams.locator('[data-tile="1,1"]').focus();
+  await page.keyboard.press('Delete');
+  await teams.locator('[data-unit="tyr-starlight-guardian"]').dblclick();
+  await saved();
+  ok(
+    'a double click finds her a place',
+    state.save.teams[0].slots.some((s) => s.unitId === 'tyr-starlight-guardian'),
+  );
+  await button('Copy as text', teams).click();
+  ok(
+    'a team can be copied as text',
+    (await page.evaluate(() => navigator.clipboard.readText())).includes('1. Liberta'),
+  );
   await teams.getByRole('button', { name: /Heal$/ }).click();
   const healers = await teams.locator('.pool .tile').count();
   ok('a missing buff shows who gives it', healers > 0 && healers < 60, String(healers));
@@ -509,6 +592,8 @@ if (wants('apps')) {
   await button('Restore', win('Bin')).click();
   await saved();
   ok('and can come back', state.save.bin.length === 0 && state.save.teams.length === 3, names());
+  await open('/lineups?q=');
+  ok('all 100 meta teams are there', (await win('Meta teams').locator('.lineup').count()) === 100);
   await open('/lineups?q=dominant%20santa');
   await button('Copy to my teams', win('Meta teams')).first().click();
   await saved();
@@ -539,11 +624,15 @@ if (wants('apps')) {
   const firstMove = battle.locator('.move').first();
   await firstMove.click();
   ok('a click changes what someone does', (await firstMove.innerText()).includes('Basic'), await firstMove.innerText());
-  await button('Compare them in this fight', battle).click();
+  await button('Best order', battle).click();
+  await page.locator('.toast').getByText(/order/).waitFor();
+  ok('it looks for the best order', true);
   ok('all teams are ranked', (await battle.locator('.ranking li').count()) === 4);
   await open('/damage');
   const damage = win('Damage');
   const average = async () => Number((await damage.locator('.results dd').first().innerText()).replaceAll(',', ''));
+  ok('buffs come from the team by themselves', await damage.getByText(/who act first/).isVisible());
+  await button('Clear', damage).click();
   const plain = await average();
   await damage.getByRole('button', { name: /^Take them from/ }).click();
   ok('buffs from the team raise the damage', (await average()) > plain * 1.5, `${plain} to ${await average()}`);
@@ -558,6 +647,14 @@ if (wants('apps')) {
   await move(tiers.locator('.pool-chips .chip').first(), tiers.locator('[data-tier="0"] .chips'));
   await saved();
   ok('a chip drops into a tier', state.save.tiers[0].rows[0].units.length === 1);
+  await tiers.locator('.pool-chips .chip').first().click();
+  await page.keyboard.press('2');
+  await saved();
+  ok('a number key does too', state.save.tiers[0].rows[1].units.length === 1);
+  await button('Empty', tiers).click();
+  await button('Undo', page.locator('.toast')).click();
+  await saved();
+  ok('an emptied list comes back', state.save.tiers[0].rows[1].units.length === 1);
   await button("Fill in BD2 Guide's", tiers).click();
   const chips = await tiers.locator('.tier .chip').count();
   ok('the guide fills the list', chips === 100, String(chips));
@@ -567,6 +664,12 @@ if (wants('apps')) {
   await button('Add', win('Today')).click();
   await saved();
   ok('tasks are saved', state.save.tasks[0].done !== null && state.save.tasks.at(-1).text === 'Feed the cat');
+  await button('All done', win('Today')).first().click();
+  await saved();
+  ok(
+    'a whole day is ticked at once',
+    state.save.tasks.filter((t) => t.every === 'day').every((t) => t.done !== null),
+  );
   await open('/codes');
   await button('Copy', win('Codes')).first().click();
   ok('a code is copied', (await page.evaluate(() => navigator.clipboard.readText())) === 'BD2RADIOSANTA');
@@ -576,10 +679,12 @@ if (wants('apps')) {
   await pulls.getByRole('button', { name: /Eclipse/ }).click();
   await button('Log it', pulls).click();
   await saved();
-  ok('a pull is logged', state.save.pulls.length === 1);
+  ok(
+    'a pull is logged, and is on his list',
+    state.save.pulls.length === 1 && state.save.owned['eclipse-nightmare-bunny'] === 0,
+  );
   await open('/files');
   await button('New note', win('Notes')).click();
-  await button('Open it', win('Notes')).click();
   await win('Note 1').getByRole('textbox', { name: 'Text' }).fill('save for Valze');
   await saved();
   ok('a note is saved', state.save.files[0].text === 'save for Valze');

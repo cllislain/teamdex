@@ -66,10 +66,25 @@ export function DamageApp() {
   const attackers = units.filter((u) => u.skill?.attack && u.attributes);
   const last = team.slots.findLast((s) => byId.get(s.unitId)?.skill?.attack)?.unitId;
   const unit = attackers.find((u) => u.id === (query.get('unit') ?? last)) ?? attackers[0];
-  const [buffs, setBuffs] = useState<Buffs>(NONE);
-  const [chains, setChains] = useState(0);
+  /** What he typed himself. Until then the team's own buffs count. */
+  const [typed, setTyped] = useState<{ readonly buffs: Buffs; readonly chains: number } | null>(null);
   if (!unit?.skill?.attack || !unit.attributes) return null;
+  const at = team.slots.findIndex((s) => s.unitId === unit.id);
+  const before = team.slots
+    .slice(0, Math.max(0, at))
+    .flatMap((s) => (team.held.includes(s.unitId) ? [] : (byId.get(s.unitId) ?? [])));
+  const fromTeam = {
+    buffs: buffsFrom(unit, before),
+    chains: before.reduce((sum, u) => sum + (u.skill?.chain ?? 0), 0),
+  };
+  const { buffs, chains } = typed ?? fromTeam;
   const { attack, dots = [] } = unit.skill;
+  const isHere = (u: Unit) => team.slots.some((s) => s.unitId === u.id);
+  const groups = [
+    [team.name, attackers.filter(isHere)],
+    ['Mine', attackers.filter((u) => u.mine && !isHere(u))],
+    ['Everyone else', attackers.filter((u) => !u.mine && !isHere(u))],
+  ] as const;
   const { level } = unit;
   const stats = statsOf(save, unit);
   const { fight } = save;
@@ -106,10 +121,6 @@ export function DamageApp() {
       gain: average > 0 ? skillWith({ ...buffs, [key]: buffs[key] + 50 }, 'average') / average - 1 : 0,
     }))
     .toSorted((a, b) => b.gain - a.gain);
-  const at = team.slots.findIndex((s) => s.unitId === unit.id);
-  const before = team.slots
-    .slice(0, Math.max(0, at))
-    .flatMap((s) => (team.held.includes(s.unitId) ? [] : (byId.get(s.unitId) ?? [])));
   // One quiet turn of the battle gives the damage over time, buffs left out.
   const alone = playFight(
     [{ id: unit.id, ...unit.attributes, skill: unit.skill, level, sp: 0, cooldown: 99, stats, held: false }],
@@ -121,7 +132,7 @@ export function DamageApp() {
   return (
     <div className="app damage">
       <div className="damage-head">
-        <span className="art" data-element={unit.attributes.element}>
+        <span className="art" data-element={unit.attributes.element} data-costume={unit.id}>
           <Portrait unit={unit} />
         </span>
         <div>
@@ -130,14 +141,22 @@ export function DamageApp() {
             <select
               value={unit.id}
               onChange={(e) => {
+                setTyped(null);
                 setQuery({ unit: e.target.value });
               }}
             >
-              {attackers.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.character}, {u.costume}
-                </option>
-              ))}
+              {groups.map(
+                ([name, list]) =>
+                  list.length > 0 && (
+                    <optgroup key={name} label={name}>
+                      {list.map((u) => (
+                        <option key={u.id} value={u.id}>
+                          {u.character}, {u.costume}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ),
+              )}
             </select>
           </label>
           <p>
@@ -176,6 +195,9 @@ export function DamageApp() {
         </section>
         <section>
           <h3>Buffs up when it lands</h3>
+          {typed === null && before.length > 0 && (
+            <p className="muted">From {before.map((u) => u.character).join(', ')}, who act first.</p>
+          )}
           <div className="numbers">
             {(Object.keys(BUFFS) as (keyof Buffs)[]).map((key) => (
               <NumberField
@@ -185,7 +207,7 @@ export function DamageApp() {
                 value={buffs[key]}
                 max={5000}
                 onChange={(value) => {
-                  setBuffs({ ...buffs, [key]: value });
+                  setTyped({ buffs: { ...buffs, [key]: value }, chains });
                 }}
               />
             ))}
@@ -194,18 +216,18 @@ export function DamageApp() {
               value={chains}
               max={99}
               onChange={(n) => {
-                setChains(Math.round(n));
+                setTyped({ buffs, chains: Math.round(n) });
               }}
             />
           </div>
           <div className="row">
             <button
               type="button"
+              aria-pressed={typed === null && before.length > 0}
               disabled={before.length === 0}
               title={before.length === 0 ? `${unit.character} has nobody acting first on ${team.name}` : undefined}
               onClick={() => {
-                setBuffs(buffsFrom(unit, before));
-                setChains(before.reduce((sum, u) => sum + (u.skill?.chain ?? 0), 0));
+                setTyped(null);
               }}
             >
               Take them from {team.name}
@@ -213,8 +235,7 @@ export function DamageApp() {
             <button
               type="button"
               onClick={() => {
-                setBuffs(NONE);
-                setChains(0);
+                setTyped({ buffs: NONE, chains: 0 });
               }}
             >
               Clear

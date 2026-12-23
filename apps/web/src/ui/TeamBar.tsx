@@ -1,6 +1,7 @@
 import { brownDust2 as pack } from '@teamdex/game-brown-dust-2';
 import { useState } from 'react';
 import { useTeamdex } from '../context.ts';
+import { useQuery } from '../router.tsx';
 import type { SavedTeam } from '../save.ts';
 
 interface Props {
@@ -12,7 +13,14 @@ interface Props {
 /** Which team is open, and what can be done with it. */
 export function TeamBar({ teams, team, canUndo }: Props) {
   const { dispatch, open } = useTeamdex();
-  const [name, setName] = useState<string | null>(null);
+  const { query, setQuery } = useQuery();
+  const [typed, setName] = useState<string | null>(null);
+  // The menu on the shelf asks for a rename in the address.
+  const name = typed ?? (query.has('rename') ? team.name : null);
+  const stop = () => {
+    setName(null);
+    setQuery({ rename: null });
+  };
   if (name !== null) {
     return (
       <form
@@ -20,7 +28,7 @@ export function TeamBar({ teams, team, canUndo }: Props) {
         onSubmit={(e) => {
           e.preventDefault();
           dispatch({ type: 'rename-team', name });
-          setName(null);
+          stop();
         }}
       >
         <input
@@ -28,12 +36,15 @@ export function TeamBar({ teams, team, canUndo }: Props) {
           aria-label="Team name"
           maxLength={60}
           autoFocus
+          onFocus={(e) => {
+            e.target.select();
+          }}
           value={name}
           onChange={(e) => {
             setName(e.target.value);
           }}
           onKeyDown={(e) => {
-            if (e.key === 'Escape') setName(null);
+            if (e.key === 'Escape') stop();
           }}
         />
         <button type="submit">Save name</button>

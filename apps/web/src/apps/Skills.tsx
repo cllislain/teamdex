@@ -64,7 +64,7 @@ export function Skills() {
       </p>
       <ul className="skill-list">
         {found.slice(0, 80).map((u) => (
-          <li key={u.id}>
+          <li key={u.id} data-costume={u.id}>
             <span className="art" data-element={u.attributes?.element}>
               <Portrait unit={u} lazy />
             </span>

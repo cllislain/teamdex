@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useTeamdex } from '../context.ts';
 import { Icon } from '../desk/icons.tsx';
 import { usePlace } from '../router.tsx';
@@ -10,7 +9,6 @@ type File = Save['files'][number];
 export function Files() {
   const { save, dispatch, open } = useTeamdex();
   const files = save.files.toSorted((a, b) => b.changed - a.changed);
-  const [made, setMade] = useState<string | null>(null);
   return (
     <div className="app">
       <div className="row">
@@ -21,21 +19,11 @@ export function Files() {
             const id = crypto.randomUUID();
             const file: File = { id, name: `Note ${save.files.length + 1}`, text: '', changed: Date.now() };
             dispatch({ type: 'set', part: { files: [file, ...save.files] } });
-            setMade(id);
+            open(`/files/${id}`);
           }}
         >
           New note
         </button>
-        {made !== null && save.files.some((f) => f.id === made) && (
-          <button
-            type="button"
-            onClick={() => {
-              open(`/files/${made}`);
-            }}
-          >
-            Open it
-          </button>
-        )}
       </div>
       {files.length === 0 && (
         <p className="muted">No notes yet. Notes on a single costume live on its character&apos;s page.</p>
@@ -64,7 +52,6 @@ export function Files() {
 export function FileWindow() {
   const { save, dispatch } = useTeamdex();
   const { to } = usePlace();
-  const [sure, setSure] = useState(false);
   const id = to.split('?')[0]?.split('/')[2];
   const file = save.files.find((f) => f.id === id);
   if (!file) return null;
@@ -86,14 +73,11 @@ export function FileWindow() {
         <button
           type="button"
           onClick={() => {
-            if (sure) dispatch({ type: 'set', part: { files: save.files.filter((f) => f !== file) } });
-            else setSure(true);
-          }}
-          onBlur={() => {
-            setSure(false);
+            const files = save.files.filter((f) => f !== file);
+            dispatch({ type: 'set', part: { files }, say: `${file.name} is deleted.` });
           }}
         >
-          {sure ? 'Really delete' : 'Delete'}
+          Delete
         </button>
       </div>
       <textarea

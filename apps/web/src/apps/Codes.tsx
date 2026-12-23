@@ -11,8 +11,8 @@ export function Codes() {
   const today = gameDay(useMinute().getTime(), save.desk.resetHour);
   const [code, setCode] = useState('');
   const [copied, setCopied] = useState<string | null>(null);
-  const write = (codes: Save['codes']) => {
-    dispatch({ type: 'set', part: { codes } });
+  const write = (codes: Save['codes'], say?: string) => {
+    dispatch({ type: 'set', part: { codes }, ...(say !== undefined && { say }) });
   };
   const over = (c: Save['codes'][number]) => c.until !== null && daysUntil(c.until, today) < 0;
   const order = (c: Save['codes'][number]) => (c.used ? 2 : 0) + (over(c) ? 1 : 0);
@@ -67,7 +67,10 @@ export function Codes() {
                 aria-label={`Remove ${c.code}`}
                 title="Remove"
                 onClick={() => {
-                  write(save.codes.filter((x) => x.code !== c.code));
+                  write(
+                    save.codes.filter((x) => x.code !== c.code),
+                    `${c.code} is off the list.`,
+                  );
                 }}
               >
                 <Icon sign="close" />

@@ -4,6 +4,7 @@ import { extname, join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { PICTURE_SETS, pictureSets, type PictureSet } from '@teamdex/game-brown-dust-2';
 import { saveSchema, type Start } from '../src/save.ts';
+import { backupsOf, keepDay, listBackups } from './backups.ts';
 import { readSave, writeSave } from './save-file.ts';
 
 export interface Folders {
@@ -96,6 +97,7 @@ async function sendFile(req: IncomingMessage, res: ServerResponse, path: string,
 export function createHandler(folders: Folders): RequestListener {
   let pictures: Pictures | null = null;
   let saving: Promise<unknown> = Promise.resolve();
+  const backups = backupsOf(folders.saveFile);
 
   async function start(res: ServerResponse): Promise<void> {
     const found = await findPictures(folders.pictures);
@@ -123,7 +125,11 @@ export function createHandler(folders: Folders): RequestListener {
     const parsed = saveSchema.safeParse(body);
     if (!parsed.success) return void res.writeHead(400).end();
     // One write at a time, in the order they came.
-    const write = saving.then(() => writeSave(folders.saveFile, parsed.data));
+    const write = saving.then(async () => {
+      // A backup is a bonus: a full disk, or no save to keep yet, must not stop saving.
+      await keepDay(folders.saveFile, backups).catch(() => undefined);
+      await writeSave(folders.saveFile, parsed.data);
+    });
     saving = write.catch(() => undefined);
     await write;
     res.writeHead(204).end();
@@ -144,6 +150,17 @@ export function createHandler(folders: Folders): RequestListener {
     if (path === '/api/save' && req.method === 'PUT') return save(req, res);
     if (req.method !== 'GET') return void res.writeHead(405).end();
     if (path === '/api/start') return start(res);
+    if (path === '/api/backups') {
+      sendJson(res, 200, await listBackups(backups));
+      return;
+    }
+    const day = /^\/api\/backups\/(\d{4}-\d\d-\d\d)$/.exec(path)?.[1];
+    if (day !== undefined) {
+      const old = (await listBackups(backups)).includes(day) ? await readSave(join(backups, `${day}.json`)) : null;
+      if (old) sendJson(res, 200, old);
+      else res.writeHead(404).end();
+      return;
+    }
 
     const asset = /^\/assets\/([\w-]+(?:\.[\w-]+)+)$/.exec(path)?.[1];
     const [, set, id] = /^\/pictures\/([a-z]+)\/(\d{1,6})\.png$/.exec(path) ?? [];

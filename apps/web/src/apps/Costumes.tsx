@@ -4,10 +4,16 @@ import { AttributeFilters, ClearFilters, MineFilter, passes, SearchBox } from '.
 import { ElementIcon, Portrait } from '../ui/Picture.tsx';
 import { matches, spOf, type Unit } from '../units.ts';
 
-const SORTS = { character: 'Character', name: 'Costume name', sp: 'Lowest SP first' } as const;
+const SORTS = {
+  character: 'Character',
+  level: 'My level, best first',
+  name: 'Costume name',
+  sp: 'Lowest SP first',
+} as const;
 
 function sorted(units: readonly Unit[], by: string | null): readonly Unit[] {
   if (by === 'name') return units.toSorted((a, b) => a.costume.localeCompare(b.costume));
+  if (by === 'level') return units.toSorted((a, b) => (b.mine ? b.level : -1) - (a.mine ? a.level : -1));
   if (by === 'sp') return units.toSorted((a, b) => (spOf(a) ?? 99) - (spOf(b) ?? 99));
   return units;
 }
@@ -69,7 +75,7 @@ export function Costumes() {
         {sorted(found, by).map((u) => {
           const cost = spOf(u);
           return (
-            <li key={u.id}>
+            <li key={u.id} data-costume={u.id}>
               <Link to={`/characters/${u.slug}?costume=${u.id}`} className="tile">
                 <span className="art" data-element={u.attributes?.element}>
                   <Portrait unit={u} lazy />

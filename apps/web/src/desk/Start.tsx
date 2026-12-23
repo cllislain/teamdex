@@ -43,7 +43,42 @@ export function Start({ onClose, onPower }: Props) {
       onClose();
       open(to);
     };
+    const act = (name: string, about: string, sign: Sign, run: () => void): Hit => ({
+      id: `a ${name}`,
+      name,
+      about,
+      sign,
+      run: () => {
+        onClose();
+        run();
+      },
+    });
+    const { desk } = save;
     const all: Hit[] = [
+      act('New team', 'Do it now', 'teams', () => {
+        dispatch({ type: 'new-team', id: crypto.randomUUID() });
+        open('/teams');
+      }),
+      act('Undo', 'Take the last change back', 'back', () => {
+        dispatch({ type: 'undo' });
+      }),
+      act(
+        desk.levels === 'full' ? 'Count my levels' : 'Count everyone at +5',
+        'Battle, damage and SP',
+        'battle',
+        () => {
+          dispatch({ type: 'desk', part: { levels: desk.levels === 'full' ? 'mine' : 'full' } });
+        },
+      ),
+      act(desk.labels === 'ink' ? 'Light labels' : 'Dark labels', 'Look', 'desk', () => {
+        dispatch({ type: 'desk', part: { labels: desk.labels === 'ink' ? 'paper' : 'ink' } });
+      }),
+      act(desk.volume > 0 ? 'Sound off' : 'Sound on', 'Sound', desk.volume > 0 ? 'mute' : 'sound', () => {
+        dispatch({ type: 'desk', part: { volume: desk.volume > 0 ? 0 : 60 } });
+      }),
+      act('Close all windows', 'Do it now', 'close', () => {
+        dispatch({ type: 'windows', change: () => [] });
+      }),
       ...APPS.map((a): Hit => ({ id: a.id, name: a.name, about: a.about, sign: a.id, run: then(`/${a.id}`) })),
       ...characters.map((c): Hit => ({
         id: `c ${c.slug}`,
@@ -97,7 +132,7 @@ export function Start({ onClose, onPower }: Props) {
         ? 0
         : 1;
     return found.toSorted((a, b) => starts(a) - starts(b)).slice(0, LIMIT);
-  }, [text, units, characters, save.teams, save.files, open, onClose, dispatch]);
+  }, [text, units, characters, save, open, onClose, dispatch]);
 
   return (
     <div className="start" role="dialog" aria-label="All apps">
@@ -139,6 +174,7 @@ export function Start({ onClose, onPower }: Props) {
                 setAt(i);
               }}
               onClick={h.run}
+              data-costume={h.id.startsWith('u ') ? h.id.slice(2) : undefined}
             >
               {h.picture === undefined ? (
                 <Icon sign={h.sign} />
@@ -159,7 +195,7 @@ export function Start({ onClose, onPower }: Props) {
               <ul>
                 {APPS.filter((a) => a.group === group).map((a) => (
                   <li key={a.id}>
-                    <button type="button" data-group={a.group} onClick={go(`/${a.id}`)}>
+                    <button type="button" data-key={a.id} data-group={a.group} onClick={go(`/${a.id}`)}>
                       <span className="app-tile" data-app={a.id}>
                         <Icon sign={a.id} />
                       </span>

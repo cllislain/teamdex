@@ -1,5 +1,6 @@
 import { brownDust2, lineups } from '@teamdex/game-brown-dust-2';
 import { describe, expect, it } from 'vitest';
+import { close, moveTo, open } from './desk/windows.ts';
 import { arrange } from './formation.ts';
 import { anySaveSchema, emptySave, saveSchema, VALZE as VALZE_TEAMS, type GearPiece, type Save } from './save.ts';
 import { createReducer, currentTeam, initialState, onlyWindowsMoved, type Action, type State } from './state.ts';
@@ -265,6 +266,49 @@ describe('the desktop', () => {
     const on = run([{ type: 'favourite', slug: 'valze' }]);
     expect(on.save.favourites).toEqual(['valze']);
     expect(run([{ type: 'favourite', slug: 'valze' }], on).save.favourites).toEqual([]);
+  });
+});
+
+describe('undo for everything', () => {
+  it('takes back a part of the save, and says what happened', () => {
+    const gone = run([{ type: 'set', part: { tasks: [], codes: [] }, say: 'Gone.' }]);
+    expect([gone.save.tasks, gone.note]).toEqual([[], { text: 'Gone.', undo: true }]);
+    expect(run([{ type: 'undo' }], gone).save).toEqual(nuke);
+  });
+
+  it('takes back a loaded backup', () => {
+    const loaded = run([{ type: 'load', save: emptySave() }]);
+    expect(run([{ type: 'undo' }], loaded).save).toEqual(nuke);
+  });
+});
+
+describe('quick ways', () => {
+  it('finds a tile for someone who joins, or says why not', () => {
+    const free = run([{ type: 'take-off', unitId: TYR }]);
+    const joined = run([{ type: 'join', unitId: DARIAN }], free);
+    expect(where(joined, DARIAN)).toBeDefined();
+    expect(run([{ type: 'join', unitId: DARIAN }]).note?.text).toMatch(/team is full/);
+    expect(run([{ type: 'join', unitId: CAT }], free).note?.fix?.label).toBe('Swap to Stray Cat');
+  });
+
+  it('moves a team along the shelf, not off it', () => {
+    const two = run([{ type: 'new-team', id: 'b' }]);
+    const names = (s: State) => s.save.teams.map((t) => t.id);
+    expect(names(run([{ type: 'move-team', id: 'b', by: -1 }], two))).toEqual(['b', 'nuke']);
+    expect(names(run([{ type: 'move-team', id: 'b', by: 1 }], two))).toEqual(['nuke', 'b']);
+  });
+
+  it('opens an app where it was closed', () => {
+    const desk = { w: 1400, h: 800 };
+    const size = { w: 900, h: 600 };
+    const s = run([
+      { type: 'windows', change: (w) => open(w, '/gear', size, desk) },
+      { type: 'windows', change: (w) => moveTo(w, 'gear', { x: 40, y: 50, w: 500, h: 400 }, desk) },
+      { type: 'windows', change: (w) => close(w, 'gear') },
+    ]);
+    const { spots } = s.save.desk;
+    expect(spots?.gear).toEqual({ x: 40, y: 50, w: 500, h: 400, place: 'free' });
+    expect(open([], '/gear', size, desk, spots?.gear)[0]).toMatchObject({ key: 'gear', x: 40, y: 50, w: 500, h: 400 });
   });
 });
 

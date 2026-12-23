@@ -89,6 +89,11 @@ every commit updates this file, small jobs, preview UI before building.
     imports and backups have a size limit; the save is flushed to disk before it replaces the old one; trusted types, COOP and
     Permissions-Policy headers. zod's no-eval switch moved to the core, which loads first.
 
+- 2026-12-23 — Quality of life, after going through every app with his save. New pieces: `desk/Menu.tsx` and `desk/menus.ts` (mark
+  anything with `data-costume`, `data-team` or `data-key` and it has a menu), `best-order.ts`, `server/backups.ts` (folder
+  `teamdex-backups` beside the save), `state.past` holds any part of the save (`set` with `say` can be undone). New optional
+  save fields: `desk.spots`, `desk.pins`. `open` from the context waits a moment, so what was only just made can be opened.
+
 ## Checking the pages
 
 `npm run check` cannot see pixels. After changing a page: `npm run build && npm start`, then `npm run check:site` in another

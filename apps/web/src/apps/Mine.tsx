@@ -3,7 +3,7 @@ import { useTeamdex } from '../context.ts';
 import { instructions, MAX_ANSWER, readOwned, together, type Found, type Owned, type Reading } from '../owned.ts';
 import { Link, useQuery } from '../router.tsx';
 import { AttributeFilters, Choice, ClearFilters, passes, SearchBox } from '../ui/Filters.tsx';
-import { Level, MyLevel } from '../ui/Level.tsx';
+import { Level, MyLevel, MyPotentials } from '../ui/Level.tsx';
 import { ElementIcon, Portrait } from '../ui/Picture.tsx';
 import { makeSheet, PER_SHEET } from '../ui/sheets.ts';
 import { matches } from '../units.ts';
@@ -18,7 +18,8 @@ function Review({ reading, onDone }: { reading: Reading; onDone: () => void }) {
   const { units, save, dispatch, open } = useTeamdex();
   const [picked, setPicked] = useState<ReadonlyMap<string, number | null>>(
     // A guess only counts once he says so.
-    () => new Map(reading.found.map((f) => [f.unit.id, f.sure ? (f.level ?? 0) : null])),
+    () =>
+      new Map(reading.found.map((f) => [f.unit.id, f.sure ? (f.level ?? save.owned[f.unit.id] ?? 0) : null] as const)),
   );
   const [replace, setReplace] = useState(false);
   const guesses = reading.found.filter((f) => !f.sure);
@@ -26,6 +27,10 @@ function Review({ reading, onDone }: { reading: Reading; onDone: () => void }) {
   const chosen = Object.fromEntries([...picked].flatMap(([id, level]) => (level === null ? [] : [[id, level]])));
   const count = Object.keys(chosen).length;
   const had = Object.keys(save.owned).length;
+  const isNew = (f: Found) => !Object.hasOwn(save.owned, f.unit.id);
+  const hasChanged = (f: Found) => isNew(f) || (f.level !== null && f.level !== save.owned[f.unit.id]);
+  const news = sure.filter(hasChanged);
+  const same = sure.filter((f) => !hasChanged(f));
   const row = (f: Found) => (
     <li key={f.unit.id}>
       <Portrait unit={f.unit} className="small" lazy />
@@ -35,6 +40,7 @@ function Review({ reading, onDone }: { reading: Reading; onDone: () => void }) {
           {f.unit.character}
           {!f.sure && `. The file says "${f.said}"${f.level === null ? '' : `, +${f.level}`}`}
           {f.level === null && '. Level not readable'}
+          {had > 0 && f.sure && (isNew(f) ? '. New' : hasChanged(f) ? `. Was +${save.owned[f.unit.id] ?? 0}` : '')}
         </small>
       </span>
       <Level
@@ -71,10 +77,18 @@ function Review({ reading, onDone }: { reading: Reading; onDone: () => void }) {
           </ul>
         </section>
       )}
-      <section>
-        <h3>Read</h3>
-        <ul className="reading">{sure.map(row)}</ul>
-      </section>
+      {news.length > 0 && (
+        <section>
+          <h3>{had > 0 ? `New or changed, ${news.length}` : 'Read'}</h3>
+          <ul className="reading">{news.map(row)}</ul>
+        </section>
+      )}
+      {same.length > 0 && (
+        <details>
+          <summary>{same.length} are the same as before</summary>
+          <ul className="reading">{same.map(row)}</ul>
+        </details>
+      )}
       <div className="save-bar">
         {had > 0 && (
           <label className="check">
@@ -100,8 +114,7 @@ function Review({ reading, onDone }: { reading: Reading; onDone: () => void }) {
             const owned = Object.fromEntries(
               Object.entries(replace ? chosen : { ...save.owned, ...chosen }).filter(([id]) => known.has(id)),
             );
-            dispatch({ type: 'set', part: { owned } });
-            dispatch({ type: 'say', text: `Saved. You have ${Object.keys(owned).length} costumes.` });
+            dispatch({ type: 'set', part: { owned }, say: `Saved. You have ${Object.keys(owned).length} costumes.` });
             onDone();
             open('/mine?page=list');
           }}
@@ -272,7 +285,7 @@ function FromScreenshots() {
 }
 
 function MyList() {
-  const { units, save } = useTeamdex();
+  const { units, save, dispatch } = useTeamdex();
   const { query } = useQuery();
   const owned: Owned = save.owned;
   const which = query.get('show') ?? 'mine';
@@ -280,6 +293,18 @@ function MyList() {
     (u) =>
       (which === 'all' || (which === 'mine') === u.mine) && passes(query, u) && matches(query.get('q') ?? '', u.name),
   );
+  const having = found.filter((u) => u.mine);
+  const opened = new Set(save.potentials);
+  /** Everything that is on the screen now, so the filters choose whose. */
+  const setAll = (isOpen: boolean) => () => {
+    const these = new Set(having.map((u) => u.id));
+    const others = save.potentials.filter((id) => !these.has(id));
+    dispatch({
+      type: 'set',
+      part: { potentials: isOpen ? [...others, ...these] : others },
+      say: `${having.length} costumes count ${isOpen ? 'with' : 'without'} open potentials.`,
+    });
+  };
   return (
     <>
       <div className="filters">
@@ -299,9 +324,22 @@ function MyList() {
       <p className="count">
         You have {Object.keys(owned).length} of {units.length}. Showing {found.length}. <ClearFilters />
       </p>
+      {having.length > 0 && (
+        <div className="row">
+          <span>
+            Skill potentials: {having.filter((u) => opened.has(u.id)).length} of these {having.length} are open.
+          </span>
+          <button type="button" onClick={setAll(true)}>
+            Open for all {having.length}
+          </button>
+          <button type="button" onClick={setAll(false)}>
+            Closed for all
+          </button>
+        </div>
+      )}
       <ul className="grid">
         {found.map((u) => (
-          <li key={u.id}>
+          <li key={u.id} data-costume={u.id}>
             <Link to={`/characters/${u.slug}?costume=${u.id}`} className="tile">
               <span className="art" data-element={u.attributes?.element}>
                 <Portrait unit={u} lazy />
@@ -312,7 +350,10 @@ function MyList() {
                 <span>{u.character}</span>
               </span>
             </Link>
-            <MyLevel unit={u} />
+            <span className="my-row">
+              <MyLevel unit={u} />
+              {u.mine && <MyPotentials unit={u} short />}
+            </span>
           </li>
         ))}
       </ul>

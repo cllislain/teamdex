@@ -78,6 +78,7 @@ export function Pulls() {
   const [about, setAbout] = useState('');
   const [got, setGot] = useState<readonly string[]>([]);
   const [text, setText] = useState('');
+  const [raise, setRaise] = useState(true);
   const found = text.trim() === '' ? [] : units.filter((u) => u.stars === 5 && matches(text, u.name)).slice(0, 6);
   const total = save.pulls.reduce((sum, p) => sum + p.draws, 0);
   const hits = save.pulls.reduce((sum, p) => sum + p.got.length, 0);
@@ -90,7 +91,18 @@ export function Pulls() {
       got: [...got],
       about: about.trim(),
     };
-    dispatch({ type: 'set', part: { pulls: [pull, ...save.pulls].slice(0, 1000) } });
+    const pulls = [pull, ...save.pulls].slice(0, 1000);
+    // A first copy is +0, every other one raises it, up to +5.
+    const owned = { ...save.owned };
+    for (const id of got) owned[id] = Math.min(5, (owned[id] ?? -1) + 1);
+    const isRaising = raise && got.length > 0;
+    dispatch({
+      type: 'set',
+      part: isRaising ? { pulls, owned } : { pulls },
+      say: isRaising
+        ? `Logged. ${got.map((id) => `${byId.get(id)?.name ?? ''} is +${owned[id] ?? 0}`).join(', ')}.`
+        : 'Logged.',
+    });
     setGot([]);
     setAbout('');
   };
@@ -169,6 +181,18 @@ export function Pulls() {
           <button type="button" className="main" onClick={log}>
             Log it
           </button>
+          {got.length > 0 && (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={raise}
+                onChange={() => {
+                  setRaise(!raise);
+                }}
+              />
+              Raise them on my list too
+            </label>
+          )}
         </div>
         {save.pulls.length > 0 && (
           <>
@@ -195,7 +219,11 @@ export function Pulls() {
                     aria-label={`Remove the pull of ${p.on}`}
                     title="Remove"
                     onClick={() => {
-                      dispatch({ type: 'set', part: { pulls: save.pulls.filter((x) => x.id !== p.id) } });
+                      dispatch({
+                        type: 'set',
+                        part: { pulls: save.pulls.filter((x) => x.id !== p.id) },
+                        say: `The pull of ${p.on} is gone.`,
+                      });
                     }}
                   >
                     <Icon sign="close" />

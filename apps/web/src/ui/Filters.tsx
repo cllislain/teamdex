@@ -94,12 +94,33 @@ export function passes(
 }
 
 /** Only costumes the owner has. There is nothing to choose until there is a list. */
-export function MineFilter({ text = 'Mine', missing = false }: { text?: string; missing?: boolean }) {
+export function MineFilter({
+  text = 'Mine',
+  missing = false,
+  usual,
+}: {
+  text?: string;
+  missing?: boolean;
+  /** On until he says otherwise. */
+  usual?: boolean;
+}) {
   const { owned } = useTeamdex().save;
+  if (Object.keys(owned).length === 0) return null;
+  if (usual) {
+    return (
+      <Choice
+        name="mine"
+        label="Owned"
+        usual="yes"
+        options={[
+          ['yes', text],
+          ['all', 'All'],
+        ]}
+      />
+    );
+  }
   return (
-    Object.keys(owned).length > 0 && (
-      <Choice name="mine" label="Owned" options={[['yes', text], ...(missing ? [['no', 'Missing'] as const] : [])]} />
-    )
+    <Choice name="mine" label="Owned" options={[['yes', text], ...(missing ? [['no', 'Missing'] as const] : [])]} />
   );
 }
 

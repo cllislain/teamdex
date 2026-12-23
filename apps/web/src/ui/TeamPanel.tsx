@@ -6,6 +6,7 @@ import type { SavedTeam } from '../save.ts';
 import type { Action } from '../state.ts';
 import { toTeam, turnOne } from '../team-rules.ts';
 import { spOf } from '../units.ts';
+import { BestOrder } from './BestOrder.tsx';
 import { Buffs } from './Buffs.tsx';
 import { Portrait } from './Picture.tsx';
 import { PlacePicker } from './PlacePicker.tsx';
@@ -48,7 +49,10 @@ function Order({ team }: Props) {
   const acting = team.slots.filter((s) => !team.held.includes(s.unitId));
   return (
     <section>
-      <h3>Action order</h3>
+      <div className="lineup-head">
+        <h3>Action order</h3>
+        <BestOrder team={team} />
+      </div>
       {team.slots.length === 0 && <p className="muted">Nobody on the team yet.</p>}
       <ol className="order">
         {team.slots.map((slot, i) => {
@@ -67,7 +71,7 @@ function Order({ team }: Props) {
             ['×', `Take ${unit.character} off`, false, { type: 'take-off', unitId: unit.id }],
           ] as const satisfies readonly (readonly [string, string, boolean, Action])[];
           return (
-            <li key={unit.id} className={waits ? 'waits' : undefined}>
+            <li key={unit.id} data-costume={unit.id} className={waits ? 'waits' : undefined}>
               <span className="turn">{waits ? '–' : acting.indexOf(slot) + 1}</span>
               <Portrait unit={unit} className="small" />
               <span className="who">

@@ -44,6 +44,7 @@ export function BoardView({ team, units, carry, drag, dispatch }: Props) {
         key={`${tile.row},${tile.col}`}
         type="button"
         data-tile={`${tile.row},${tile.col}`}
+        data-costume={unit?.id}
         className={marks.filter(Boolean).join(' ')}
         aria-label={`${rowName(tile.row, rows)} row, column ${tile.col + 1}: ${who}`}
         aria-pressed={carry === (unit?.id ?? '')}

@@ -1,4 +1,4 @@
-import type { SavedWindow } from '../save.ts';
+import type { SavedWindow, Spot } from '../save.ts';
 
 /** The window list, bottom to top. Every change makes a new list. */
 export type Windows = readonly SavedWindow[];
@@ -11,8 +11,6 @@ const MIN: Size = { w: 320, h: 200 };
 /** How much of a title bar always stays on screen, so a window can be pulled back. */
 const GRIP = 80;
 const TITLE = 40;
-/** The column of icons on the left. */
-const ICONS = 124;
 
 /** One window per app, and one per character or file: "/characters/tyr?costume=x" is "characters/tyr". */
 export const keyOf = (to: string): string => (to.split('?')[0] ?? '').split('/').filter(Boolean).slice(0, 2).join('/');
@@ -35,7 +33,7 @@ export function focus(windows: Windows, key: string): Windows {
 }
 
 /** Opens an address: in its own window if that is already there, else in a new one a step beside the last. */
-export function open(windows: Windows, address: string, size: Size, desk: Size): Windows {
+export function open(windows: Windows, address: string, size: Size, desk: Size, last?: Spot): Windows {
   const to = cut(address);
   const key = keyOf(to);
   const there = windows.find((w) => w.key === key);
@@ -43,11 +41,11 @@ export function open(windows: Windows, address: string, size: Size, desk: Size):
     // A bare address only brings the window up; it keeps its filters.
     return focus(to.includes('?') ? change(windows, key, { to }) : windows, key);
   }
+  if (last) return [...windows, { key, to, ...last, ...fit(last, desk), hidden: false }].slice(-40);
   const w = Math.min(size.w, desk.w - 24);
   const h = Math.min(size.h, desk.h - 24);
   const step = (windows.filter((x) => !x.hidden).length % 6) * 32;
-  // Beside the desktop's icons when there is room.
-  const x = Math.min(Math.max(ICONS, (desk.w - w) / 2 - 64 + step), Math.max(12, desk.w - w - 12));
+  const x = Math.min(Math.max(12, (desk.w - w) / 2 + step), Math.max(12, desk.w - w - 12));
   const y = Math.min(Math.max(12, (desk.h - h) / 3 - 24 + step), Math.max(12, desk.h - h - 12));
   const next: SavedWindow = { key, to, x: Math.round(x), y: Math.round(y), w, h, place: 'free', hidden: false };
   return [...windows, next].slice(-40);
@@ -55,6 +53,19 @@ export function open(windows: Windows, address: string, size: Size, desk: Size):
 
 export const close = (windows: Windows, key: string): Windows => windows.filter((w) => w.key !== key);
 export const hide = (windows: Windows, key: string): Windows => change(windows, key, { hidden: true });
+/** Puts another page of the same kind in this window, such as the next character. */
+export function turnTo(windows: Windows, key: string, to: string): Windows {
+  const next = keyOf(to);
+  if (windows.some((w) => w.key === next)) return focus(close(windows, key), next);
+  return change(windows, key, { key: next, to: cut(to) });
+}
+/** Brings up the window that waited the longest. */
+export const cycle = (windows: Windows): Windows => {
+  const last = windows.find((w) => !w.hidden);
+  return last ? focus(windows, last.key) : windows;
+};
+/** The app a window belongs to. */
+export const appOf = (key: string): string => key.split('/')[0] ?? key;
 export const hideAll = (windows: Windows): Windows => windows.map((w) => ({ ...w, hidden: true }));
 export const navigate = (windows: Windows, key: string, to: string): Windows => change(windows, key, { to: cut(to) });
 export const put = (windows: Windows, key: string, place: SavedWindow['place']): Windows =>

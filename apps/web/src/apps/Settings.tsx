@@ -1,5 +1,6 @@
 import { skillSources } from '@teamdex/game-brown-dust-2';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { loadDay, loadDays } from '../api.ts';
 import { useTeamdex } from '../context.ts';
 import { play, setVolume } from '../desk/sound.ts';
 import { ACCENTS, anySaveSchema, type Desk } from '../save.ts';
@@ -57,6 +58,13 @@ export function Settings() {
     link.click();
     URL.revokeObjectURL(link.href);
   };
+  const [days, setDays] = useState<readonly string[]>([]);
+  useEffect(() => {
+    // Without the list he still has the copies he made himself.
+    loadDays()
+      .then(setDays)
+      .catch(() => undefined);
+  }, []);
   const upload = async (file: File | undefined) => {
     if (!file) return;
     try {
@@ -208,7 +216,35 @@ export function Settings() {
           />
         </label>
       </div>
-      <p className="muted">Loading a copy replaces everything that is here now.</p>
+      {days.length > 0 && (
+        <label className="setting">
+          <span>
+            Go back to an earlier day
+            <small>teamdex keeps your save as every day began, for 60 days.</small>
+          </span>
+          <select
+            value=""
+            onChange={(e) => {
+              void loadDay(e.target.value)
+                .then((old) => {
+                  dispatch({ type: 'load', save: fitSave(old, units).save });
+                  setProblem(null);
+                })
+                .catch(() => {
+                  setProblem('That day could not be read. Nothing was changed.');
+                });
+            }}
+          >
+            <option value="">Pick a day</option>
+            {days.map((day) => (
+              <option key={day} value={day}>
+                {new Date(`${day}T12:00`).toLocaleDateString(undefined, { dateStyle: 'medium' })}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <p className="muted">Loading replaces everything that is here now. Undo brings it back.</p>
       {problem !== null && (
         <p className="bad" role="alert">
           {problem}

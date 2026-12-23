@@ -80,6 +80,15 @@ const windowSchema = z.object({
 
 export const ACCENTS = ['auto', 'fire', 'water', 'wind', 'light', 'dark', 'steel'] as const;
 
+/** Where an app's window was when it was closed, so it opens there again. */
+const spotSchema = z.object({
+  x: z.number(),
+  y: z.number(),
+  w: z.number().min(200).max(10000),
+  h: z.number().min(120).max(10000),
+  place: z.enum(['free', 'full', 'left', 'right']),
+});
+
 const deskSchema = z.object({
   /** auto: the element most of the open team has. */
   accent: z.enum(ACCENTS),
@@ -98,6 +107,10 @@ const deskSchema = z.object({
   clock24: z.boolean(),
   /** The hour in UTC at which a new game day starts. */
   resetHour: z.number().int().min(0).max(23),
+  /** By app. */
+  spots: z.record(z.string().max(60), spotSchema).optional(),
+  /** The apps with a key on the console, in order. Missing means the usual ones. */
+  pins: z.array(z.string().max(60)).max(30).optional(),
   /** Bottom to top. */
   windows: z.array(windowSchema).max(40),
 });
@@ -198,6 +211,7 @@ export type SavedTeam = z.infer<typeof teamSchema>;
 export type GearPiece = z.infer<typeof pieceSchema>;
 export type Save = z.infer<typeof saveSchema>;
 export type Desk = Save['desk'];
+export type Spot = z.infer<typeof spotSchema>;
 export type SavedWindow = z.infer<typeof windowSchema>;
 
 type Added = Omit<Save, keyof typeof parts | 'version'>;

@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { PICTURE_SETS } from '@teamdex/game-brown-dust-2';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { emptySave, startSchema } from '../src/save.ts';
+import { backupsOf, dayOf, keepDay, KEPT, listBackups } from './backups.ts';
 import { createTeamdexServer } from './server.ts';
 
 let dir: string;
@@ -184,6 +185,30 @@ describe('the local server', () => {
     expect((await put(JSON.stringify(second))).status).toBe(204);
     expect(startSchema.parse(JSON.parse((await ask('/api/start')).body)).save).toEqual(second);
     expect(JSON.parse(await readFile(`${saveFile}.bak`, 'utf8'))).toEqual(first);
+  });
+
+  it('keeps one backup a day, from before the first change, and gives it back', async () => {
+    const first = { ...emptySave(), theme: 'dark' as const };
+    await put(JSON.stringify(first));
+    expect(JSON.parse((await ask('/api/backups')).body)).toEqual([]);
+    await put(JSON.stringify({ ...first, theme: 'light' }));
+    await put(JSON.stringify({ ...first, theme: null }));
+    const days = JSON.parse((await ask('/api/backups')).body) as string[];
+    expect(days).toEqual([dayOf(new Date())]);
+    expect(JSON.parse((await ask(`/api/backups/${days[0] ?? ''}`)).body)).toEqual(first);
+    for (const path of ['/api/backups/2001-01-01', '/api/backups/../save', '/api/backups/2001-01-01.json'])
+      expect((await ask(path)).status).toBe(404);
+  });
+
+  it('forgets the oldest backups, and nothing else in that folder', async () => {
+    await writeFile(saveFile, 'x');
+    const folder = backupsOf(saveFile);
+    for (let i = 0; i < KEPT + 3; i++) await keepDay(saveFile, folder, new Date(2026, 0, 1 + i));
+    await writeFile(join(folder, 'mine.txt'), 'keep');
+    await keepDay(saveFile, folder, new Date(2027, 0, 1));
+    const days = await listBackups(folder);
+    expect([days.length, days[0]]).toEqual([KEPT, '2027-01-01']);
+    expect(await readFile(join(folder, 'mine.txt'), 'utf8')).toBe('keep');
   });
 
   it('keeps the last of many quick saves', async () => {

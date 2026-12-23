@@ -488,8 +488,9 @@ input[type='range'] {
 }
 .acts .main {
   border-color: var(--white);
-  background: var(--raised) var(--gel);
-  color: var(--text);
+  background: var(--white);
+  box-shadow: inset 0 -14px 16px -10px color-mix(in srgb, var(--shade) 22%, transparent);
+  color: var(--shade);
 }
 @media (hover: hover) {
   .acts button:hover:not(:disabled) {
@@ -1362,7 +1363,9 @@ input[type='range'] {
   background: var(--raised);
 }
 .context {
-  width: 226px;
+  width: max-content;
+  min-width: 210px;
+  max-width: min(320px, calc(100vw - 16px));
   padding: 6px;
 }
 .context button {
@@ -2988,4 +2991,41 @@ select.has {
 }
 .my-level select {
   width: 124px;
+}
+
+/* ---- menus, my list ---- */
+.context-title {
+  padding: 5px 13px 7px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--small);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.context button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.my-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+.my-row .check {
+  gap: 5px;
+  font-size: var(--small);
+}
+.turn-page button {
+  flex: 1;
+}
+.turn-page .sign {
+  width: 14px;
+}
+.tile > .art > .picture,
+.chip,
+.spot {
+  -webkit-touch-callout: none;
 }

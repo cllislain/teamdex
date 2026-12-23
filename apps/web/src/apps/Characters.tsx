@@ -35,7 +35,7 @@ export function Characters() {
       </p>
       <ul className="grid">
         {shown.map((c) => (
-          <li key={c.slug}>
+          <li key={c.slug} data-costume={c.costumes[0]?.id}>
             <Link to={`/characters/${c.slug}`} className="tile">
               <span className="art" data-element={c.attributes?.element}>
                 {c.costumes[0] && <Portrait unit={c.costumes[0]} lazy />}
@@ -45,7 +45,13 @@ export function Characters() {
               <span className="tile-name">{c.name}</span>
               <span className="tile-info">
                 <Stars count={c.stars} />
-                <span>{c.costumes.length === 1 ? '1 costume' : `${c.costumes.length} costumes`}</span>
+                <span>
+                  {Object.keys(save.owned).length > 0
+                    ? `${c.costumes.filter((u) => u.mine).length} of ${c.costumes.length} costumes`
+                    : c.costumes.length === 1
+                      ? '1 costume'
+                      : `${c.costumes.length} costumes`}
+                </span>
               </span>
             </Link>
           </li>

@@ -1,8 +1,10 @@
-import { DAMAGE, ELEMENTS, LEVELS, ROLES, type CostumeNumbers } from '@teamdex/game-brown-dust-2';
+import { DAMAGE, ELEMENTS, LEVELS, lineups, ROLES, type CostumeNumbers } from '@teamdex/game-brown-dust-2';
 import { useState } from 'react';
 import { useTeamdex } from '../context.ts';
 import { Icon } from '../desk/icons.tsx';
-import { usePlace, useQuery } from '../router.tsx';
+import { turnTo } from '../desk/windows.ts';
+import { Link, usePlace, useQuery } from '../router.tsx';
+import { currentTeam } from '../state.ts';
 import { GearEditor } from '../ui/GearEditor.tsx';
 import { ElementIcon, Picture, Portrait, Stars } from '../ui/Picture.tsx';
 import { SkillText } from '../ui/SkillText.tsx';
@@ -47,20 +49,33 @@ function Costume({ unit }: { unit: Unit }) {
   const [looked, setLooked] = useState<number | null>(null);
   const level = looked ?? unit.level;
   const teams = save.teams.filter((t) => t.slots.some((s) => s.unitId === unit.id));
+  const meta = lineups.filter((l) => l.members.some((m) => m.unitId === unit.id)).length;
+  const isHere = currentTeam(save).slots.some((s) => s.unitId === unit.id);
   return (
     <section className="costume" aria-label={unit.costume}>
       <div className="costume-head">
         <Picture src={unit.outfit} name={unit.costume} className="outfit" />
         <h3>{unit.costume}</h3>
+        {unit.skill?.attack && (
+          <button
+            type="button"
+            onClick={() => {
+              open(`/damage?unit=${unit.id}`);
+            }}
+          >
+            Damage
+          </button>
+        )}
         <button
           type="button"
           className="main"
+          title={currentTeam(save).name}
           onClick={() => {
-            dispatch({ type: 'carry', unitId: unit.id });
+            if (!isHere) dispatch({ type: 'join', unitId: unit.id });
             open('/teams');
           }}
         >
-          Add to team
+          {isHere ? 'On the open team' : 'Add to team'}
         </button>
       </div>
       <div className="row my-level">
@@ -108,8 +123,27 @@ function Costume({ unit }: { unit: Unit }) {
         }}
       />
       {teams.length > 0 && (
-        <p className="muted">
-          On {teams.length === 1 ? 'team' : 'teams'} {teams.map((t) => t.name).join(', ')}.
+        <p className="row">
+          On
+          {teams.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => {
+                dispatch({ type: 'switch-team', id: t.id });
+                open('/teams');
+              }}
+            >
+              {t.name}
+            </button>
+          ))}
+        </p>
+      )}
+      {meta > 0 && (
+        <p>
+          <Link to={`/lineups?q=${encodeURIComponent(unit.name)}`}>
+            In {meta} meta {meta === 1 ? 'team' : 'teams'}
+          </Link>
         </p>
       )}
     </section>
@@ -126,6 +160,12 @@ export function CharacterPage() {
   if (!character || !unit) return null;
   const { attributes, costumes } = character;
   const favourite = save.favourites.includes(character.slug);
+  const at = characters.indexOf(character);
+  const turn = (by: -1 | 1) => () => {
+    const next = characters[(at + by + characters.length) % characters.length];
+    if (!next) return;
+    dispatch({ type: 'windows', change: (w) => turnTo(w, `characters/${character.slug}`, `/characters/${next.slug}`) });
+  };
   const facts = [
     ['Element', attributes ? ELEMENTS[attributes.element].name : 'Not known yet'],
     ['Damage', attributes ? DAMAGE[attributes.damage] : 'Not known yet'],
@@ -152,6 +192,14 @@ export function CharacterPage() {
             <Icon sign="star" />
           </button>
         </div>
+        <div className="row turn-page">
+          <button type="button" aria-label="Character before" title="Character before" onClick={turn(-1)}>
+            <Icon sign="back" />
+          </button>
+          <button type="button" aria-label="Next character" title="Next character" onClick={turn(1)}>
+            <Icon sign="next" />
+          </button>
+        </div>
         <dl>
           {facts.map(([name, value]) => (
             <div key={name}>
@@ -167,6 +215,7 @@ export function CharacterPage() {
             <button
               key={u.id}
               type="button"
+              data-costume={u.id}
               aria-pressed={u.id === unit.id}
               onClick={() => {
                 setQuery({ costume: u.id });
@@ -176,6 +225,7 @@ export function CharacterPage() {
                 <Portrait unit={u} />
               </span>
               <span>{u.costume}</span>
+              {u.mine && <small>+{save.owned[u.id]}</small>}
             </button>
           ))}
         </div>
