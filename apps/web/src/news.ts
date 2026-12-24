@@ -2,6 +2,8 @@ interface Item {
   readonly name: string;
   readonly text: string;
   readonly go?: { readonly label: string; readonly to: string };
+  /** Only true for the edition on the owner's PC. */
+  readonly pc?: true;
 }
 
 /**
@@ -39,6 +41,7 @@ export const NEWS: { readonly id: string; readonly items: readonly Item[] } = {
       name: 'New pictures',
       text: 'A button in Settings brings in new costumes from GitHub.',
       go: { label: 'Open Settings', to: '/settings' },
+      pc: true,
     },
     {
       name: 'Low copies count for less',

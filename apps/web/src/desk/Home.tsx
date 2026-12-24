@@ -1,3 +1,4 @@
+import { picture } from '../edition.ts';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useTeamdex } from '../context.ts';
 import { Link, PlaceContext } from '../router.tsx';
@@ -75,7 +76,7 @@ export function Home({ slot, calm, flat, lit, seated, covered, shells }: Props) 
     [save.teams, byId, shells],
   );
   const { place, lead: leader } = describe(team, byId);
-  const url = `/pictures/place/${pictureAt(place, hour)}.png`;
+  const url = picture('place', pictureAt(place, hour));
 
   // ---- the 3D part ----
   useEffect(() => {

@@ -18,7 +18,7 @@ every commit updates this file, small jobs, preview UI before building.
 
 - Roster: `data/brown-dust-2/costumes.json` (194 costumes, 88 characters), `loadRoster`, `identity` and `assignObjects` in
   the core, object rules in the Brown Dust 2 pack.
-- teamdex is now private, for Master's own use. Game pictures stay in a folder beside the repo (see CLAUDE.md, rule 9).
+- teamdex is for Master's own use on his PC, and since 2026-12-24 also for the web (see Done). Game pictures stay in a folder beside the repo (see CLAUDE.md, rule 9).
 
 ## Done
 
@@ -115,6 +115,12 @@ every commit updates this file, small jobs, preview UI before building.
 - 2026-12-24 — Team maker compares with every team of his that is not bigger, whatever board it is on (his best one is a Guild Raid team of
   five). What would help most says first when another action order alone would add damage: 251% for one of his teams.
 
+- 2026-12-24 — The web edition and its deployment. Master: "just deploy it by github only, we don't need fancy stuff here". Asked whether that meant a
+  private repo or a public website, he chose the website, and asked where users' data should live. Answer: in each visitor's browser, so no
+  Vercel, Supabase or accounts. New: `src/edition.ts`, `src/browser-store.ts`, `site/`, `checks/pages.js`, `docs/DEPLOY.md`, and the `site` job in
+  `ci.yml`, which does nothing until Pages is switched on. Not live yet: he pushes, picks public or Pro, and turns Pages on.
+  GameKee, BD2DB and BD2 Guide have not been asked about their numbers; the site is `noindex` until they are.
+
 ## Checking the pages
 
 `npm run check` cannot see pixels. After changing a page: `npm run build && npm start`, then `npm run check:site` in another
@@ -137,4 +143,5 @@ test's guard. It now silences that save and fails if the real file changed.
 ## Next
 
 - Whatever Master finds in his review.
-- The online version, only for him: plan it first (CLAUDE.md, rule 6).
+- After the first deploy: open the site on a real phone.
+- An idea for later: let a visitor add the game's pictures from a folder of their own, kept in their browser.

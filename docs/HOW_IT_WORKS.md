@@ -1,22 +1,23 @@
 # How teamdex works
 
-teamdex runs on one PC, for one person. It has three kinds of data, and the design follows from keeping them apart.
+teamdex has two editions from the same code: one for a PC, with a small server, and one for the web, without any. It has three kinds of data, and the design follows from keeping them apart.
 
 1. **Game data** (units, costumes, skills, buffs) is in `data/<game>/`, checked by hand and committed.
 2. **Player data** (teams, owned units, theme) is one file, `teamdex-save.json`, beside the repo. The version before the
-   last save is kept as `teamdex-save.json.bak`.
-3. **Game pictures** are read from `Brown-Dust-2-Asset`, also beside the repo. They are never copied or committed.
+   last save is kept as `teamdex-save.json.bak`. On the web it is one record in the visitor's own browser.
+3. **Game pictures** are read from `Brown-Dust-2-Asset`, also beside the repo. They are never copied or committed. The web edition
+   shows our own drawings instead.
 
 ## Repository layout
 
-| Path            | What lives there                                                                |
-| --------------- | ------------------------------------------------------------------------------- |
-| `packages/core` | The game-agnostic core: the game pack contract, team validation, buff coverage. |
-| `games/<game>`  | One game pack per game: its rules, content modes and buff categories.           |
-| `data/<game>`   | Checked game data (CC BY-SA, see `data/LICENSE.md`).                            |
-| `apps/web`      | The app: the page (`src`) and the local server that runs it (`server`).         |
-| `tests/repo`    | Repository-wide checks, such as file names that clash on Mac and Windows.       |
-| `docs`          | This file and the handoff notes.                                                |
+| Path            | What lives there                                                                    |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `packages/core` | The game-agnostic core: the game pack contract, team validation, buff coverage.     |
+| `games/<game>`  | One game pack per game: its rules, content modes and buff categories.               |
+| `data/<game>`   | Checked game data (CC BY-SA, see `data/LICENSE.md`).                                |
+| `apps/web`      | The app: the page (`src`), the PC's server (`server`), the web's drawings (`site`). |
+| `tests/repo`    | Repository-wide checks, such as file names that clash on Mac and Windows.           |
+| `docs`          | This file, how to put it online, release notes and the handoff notes.               |
 
 ## Game packs
 
@@ -95,6 +96,19 @@ Colours come from `styles.css` alone. 3D reads them from there too.
   no hooks, and only accepts a folder that was cloned from GitHub over https. Git refuses when the folder was changed by hand.
 
 `npm run build` bundles the server into one file, so running teamdex needs Node and nothing else.
+
+## The web edition
+
+`vite build --mode web` makes a folder of plain files for GitHub Pages. `src/edition.ts` is the only place that knows which edition runs;
+it also adds the `/teamdex` that every address starts with there.
+
+- `src/api.ts` asks the server on the PC, and `src/browser-store.ts` (IndexedDB) on the web. Both check a save with the same schema and
+  keep how each day began: 60 days on the PC, 14 on the web.
+- `site/` draws the pictures while building: 32 places, the elements and the buff signs. A test fails when the app asks for one nobody
+  has drawn. Portraits are letters on the colour of the element.
+- GitHub sends no headers of ours, so the page carries its Content Security Policy itself. It forbids every connection, which is also the proof
+  that nothing leaves the browser. Pages cannot forbid other sites to put it in a frame; there is no sign-in or payment to steal there.
+- `404.html` is the same page, so every address works when somebody opens it directly.
 
 ## Not built yet
 

@@ -1,3 +1,4 @@
+import { outside } from './edition.ts';
 import { createContext, use, type AnchorHTMLAttributes } from 'react';
 
 /** What a window lets its content do. */
@@ -48,7 +49,7 @@ export function Link({ to, ...rest }: Props) {
   const { open } = usePlace();
   return (
     <a
-      href={to}
+      href={outside(to)}
       onClick={(e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
         e.preventDefault();

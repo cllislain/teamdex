@@ -28,6 +28,7 @@ import { Start } from './desk/Start.tsx';
 import { useDarkSystem, useDeskSize, useMinute, useStillness } from './desk/useDesk.ts';
 import { Window } from './desk/Window.tsx';
 import * as windows from './desk/windows.ts';
+import { inside, isWeb, outside } from './edition.ts';
 import { leadOf } from './lead.ts';
 import { NEWS } from './news.ts';
 import type { Save, SavedWindow, Start as StartData } from './save.ts';
@@ -39,7 +40,7 @@ import { buildCharacters, withLevels, type Unit } from './units.ts';
 const STATUS: Readonly<Record<SaveStatus, string>> = {
   saved: 'Saved',
   saving: 'Saving',
-  failed: 'Not saved. Is teamdex still running?',
+  failed: isWeb ? 'Not saved. Is this browser out of room?' : 'Not saved. Is teamdex still running?',
 };
 
 interface Props {
@@ -104,7 +105,7 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
   const { desk, phone } = useDeskSize();
   const [state, dispatch] = useReducer(reducer, null, (): State => {
     // A link straight to a page opens that window on top of whatever was open before.
-    const to = location.pathname + location.search;
+    const to = inside(location.pathname) + location.search;
     const opened = to === '/' ? null : resolve(to, { characters: firstCharacters, save: firstSave });
     const start = opened
       ? {
@@ -117,7 +118,7 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
       lost.length > 0
         ? `Left out, because nobody knows them any more: ${lost.join(', ')}.`
         : missing
-          ? `There is nothing at ${location.pathname}.`
+          ? `There is nothing at ${inside(location.pathname)}.`
           : null;
     return { ...initialState(start), note: text === null ? null : { text } };
   });
@@ -129,7 +130,7 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
   const byId = useMemo(() => new Map(units.map((u) => [u.id, u])), [units]);
   const characters = useMemo(() => buildCharacters(units, pictures), [units, pictures]);
   const [status, setStatus] = useState<SaveStatus>('saved');
-  const [saver] = useState(() => new Saver(sendSave, setStatus));
+  const [saver] = useState(() => new Saver(sendSave, setStatus, isWeb ? 0 : undefined));
   const [saved] = useState(save);
   const still = useStillness();
   const systemDark = useDarkSystem();
@@ -161,8 +162,14 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
     const leave = () => {
       if (saver.unsaved) void sendSave(saver.unsaved, true);
     };
+    // A phone often closes a page without a word, so what is not saved yet goes out as soon as the page is out of sight.
+    const hide = () => {
+      if (document.visibilityState === 'hidden') leave();
+    };
     addEventListener('pagehide', leave);
+    document.addEventListener('visibilitychange', hide);
     return () => {
+      document.removeEventListener('visibilitychange', hide);
       removeEventListener('pagehide', leave);
     };
   }, [saver]);
@@ -232,14 +239,16 @@ export function App({ save: firstSave, units: all, pictures, lost }: Props) {
   }, []);
   const address = top?.to ?? '/';
   useEffect(() => {
-    if (location.pathname + location.search === address) return;
-    if (windows.keyOf(location.pathname) === windows.keyOf(address)) history.replaceState(null, '', address);
-    else history.pushState(null, '', address);
+    const now = inside(location.pathname);
+    if (now + location.search === address) return;
+    if (windows.keyOf(now) === windows.keyOf(address)) history.replaceState(null, '', outside(address));
+    else history.pushState(null, '', outside(address));
   }, [address]);
   useEffect(() => {
     const back = () => {
-      if (location.pathname === '/') dispatch({ type: 'windows', change: windows.hideAll });
-      else openNow.current(location.pathname + location.search);
+      const now = inside(location.pathname);
+      if (now === '/') dispatch({ type: 'windows', change: windows.hideAll });
+      else openNow.current(now + location.search);
     };
     addEventListener('popstate', back);
     return () => {

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { isWeb } from '../edition.ts';
 import { useTeamdex } from '../context.ts';
 import { instructions, readOwned, together, type Found, type Owned, type Reading } from '../owned.ts';
 import { Link, useQuery } from '../router.tsx';
@@ -186,23 +187,26 @@ function FromScreenshots() {
         </>
       }
       extra={
-        <>
-          <p>Do your screenshots show pictures without names? Then send these too. They show who is who.</p>
-          <div className="row">
-            {sheets.map((sheet, i) => (
-              <button
-                key={sheet[0]?.id}
-                type="button"
-                disabled={busy !== null}
-                onClick={() => {
-                  void download(i);
-                }}
-              >
-                {busy === i ? 'Making it' : `Picture sheet ${i + 1}`}
-              </button>
-            ))}
-          </div>
-        </>
+        // The sheets are made of portraits, and the web has none.
+        isWeb ? null : (
+          <>
+            <p>Do your screenshots show pictures without names? Then send these too. They show who is who.</p>
+            <div className="row">
+              {sheets.map((sheet, i) => (
+                <button
+                  key={sheet[0]?.id}
+                  type="button"
+                  disabled={busy !== null}
+                  onClick={() => {
+                    void download(i);
+                  }}
+                >
+                  {busy === i ? 'Making it' : `Picture sheet ${i + 1}`}
+                </button>
+              ))}
+            </div>
+          </>
+        )
       }
     />
   );

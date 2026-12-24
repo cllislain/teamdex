@@ -3,7 +3,7 @@ import { useTeamdex } from '../context.ts';
 import { Mark } from '../desk/icons.tsx';
 import { play } from '../desk/sound.ts';
 import { Portrait } from '../ui/Picture.tsx';
-import type { Unit } from '../units.ts';
+import { initials, type Unit } from '../units.ts';
 
 const PAIRS = 10;
 
@@ -16,7 +16,10 @@ function shuffled<T>(list: readonly T[]): T[] {
   return next;
 }
 const deal = (units: readonly Unit[]): Unit[] => {
-  const faces = shuffled(units.filter((u) => u.portrait !== null)).slice(0, PAIRS);
+  const pictured = units.filter((u) => u.portrait !== null);
+  // Without portraits the cards show letters on a colour, so no two pairs may look the same.
+  const looks = new Map(units.map((u) => [`${initials(u.costume)} ${u.attributes?.element ?? ''}`, u]));
+  const faces = shuffled(pictured.length >= PAIRS ? pictured : [...looks.values()]).slice(0, PAIRS);
   return shuffled([...faces, ...faces]);
 };
 

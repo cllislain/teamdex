@@ -1,3 +1,4 @@
+import { picture } from '../edition.ts';
 import { DAMAGE, ELEMENTS, linesAt } from '@teamdex/game-brown-dust-2';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTeamdex } from '../context.ts';
@@ -95,9 +96,9 @@ function UpClose({
           facts: facts.filter((f) => f !== null).join('   '),
           about: u.skill ? linesAt(u.skill, u.level) : ['Nobody lists this skill yet.'],
           shell: colour(`shell-${element ?? 'steel'}`),
-          place: `/pictures/place/${pictureAt(placeOf(undefined, u.id, element), 21)}.png`,
+          place: picture('place', pictureAt(placeOf(undefined, u.id, element), 21)),
           portrait: u.portrait,
-          emblem: element ? `/pictures/emblem/${ELEMENTS[element].emblem}.png` : null,
+          emblem: element ? picture('emblem', ELEMENTS[element].emblem) : null,
         };
       }),
     };
@@ -113,7 +114,7 @@ function UpClose({
   // Waits a moment, so running along the row does not load every room on the way.
   useEffect(() => {
     const timer = setTimeout(() => {
-      scene?.visit(home, `/pictures/place/${pictureAt(home, 21)}.png`);
+      scene?.visit(home, picture('place', pictureAt(home, 21)));
     }, 250);
     return () => {
       clearTimeout(timer);

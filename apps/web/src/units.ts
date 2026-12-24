@@ -1,3 +1,4 @@
+import { picture } from './edition.ts';
 import { slugify } from '@teamdex/core';
 import {
   attributesOf,
@@ -102,7 +103,7 @@ export function withLevels(units: readonly Unit[], { owned, potentials, desk }: 
   });
 }
 
-export const elementPicture = (element: Element): string => `/pictures/element/${ELEMENTS[element].picture}.png`;
+export const elementPicture = (element: Element): string => picture('element', ELEMENTS[element].picture);
 
 /** SP or cooldown at some level. Open potentials take off what they take off at +5. */
 function numberAt(list: readonly number[] | undefined, level: number, open: boolean): number | null {

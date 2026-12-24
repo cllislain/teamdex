@@ -12,11 +12,13 @@ export class Saver {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private readonly send: (save: Save) => Promise<boolean>;
   private readonly report: (status: SaveStatus) => void;
+  private readonly wait: number;
 
-  /** `send` answers whether the save arrived. */
-  constructor(send: (save: Save) => Promise<boolean>, report: (status: SaveStatus) => void) {
+  /** `send` answers whether the save arrived. Without a wait, the first change goes out at once. */
+  constructor(send: (save: Save) => Promise<boolean>, report: (status: SaveStatus) => void, wait = WAIT) {
     this.send = send;
     this.report = report;
+    this.wait = wait;
   }
 
   /** The newest version not known to be saved, or null when everything is. */
@@ -27,7 +29,8 @@ export class Saver {
   change(save: Save): void {
     this.next = save;
     this.report('saving');
-    this.plan(WAIT);
+    if (this.wait === 0) void this.run();
+    else this.plan(this.wait);
   }
 
   private plan(delay: number): void {

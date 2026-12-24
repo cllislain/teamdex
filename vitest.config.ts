@@ -5,7 +5,7 @@ export default defineConfig({
     include: [
       'packages/*/src/**/*.test.ts',
       'games/*/src/**/*.test.ts',
-      'apps/*/{src,server}/**/*.test.ts',
+      'apps/*/{src,server,site}/**/*.test.ts',
       'tests/**/*.test.ts',
     ],
   },

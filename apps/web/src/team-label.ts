@@ -1,3 +1,4 @@
+import { picture } from './edition.ts';
 import { findMode } from '@teamdex/core';
 import { brownDust2 as pack, ELEMENTS, type Element } from '@teamdex/game-brown-dust-2';
 import { leadOf } from './lead.ts';
@@ -36,9 +37,9 @@ export function labelOf(
     line: lead ? `${lead.character}, ${magic ? 'magic' : 'physical'}` : 'Empty',
     print: `TEAM PACK ${number}`,
     shell: shellOf(element ?? 'steel'),
-    place: `/pictures/place/${pictureAt(place, 21)}.png`,
+    place: picture('place', pictureAt(place, 21)),
     portrait: lead?.portrait ?? null,
-    emblem: element ? `/pictures/emblem/${ELEMENTS[element].emblem}.png` : null,
+    emblem: element ? picture('emblem', ELEMENTS[element].emblem) : null,
   };
 }
 

@@ -1,3 +1,4 @@
+import { picture } from '../edition.ts';
 import { brownDust2 as pack, ELEMENTS, hasAdvantage, type ActionLog, type Choice } from '@teamdex/game-brown-dust-2';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTeamdex } from '../context.ts';
@@ -120,7 +121,7 @@ export function Battle() {
   const lead = leadOf(team, byId);
   const place = placeOf(team.place, lead?.id, lead?.attributes?.element);
   useEffect(() => {
-    arena?.go(place, `/pictures/place/${pictureAt(place, new Date().getHours())}.png`);
+    arena?.go(place, picture('place', pictureAt(place, new Date().getHours())));
   }, [arena, place]);
   useEffect(() => {
     const { element } = save.fight;
@@ -129,9 +130,9 @@ export function Battle() {
       line: element ? ELEMENTS[element].name : 'No element',
       print: `DEF ${save.fight.def}%   M.RES ${save.fight.mres}%`,
       shell: colour(`shell-${element ?? 'steel'}`),
-      place: `/pictures/place/${pictureAt(place, 21)}.png`,
+      place: picture('place', pictureAt(place, 21)),
       portrait: null,
-      emblem: element ? `/pictures/emblem/${ELEMENTS[element].emblem}.png` : null,
+      emblem: element ? picture('emblem', ELEMENTS[element].emblem) : null,
     });
   }, [arena, save.fight, place, save.desk.accent]);
   useEffect(() => {
@@ -144,7 +145,7 @@ export function Battle() {
 
   if (team.slots.length === 0) {
     return (
-      <div className="app">
+      <div className="app empty">
         <p>Nobody is on {team.name} yet.</p>
         <button
           type="button"

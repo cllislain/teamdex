@@ -1,3 +1,4 @@
+import { picture } from '../edition.ts';
 import { useState } from 'react';
 import { useTeamdex } from '../context.ts';
 import { leadOf } from '../lead.ts';
@@ -21,7 +22,7 @@ export function PlacePicker({ team }: { team: SavedTeam }) {
           setPicking(!picking);
         }}
       >
-        <img src={`/pictures/place/${pictureAt(now, 21)}.png`} alt="" />
+        <img src={picture('place', pictureAt(now, 21))} alt="" />
         <span>
           <strong>{now.name}</strong>
           <small>{picking ? 'Close the list' : 'Change it'}</small>
@@ -38,7 +39,7 @@ export function PlacePicker({ team }: { team: SavedTeam }) {
                   dispatch({ type: 'place-team', place: p.id });
                 }}
               >
-                <img src={`/pictures/place/${pictureAt(p, 21)}.png`} alt="" loading="lazy" />
+                <img src={picture('place', pictureAt(p, 21))} alt="" loading="lazy" />
                 {p.name}
               </button>
             </li>

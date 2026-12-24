@@ -1,5 +1,12 @@
 # Release notes
 
+## 2026-12-24, on the web
+
+- teamdex can go online, on GitHub Pages: the same console, without a server. Teams stay in the visitor's browser, and Save a copy and
+  Load a copy carry them between the PC, a phone and the site.
+- Online every picture is our own: 32 places, the elements and the buff signs. Costumes are letters on the colour of their element. The PC
+  shows those letters too where a portrait is missing.
+
 ## 2026-12-24, team maker
 
 - Team maker, a new app: the strongest teams from the costumes you own, at your levels, in the fight you set up. Choose who it works for,

@@ -24,6 +24,21 @@ describe('Saver', () => {
     expect(saver.unsaved).toBeNull();
   });
 
+  it('sends the first change at once when there is nothing to wait for', async () => {
+    const sent: Save[] = [];
+    const saver = new Saver(
+      (s) => Promise.resolve(sent.push(s) > 0),
+      () => undefined,
+      0,
+    );
+    saver.change(version('a'));
+    expect(sent).toEqual([version('a')]);
+    saver.change(version('b'));
+    await vi.advanceTimersByTimeAsync(10);
+    expect(sent.at(-1)).toEqual(version('b'));
+    expect(saver.unsaved).toBeNull();
+  });
+
   it('sends again what changed while a save was on its way', async () => {
     const sent: Save[] = [];
     const slow = (s: Save) =>

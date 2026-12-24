@@ -1,3 +1,4 @@
+import { isWeb } from '../edition.ts';
 import { skillSources } from '@teamdex/game-brown-dust-2';
 import { useEffect, useState } from 'react';
 import { loadDay, loadDays } from '../api.ts';
@@ -196,10 +197,18 @@ export function Settings() {
           ))}
         </select>
       </label>
-      <h3>Game pictures</h3>
-      <NewPictures />
+      {!isWeb && (
+        <>
+          <h3>Game pictures</h3>
+          <NewPictures />
+        </>
+      )}
       <h3>Backup</h3>
-      <p>Everything is in one file, teamdex-save.json, beside the teamdex folder.</p>
+      <p>
+        {isWeb
+          ? 'Your teams are only in this browser, and nobody else can see them. Clearing its data deletes them, and some browsers do that by themselves after a while, so save a copy now and then. That file also takes them to another browser.'
+          : 'Everything is in one file, teamdex-save.json, beside the teamdex folder.'}
+      </p>
       <div className="row">
         <button type="button" onClick={download}>
           Save a copy
@@ -221,7 +230,10 @@ export function Settings() {
         <label className="setting">
           <span>
             Go back to an earlier day
-            <small>teamdex keeps your save as every day began, for 60 days.</small>
+            <small>
+              teamdex keeps your save as every day began, for{' '}
+              {isWeb ? 'the last 14 days you changed something' : '60 days'}.
+            </small>
           </span>
           <select
             value=""
@@ -253,8 +265,9 @@ export function Settings() {
       )}
       <h3>About</h3>
       <p>
-        teamdex is an unofficial fan project for one player. Brown Dust 2 and its art belong to NEOWIZ and GAMFS N. The
-        costume list comes from the{' '}
+        teamdex is an unofficial fan project{isWeb ? '' : ' for one player'}. Brown Dust 2 and its art belong to NEOWIZ
+        and GAMFS N.{isWeb && ' None of it is used here: every picture is our own drawing.'} The costume list comes from
+        the{' '}
         <a href="https://browndust2.miraheze.org/" target="_blank" rel="noreferrer">
           Brown Dust 2 Wiki
         </a>{' '}

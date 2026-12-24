@@ -2,9 +2,9 @@
 
 teamdex is a personal wiki and team builder for team-based games, starting with Brown Dust 2.
 Game data is scraped from community wikis into reviewed files in `data/`; each game is a game pack in `games/`.
-It runs on the owner's PC; an online version only for him comes later (2026-12-23): React 19 built with Vite, a small Node server on
-127.0.0.1, and one JSON save file beside the repo. No hosting, database or sign-in.
-Start here: docs/HOW_IT_WORKS.md. Continuing work: docs/HANDOFF.md.
+Two editions from one code base (his choice, 2026-12-24): on the owner's PC, React 19 built with Vite, a small Node server on 127.0.0.1 and
+one JSON save file beside the repo; on the web, plain files on GitHub Pages that anyone can open. No database, no sign-in.
+Start here: docs/HOW_IT_WORKS.md. Going online: docs/DEPLOY.md. Continuing work: docs/HANDOFF.md.
 
 ## Commands
 
@@ -12,6 +12,7 @@ Start here: docs/HOW_IT_WORKS.md. Continuing work: docs/HANDOFF.md.
 - `npm run check` — types, lint, format and all tests. Must pass before every commit.
 - `npm run format` — fix formatting.
 - `npm run check:site` — uses the running app in a real Chrome; run after every change to an app (docs/HANDOFF.md).
+- `npm run build:site`, then `npm run check:pages` — the web edition; run after every change that could behave differently there.
 - `npm run build`, then `npm start` — the app on http://localhost:5178.
 
 ## How to work with the owner
@@ -30,12 +31,13 @@ Start here: docs/HOW_IT_WORKS.md. Continuing work: docs/HANDOFF.md.
    Origin of every write.
 4. Strict CSP with trusted types, no outside scripts. No localStorage (lint-enforced; sessionStorage for per-tab conveniences).
 5. Outside data (scraped wiki content, game packs, user Markdown) is untrusted: validate with zod, render as text.
-6. If teamdex is ever hosted, stop and plan first: forced row-level security, sign-in, and no game art (rule 9).
+6. The web edition sends nothing anywhere: its policy says `connect-src 'none'`, and visitors' saves stay in their browser (IndexedDB, only in
+   `browser-store.ts`). Before anything that needs an account or a database, stop and plan: sign-in and forced row-level security.
 7. Packages: exact versions at least two weeks old, audited, code read. Prefer small own code over big plugins with
    real power.
 8. Game data keeps its source license (CC BY-SA for Brown Dust 2) and always carries attribution.
-9. teamdex is private and for the owner alone. Game art is read from a folder on his PC, beside this repo. Never copy it
-   into the repo, commit it, or serve it from anywhere but his own machine.
+9. Game art is read from a folder on his PC, beside this repo. Never copy it into the repo, commit it, or serve it from anywhere but his
+   own machine. The web edition only shows our own drawings (`apps/web/site`); the workflow stops if anything else is in the build.
 
 ## Product rules
 

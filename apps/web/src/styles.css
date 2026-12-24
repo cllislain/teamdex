@@ -1464,7 +1464,6 @@ th small {
 .picture.tiny {
   border-radius: 6px;
 }
-.picture.initials,
 .picture.none {
   display: grid;
   place-items: center;
@@ -3548,4 +3547,44 @@ a.button {
   .made-people {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+/* ---- where there is no picture ---- */
+.stand-in {
+  display: block;
+  --plastic: var(--shell-steel);
+}
+.stand-in[data-element='fire'] {
+  --plastic: var(--shell-fire);
+}
+.stand-in[data-element='water'] {
+  --plastic: var(--shell-water);
+}
+.stand-in[data-element='wind'] {
+  --plastic: var(--shell-wind);
+}
+.stand-in[data-element='light'] {
+  --plastic: var(--shell-light);
+}
+.stand-in[data-element='dark'] {
+  --plastic: var(--shell-dark);
+}
+.stand-in rect {
+  fill: var(--plastic);
+}
+.stand-in circle {
+  fill: color-mix(in srgb, var(--white) 14%, transparent);
+}
+.stand-in path {
+  fill: color-mix(in srgb, var(--shade) 26%, transparent);
+}
+.stand-in text {
+  fill: var(--white);
+  font: 400 34px var(--title);
+}
+.empty {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 14px;
 }
