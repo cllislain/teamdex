@@ -128,7 +128,7 @@ terminal. It clicks, drags and types through every app in Chrome, at four sizes 
 real save file. `PART=home` (or `desk`, `apps`, `maker`, `sizes`, `touch`, `3d`) runs one part. `Start teamdex.cmd` runs the build that is there, so build last.
 
 `check:site` once wrote its own team into the real save file: the save an app sends while its page closes got past the
-test's guard. It now silences that save and fails if the real file changed.
+test's guard. It now silences that save, also the one for a page that goes out of sight, and fails if the real file changed.
 
 ## Known gaps
 

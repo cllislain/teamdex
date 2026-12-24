@@ -94,6 +94,7 @@ async function visit(options, change = () => {}) {
   // The app's last save, sent while a page closes, gets past the route below. So a closing page keeps quiet here.
   await context.addInitScript(() => {
     addEventListener('pagehide', (e) => e.stopImmediatePropagation(), true);
+    addEventListener('visibilitychange', (e) => e.stopImmediatePropagation(), true);
   });
   const page = await context.newPage();
   const save = startingSave();
